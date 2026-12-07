@@ -1,0 +1,95 @@
+# Alinea
+
+[![Pruebas](https://github.com/curringas/alinea/actions/workflows/pruebas.yml/badge.svg)](https://github.com/curringas/alinea/actions/workflows/pruebas.yml)
+[![Última versión](https://img.shields.io/github/v/release/curringas/alinea?include_prereleases&label=versi%C3%B3n)](https://github.com/curringas/alinea/releases/latest)
+[![Licencia GPL-3.0](https://img.shields.io/github/license/curringas/alinea?label=licencia)](LICENSE)
+![Windows y Mac](https://img.shields.io/badge/Windows%20%C2%B7%20Mac-escritorio-0a84ff)
+
+**Alinea tus antenas guiándote por el sonido.** App gratuita para alinear enlaces inalámbricos
+punto a punto (llevar internet a otra casa, una nave o una casa de campo) de **cualquier marca**,
+pensada para quien no sabe de redes: la app encuentra las antenas sola y pita más rápido cuanto
+mejor es la señal, en el ordenador o en el móvil, para alinear en lo alto del mástil con auriculares.
+
+<p align="center">
+  <img src="docs/img/medir.png" alt="Alinea midiendo: la señal en grande y el QR para llevar el medidor al móvil" width="760">
+</p>
+<p align="center">
+  <img src="docs/img/inicio.png" alt="Alinea detecta el enlace: las dos antenas y cuál mide" width="460">
+  &nbsp;
+  <img src="docs/img/movil.png" alt="El medidor en el móvil" width="200">
+</p>
+
+## Descargar
+
+**[Web de Alinea](https://alinea.palabrea.com)** (con instrucciones paso a paso) o la
+**[última versión en GitHub](https://github.com/curringas/alinea/releases/latest)**:
+`Alinea-Windows.zip` (Windows 10 y 11) y `Alinea-Mac.zip` (macOS, Apple Silicon e Intel).
+Versión **beta**: la primera vez Windows y macOS avisan porque la app no lleva firma de pago;
+en la web se explica cómo abrirla.
+
+Es un proyecto personal, **sin ánimo de lucro** y de **código abierto** (GPL‑3.0): no lleva
+publicidad ni recoge datos. Está hecho para ayudar; si te resulta útil, ¡genial!
+
+## Cómo funciona
+
+1. Abre Alinea en el ordenador conectado a la red de las antenas.
+2. La app encuentra las antenas, dibuja el enlace y se conecta (prueba las contraseñas de fábrica).
+3. Escanea el QR con el móvil, ponte los auriculares y sube al mástil: **pita más rápido cuanto
+   mejor apuntas**.
+
+## Antenas compatibles
+
+| Estado | Marcas |
+|---|---|
+| Probada con equipo real | Todaair / Gargoyle |
+| Lee la señal (según documentación, sin probar con equipo real) | Ubiquiti airOS, MikroTik RouterOS, Cambium ePMP, TP‑Link Pharos, EnGenius (firmware 3.x), LigoWave, Mimosa (con API REST activada) |
+| Solo la detecta | Tenda outdoor |
+
+Las marcas se describen como **recetas** (datos, no código) en un catálogo firmado que la app
+actualiza sola cuando tiene internet: ver [`docs/CATALOGO.md`](docs/CATALOGO.md).
+
+## Cómo ayudar
+
+- **Si tu antena no lee la señal o no está en la lista:** dentro de la app, pulsa **«Ayúdanos a
+  añadir tu antena»**. Abre el panel de tu antena a través de la app y graba cómo funciona
+  (sin tus contraseñas ni IPs) para que podamos escribir su receta.
+- **Si algo falla:** botón **«Enviar informe»** en la app, o el formulario de la web.
+- **Si sabes programar:** las recetas están en
+  [`nucleo/internal/catalogo/catalogo.json`](nucleo/internal/catalogo/catalogo.json), con un
+  simulador por marca en las pruebas. Mira [`CONTRIBUTING.md`](CONTRIBUTING.md); las
+  [incidencias](https://github.com/curringas/alinea/issues/new/choose) y los *pull requests* son bienvenidos.
+
+## Estructura
+
+- `nucleo/` — núcleo en Go, sin dependencias (salvo WebView2 en Windows): descubrimiento de
+  antenas, intérprete de recetas, lectura de la señal, informes, servidor web local e interfaz.
+- `mac/` — ventana nativa de macOS (Swift) que lanza el núcleo.
+- `web-publica/` — web de descarga y receptor de informes (PHP).
+- `docs/` — especificación, lecciones aprendidas, recetas por fabricante (`FIRMWARES.md`) y diseños.
+
+## Compilar
+
+Requisitos: Go 1.27+ y, para la app de Mac, Xcode Command Line Tools.
+
+```bash
+./nucleo/probar.sh        # pruebas (y compilación para Mac y Windows)
+./mac/construir.sh        # build/Alinea.app y build/windows/alinea.exe
+cd nucleo && go run ./cmd/alinea --navegador   # núcleo solo, en el navegador (puerto 8101)
+```
+
+El catálogo de la app se acepta solo si está firmado con la clave del proyecto
+(`docs/CATALOGO.md`); para probar recetas propias basta con editar el catálogo embebido y compilar.
+
+## Documentación
+
+- [Especificaciones y hoja de ruta](docs/ESPECIFICACIONES.md)
+- [Competencia](docs/COMPETENCIA.md)
+- [Lecciones aprendidas](docs/LECCIONES.md)
+- [Recetas por marca de firmware](docs/FIRMWARES.md)
+- [Catálogo de recetas](docs/CATALOGO.md)
+- [Guía de desarrollo](docs/DESARROLLO.md)
+
+## Licencia
+
+[GPL‑3.0](LICENSE): puedes usarla, estudiarla, modificarla y compartirla; si distribuyes una
+versión modificada, debe seguir siendo libre con la misma licencia.

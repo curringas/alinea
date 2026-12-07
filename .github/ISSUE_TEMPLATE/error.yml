@@ -1,0 +1,20 @@
+name: Algo no funciona
+description: Un error de la app (no relacionado con una marca concreta).
+labels: [error]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué ha pasado?
+      description: Qué intentabas hacer y qué esperabas. Si puedes, pulsa «Enviar informe» en la app.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para que vuelva a pasar
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Alinea y sistema
+      placeholder: 0.2.1 · macOS 27

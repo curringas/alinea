@@ -1,0 +1,13 @@
+build/
+__pycache__/
+*.pyc
+.DS_Store
+*.zip
+.playwright-mcp/
+
+# Secretos locales (clave privada del catálogo): NUNCA al repositorio
+secretos/
+*.key
+
+# Configuración local de publicación
+scripts/publicar.local.sh

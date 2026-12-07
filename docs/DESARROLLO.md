@@ -1,0 +1,42 @@
+# Guía de desarrollo — Alinea
+
+App para **alinear enlaces inalámbricos punto a punto guiándose por el sonido**, para
+**cualquier marca de antena** y para **usuarios novatos**. Lee primero
+**`docs/ESPECIFICACIONES.md`** (qué y por qué, fases) y **`docs/LECCIONES.md`** (errores ya
+resueltos: no repetirlos).
+
+## Estructura
+
+- `nucleo/` — núcleo Go: `cmd/alinea` (servidor + interfaz; en Windows, ventana WebView2),
+  `cmd/alinea-catalogo` (validar/firmar catálogo), `internal/` (`recetas` intérprete y transporte
+  HTTP tolerante, `catalogo` embebido + actualización firmada, `descubrimiento`, `lectura`,
+  `sistema` por plataforma, `servidor`, `informe` = informes limpios + proxy de captura en el
+  puerto 8102), `web/` (páginas embebidas), `windows/` (icono y manifiesto).
+  Pruebas: `./nucleo/probar.sh`.
+- `mac/` — ventana Swift que lanza `alinea-nucleo`. Construir: `./mac/construir.sh`.
+- `web-publica/` — web y `api/` PHP de informes; publicar con `scripts/publicar-web.sh`.
+- `docs/` — especificación, competencia, lecciones, `FIRMWARES.md` (recetas por marca),
+  `CATALOGO.md` (formato de recetas, firmar y publicar), `disenos/` (diseños).
+
+## Reglas de producto
+
+- Textos para un **novato**: sin jerga, neutros de plataforma («ordenador», «móvil»); en pasos
+  de sistema, **Windows primero y luego Mac**.
+- Mostrar la situación detectada y **dejar elegir**; no adivinar en silencio.
+- Nunca pedir al usuario algo que la interfaz no le deja hacer: poner el botón o automatizarlo.
+- Marcas = **recetas** (datos) en el catálogo; nada debe requerir internet para escanear o medir.
+- Marca no verificada con equipo real = «no verificada».
+- Privacidad: nada de IPs, MACs ni contraseñas en informes, registros ni en el repo; en el código
+  solo credenciales **de fábrica** (públicas). Coste cero: nada de servicios de pago.
+
+## Trabajo
+
+- Responder y escribir commits en **español**.
+- Verificar antes de dar algo por hecho (compilar, probar, medir); si algo no se ha podido
+  probar (p. ej. en Windows o dentro de la ventana de la app), decirlo.
+- **Versiones:** el número está en `VERSION` (lo usan la app, el `Info.plist` y `version.json` de la
+  web). Para publicar una versión nueva: subir `VERSION` y `./scripts/publicar-web.sh --descargas`;
+  las apps instaladas avisan solas («Hay una versión nueva») cuando tienen internet.
+- Puerto de desarrollo **8101** (8102 para el proxy de captura); al matar procesos, solo esos.
+- Nunca versionar secretos: `secretos/`, `*.key` y `scripts/publicar.local.sh` están en
+  `.gitignore`.

@@ -1,0 +1,103 @@
+<!doctype html><html lang=es><head>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name=apple-mobile-web-app-capable content=yes><title>Alinear antena</title>
+<style>
+ :root{--u:min(1vw,0.55vh)}   /* tamaño que cabe tanto en móvil como en ordenador */
+ html,body{margin:0;height:100%;font-family:-apple-system,system-ui,sans-serif;background:#111;color:#fff;
+   -webkit-user-select:none;user-select:none;text-align:center}
+ #wrap{display:flex;flex-direction:column;height:100%;justify-content:center;align-items:center;gap:8px}
+ #dbm{font-size:calc(30*var(--u));font-weight:800;line-height:1;transition:color .2s}
+ #u{font-size:calc(6*var(--u));opacity:.6;margin-top:calc(-2*var(--u))}
+ #q{font-size:calc(9*var(--u));font-weight:700}
+ #best{font-size:calc(6*var(--u));opacity:.85}
+ #con{font-size:calc(4.6*var(--u));min-height:calc(5*var(--u));font-weight:700}
+ .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+ button{font-size:calc(4.6*var(--u));padding:12px 18px;border:0;border-radius:14px;background:#2a2a2a;color:#fff;font-weight:600}
+ button.on{background:#0a84ff}
+ #start{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;
+   align-items:center;gap:20px;z-index:9;font-size:calc(7*var(--u))}
+ #start button{font-size:calc(7*var(--u));background:#0a84ff}
+</style></head><body>
+<div id=start><div>Alinea</div><button onclick="go()">Empezar</button>
+  <div style="font-size:calc(4*var(--u));opacity:.6;padding:0 10%">Sube el volumen. Pita más rápido = mejor señal.
+  Con los auriculares puedes alinear sin mirar la pantalla.</div>
+  <div style="font-size:calc(3.4*var(--u));opacity:.55;padding:0 10%">Consejo: pon <b>Bloqueo automático → Nunca</b>
+  (Ajustes › Pantalla y brillo) para que la pantalla no se apague al alinear.</div></div>
+<div id=wrap>
+ <div id=q>—</div><div id=dbm>--</div><div id=u>dBm</div>
+ <div id=best>mejor: --</div>
+ <div id=con></div>
+ <div id=hint style="display:none;font-size:calc(3.4*var(--u));color:#ffd60a;opacity:.85;padding:0 8%;line-height:1.4"></div>
+ <div class=row><button onclick="rst()">Reiniciar mejor</button>
+   <button id=mute onclick="tg()">Silenciar</button>
+   <button id=voz onclick="tv()">Voz</button></div>
+</div>
+<script>
+let best=null, ac=null, sound=true, voz=false, last=0, wake=null;
+let lastV=null, connected=true, fails=0, lastSpoke=0, spokeV=null;
+async function keepAwake(){   // evita que el móvil se duerma durante la medición
+  var ok=false;
+  try{ if('wakeLock' in navigator){ wake=await navigator.wakeLock.request('screen'); ok=!!wake; } }catch(e){ ok=false; }
+  var h=document.getElementById('hint');   // el wake lock solo va en HTTPS; si no, avisamos
+  if(h){ h.style.display=ok?'none':'block';
+    if(!ok) h.textContent='⚠ Para que la pantalla no se apague: Ajustes › Pantalla y brillo › Bloqueo automático › Nunca.'; }
+}
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') keepAwake(); });
+function go(){document.getElementById('start').style.display='none'; keepAwake();
+  ac=new (window.AudioContext||window.webkitAudioContext)(); loop();}
+function tg(){sound=!sound;document.getElementById('mute').textContent=sound?'Silenciar':'Sonido';}
+function tv(){voz=!voz;var b=document.getElementById('voz');b.className=voz?'on':'';
+  if(!voz&&window.speechSynthesis)speechSynthesis.cancel(); else say('voz activada');}
+function rst(){best=null;}
+function beep(rate){ if(!sound||!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=500+rate*900; o.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(.001,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.3,ac.currentTime+.01);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.08);
+  o.start(); o.stop(ac.currentTime+.09);}
+function tone(f,dur){ if(!ac)return; const o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(.001,ac.currentTime); g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur); o.start(); o.stop(ac.currentTime+dur+.02);}
+function say(t){ if(!window.speechSynthesis)return; try{ var u=new SpeechSynthesisUtterance(t);
+  u.lang='es-ES'; u.rate=1.1; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function color(v){ if(v>=-63)return'#30d158'; if(v>=-68)return'#9ae600'; if(v>=-72)return'#ffd60a'; return'#ff453a';}
+function label(v){ if(v>=-63)return'EXCELENTE'; if(v>=-68)return'BUENA'; if(v>=-72)return'JUSTA'; return'FLOJA';}
+function setConn(ok){
+  if(ok===connected)return; connected=ok;
+  var c=document.getElementById('con');
+  if(ok){ c.textContent=''; tone(900,.12); if(voz)say('conectado'); }
+  else{ c.textContent='⚠ sin conexión con el ordenador'; c.style.color='#ff453a'; tone(200,.28); if(voz)say('sin conexión'); }
+}
+async function tick(){
+ var v=null, ok=false, parado=false;
+ try{
+  const ctl=new AbortController(); const to=setTimeout(function(){ctl.abort();},1500);
+  const r=await fetch('/signal',{cache:'no-store',signal:ctl.signal}); clearTimeout(to);
+  const d=await r.json(); v=d.dbm; parado=!!d.parado; ok=true;
+ }catch(e){ ok=false; }
+ if(ok){ fails=0; setConn(true);
+   if(parado){ document.getElementById('dbm').textContent='—'; document.getElementById('q').textContent='';
+     var ce=document.getElementById('con'); ce.textContent='⏸ Medición parada en el ordenador'; ce.style.color='#ffd60a'; return; }
+   if(document.getElementById('con').textContent.indexOf('parada')>=0) document.getElementById('con').textContent='';
+   if(v===null){ document.getElementById('dbm').textContent='…'; return; }
+   lastV=v;
+   if(best===null||v>best)best=v;
+   const c=color(v);
+   const de=document.getElementById('dbm'); de.textContent=v; de.style.color=c;
+   const qe=document.getElementById('q'); qe.textContent=label(v); qe.style.color=c;
+   document.getElementById('best').textContent='mejor: '+best;
+   let rate=(v+80)/25; rate=Math.max(0,Math.min(1,rate));
+   const interval=900-rate*750, now=Date.now();
+   if(now-last>interval){ last=now; beep(rate); }
+   if(voz && (spokeV===null || Math.abs(v-spokeV)>=2 || now-lastSpoke>3000)){
+     lastSpoke=now; spokeV=v; say('menos '+Math.abs(v)); }
+ } else {
+   fails++;
+   if(fails>=3){ setConn(false);
+     const now=Date.now(); if(now-last>1500){ last=now; tone(200,.1); } }   // recordatorio grave
+ }
+}
+function loop(){ tick(); setInterval(tick, 400); }
+</script></body></html>

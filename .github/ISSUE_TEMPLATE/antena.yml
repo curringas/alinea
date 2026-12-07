@@ -1,0 +1,34 @@
+name: Mi antena no funciona o no está en la lista
+description: Para añadir una marca o modelo, o arreglar uno que no lee la señal.
+labels: [antena]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias! Lo más útil es usar **«Ayúdanos a añadir tu antena»** dentro de la app: graba cómo
+        funciona el panel de tu antena (sin tus contraseñas ni IPs) y nos llega directamente.
+        Si no puedes, cuéntanoslo aquí.
+  - type: input
+    id: modelo
+    attributes:
+      label: Marca y modelo de la antena
+      placeholder: p. ej. Tenda O3, TP-Link CPE510 v3
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Versión del firmware (si la sabes)
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasa?
+      description: ¿No la detecta, la detecta pero no lee la señal, no acepta la contraseña…?
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Versión de Alinea y sistema
+      description: Está en «Acerca de» (pie de la app). Windows o Mac.
+      placeholder: 0.2.1 · Windows 11

@@ -1,0 +1,93 @@
+# Lecciones del prototipo (no repetir)
+
+Problemas reales encontrados al construir y probar el prototipo macOS (diciembre 2026).
+Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
+
+## Red y detección
+
+- **Leer la señal en el AP perturba el enlace (Todaair/Gargoyle).** Consultar la intensidad en el
+  extremo AP devolvía valores sin sentido (−6, −12, 27) y estropeaba lecturas posteriores de la
+  estación. **Solución:** saber el rol con `uci get wireless.@wifi-iface[0].mode` (`sta`/`ap`),
+  que es determinista e inocuo, y **solo leer señal en la estación**.
+- **Escaneo lento (24 s):** comprobar antes los puertos TCP en paralelo (128 hilos) y solo después
+  la huella HTTP → ~1 s.
+- **Huella Gargoyle:** cabecera `Server: httpd_gargoyle/1.0`. Login: POST `password` a
+  `/utility/get_password_cookie.sh` → cookie `hash=`; comandos: POST a `/utility/run_commands.sh`.
+
+## Núcleo Go (fase 1, equipo real Todaair)
+
+- **Cabeceras HTTP mal formadas (Gargoyle):** `httpd_gargoyle/1.0` mete una segunda línea de
+  estado entre las cabeceras (`HTTP/1.1 301 Moved Permanently` sin «:»). Python la tolera; el
+  cliente estándar de Go la rechaza («malformed MIME header») y el escaneo salía **vacío sin
+  error**. **Solución:** transporte HTTP propio y tolerante (`recetas/transporte.go`) que
+  descarta líneas de cabecera sin «:». Prueba con la respuesta real en `transporte_test.go`.
+- **Cookies duplicadas invalidan la sesión (Gargoyle):** la antena manda `hash`/`exp` en
+  `Set-Cookie` **y** en el cuerpo. Si se envía la cookie a mano y además la del tarro, a las 2–3
+  lecturas la antena devuelve su página HTML y la sesión «caduca» (ni re-entrando se arregla).
+  **Solución:** si la receta pone `Cookie` a mano, no se añaden las del tarro. El simulador de
+  Gargoyle rechaza cookies duplicadas para que no vuelva.
+- **Detectar sesión caducada por el contenido**, no por «número positivo»: el HTML de login
+  contiene números y daba falsos valores. Receta: `caduca_si_contiene`.
+- **El QR dependía de internet** (librería en cdnjs): sin red en el campo no salía. Ahora va
+  embebida (`web/qrcode.min.js`).
+- Con sesión reutilizada, la Todaair responde en ~60 ms (a veces ~1,7 s): lectura cada 1 s.
+
+## Windows
+
+- **Ventana propia con WebView2** (`github.com/jchv/go-webview2`, sin cgo: compila desde el Mac).
+  Debe correr en el hilo principal (`runtime.LockOSThread()` en `init`). La carpeta de datos de
+  WebView2 va en `%LOCALAPPDATA%\Alinea\WebView2` (junto al .exe puede no tener permisos).
+- **Icono de la ventana:** recursos con `akavel/rsrc` (`nucleo/windows/generar-recursos.sh`). Con
+  manifiesto, rsrc da ID 1 al manifiesto y **2 al icono** → `IconId: 2`. El manifiesto también
+  activa PerMonitorV2 (nitidez en pantallas de alta resolución).
+- La consola se oculta al abrir la ventana; si no hay WebView2, se queda visible con el aviso de
+  cómo cerrar (Edge `--app` o navegador).
+- **Contraseñas en Windows:** Administrador de credenciales vía `CredWriteW`/`CredReadW` (advapi32),
+  destino `Alinea/<ip>`, blob JSON. La estructura `CREDENTIALW` en Go debe medir **80 bytes** en
+  amd64 con los mismos desplazamientos (comprobado con `unsafe.Offsetof`).
+- «Reiniciar» en la ventana no relanza el proceso (cerraría la ventana): vacía el estado y vuelve
+  al inicio (`Servidor.Reiniciar`).
+
+## macOS
+
+- **Permiso de Red local (macOS 15+/27):** sin `NSLocalNetworkUsageDescription` en el
+  `Info.plist` la app **no ve la red local y no da error**: el escaneo sale vacío. La firma
+  ad‑hoc (`codesign -s -`) hace que **cada reconstrucción resetee el permiso**. → R2 (firma real).
+- **Claves del `Info.plist` mal anidadas:** `NSLocalNetworkUsageDescription` y
+  `LSMultipleInstancesProhibited` estaban dentro de `NSAppTransportSecurity` y macOS las ignoraba.
+  Validar con `defaults read <App>/Contents/Info.plist <clave>`.
+- **Primer clic perdido:** un `WKWebView` en una ventana no activa usa el primer clic solo para
+  activarla → había que pulsar dos veces. **Solución:** subclase con
+  `acceptsFirstMouse(for:) -> true`.
+- **Servidor muerto tras reconstruir:** matar el puerto para reconstruir deja la ventana abierta
+  sin servidor detrás. Hay botón **Reiniciar** (⌘R) que lo hace la app (funciona aunque el
+  servidor esté caído). Al reconstruir, avisar de reiniciar.
+- **Varias instancias / servidor colgado:** `LSMultipleInstancesProhibited` + matar lo que ocupe
+  el puerto al arrancar.
+
+## Compartir Internet (modo campo)
+
+- **Configurarlo al revés deja sin conexión:** «Compartir desde» Wi‑Fi y «A los dispositivos»
+  todos (incluido el cable) mete el cable en `bridge100` y lo usa para *repartir*; al quitar la
+  Wi‑Fi el cable deja de llegar al router aunque tenga enlace a 1000 Mb/s. Correcto: **desde el
+  adaptador de cable, a solo Wi‑Fi**, con la Wi‑Fi del Mac **encendida**. La app lo explica.
+- **Detección del hotspot:** `bridge100` con `192.168.2.x` **y** un miembro **`apN`** (macOS 27
+  emite la Wi‑Fi compartida por `ap1`, no por `en0`). No confundir con `bridge0` (192.168.3.1),
+  puente interno Thunderbolt, ni con Compartir Internet activo hacia adaptadores virtuales.
+- El cable y la Wi‑Fi pueden estar a la vez en la misma red; manda el orden de servicios.
+
+## Móvil (página web)
+
+- **Wake Lock** solo funciona en contexto seguro (https/localhost): por http en la LAN no evita
+  que se apague la pantalla → se avisa de poner «Bloqueo automático: Nunca».
+- Tamaños en `vw` se veían gigantes en el ordenador → unidad `--u: min(1vw, 0.55vh)`.
+- El audio requiere un toque del usuario («Empezar»).
+
+## Producto / textos
+
+- **El usuario es un novato que no conoce la red.** Mostrar la situación detectada y **dejar
+  elegir**, no adivinar en silencio. Nada de jerga («Modo directo activo» confundía).
+- Textos neutros de plataforma: «ordenador», «móvil», «tu navegador». Pasos de sistema:
+  **Windows primero, luego Mac**.
+- Nunca pedir algo que la interfaz no permite («recarga la pantalla» en una ventana sin botón de
+  recargar): poner el botón o hacerlo automático.

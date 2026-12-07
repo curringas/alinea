@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Alinea</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3FA8FF"/>
+      <stop offset="1" stop-color="#0A47C9"/>
+    </linearGradient>
+    <linearGradient id="dish" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D6E6FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fondo: rejilla de icono macOS (824 px con margen de 100) -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+
+  <!-- Mástil y base -->
+  <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+    <path d="M 400 640 L 400 780" stroke-width="44"/>
+    <path d="M 300 800 L 500 800" stroke-width="40"/>
+  </g>
+
+  <!-- Parábola: cuenco + brazo + alimentador, girada 40º hacia arriba a la derecha -->
+  <g transform="translate(470 560) rotate(40)">
+    <path d="M -210 0 A 210 125 0 0 0 210 0 Z" fill="url(#dish)"/>
+    <path d="M -210 0 L 210 0" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+    <path d="M 0 0 L 0 -150" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"/>
+    <circle cx="0" cy="-158" r="30" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Ondas de señal desde el alimentador (566,445) -->
+  <g stroke="#FFFFFF" stroke-width="44" stroke-linecap="round" fill="none">
+    <path d="M 576.5 325.5 A 120 120 0 0 1 681.9 413.9" opacity="0.95"/>
+    <path d="M 584.3 235.8 A 210 210 0 0 1 768.8 390.6" opacity="0.6"/>
+  </g>
+</svg>

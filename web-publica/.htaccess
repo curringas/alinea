@@ -1,0 +1,13 @@
+# Que los navegadores no se queden con páginas o catálogos viejos tras publicar.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|json|sig)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(svg|png|jpg|ico)$">
+    Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+  <FilesMatch "\.(zip|exe)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+Options -Indexes

@@ -1,0 +1,939 @@
+{
+  "formato": 1,
+  "version": 2,
+  "fecha": "2026-12-06",
+  "marcas": [
+    {
+      "id": "gargoyle",
+      "nombre": "Todaair / Gargoyle",
+      "verificada": true,
+      "modelos": "CPE Gargoyle 5 GHz (enlaces WISP punto a punto)",
+      "fabrica": {
+        "usuario": "",
+        "clave": "password",
+        "solo_clave": true,
+        "ips": [
+          "192.168.1.1"
+        ]
+      },
+      "huella": [
+        {
+          "cabecera": "Server",
+          "cabecera_contiene": "gargoyle"
+        }
+      ],
+      "esquemas": [
+        "http"
+      ],
+      "entrar": [
+        {
+          "pasos": [
+            {
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/utility/get_password_cookie.sh",
+                "formulario": {
+                  "password": "${clave}"
+                }
+              },
+              "extraer": {
+                "cookie": {
+                  "pares_cuerpo": true
+                },
+                "hash": {
+                  "regex": [
+                    "hash=([A-Fa-f0-9]+)"
+                  ]
+                }
+              },
+              "exigir": {
+                "variables": [
+                  "hash"
+                ],
+                "mensaje": "Contraseña incorrecta"
+              }
+            }
+          ]
+        }
+      ],
+      "rol": {
+        "peticion": {
+          "metodo": "POST",
+          "ruta": "/utility/run_commands.sh",
+          "cookie": "${cookie}",
+          "formulario": {
+            "commands": "uci get wireless.@wifi-iface[0].mode",
+            "hash": "${hash}"
+          }
+        },
+        "valor": {},
+        "reglas": [
+          {
+            "contiene": "sta",
+            "rol": "estacion"
+          },
+          {
+            "contiene": "ap",
+            "rol": "ap"
+          }
+        ]
+      },
+      "leer": {
+        "solo_en": "estacion",
+        "peticion": {
+          "metodo": "POST",
+          "ruta": "/utility/run_commands.sh",
+          "cookie": "${cookie}",
+          "formulario": {
+            "commands": "sh /usr/lib/gargoyle/update_strength.sh",
+            "hash": "${hash}"
+          }
+        },
+        "valor": {
+          "regex": [
+            "^\\s*(-?\\d+)"
+          ]
+        },
+        "caduca_si_contiene": [
+          "<html",
+          "<!DOCTYPE"
+        ],
+        "positivo_caduca": true
+      },
+      "rol_al_escanear": true,
+      "intervalo_min_ms": 1000
+    },
+    {
+      "id": "airos",
+      "nombre": "Ubiquiti airOS / airMAX",
+      "verificada": false,
+      "modelos": "NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet, airFiber",
+      "fabrica": {
+        "usuario": "ubnt",
+        "clave": "ubnt",
+        "ips": [
+          "192.168.1.20"
+        ]
+      },
+      "huella": [
+        {
+          "cuerpo_contiene": [
+            "airos"
+          ]
+        },
+        {
+          "cuerpo_contiene": [
+            "ubnt"
+          ]
+        },
+        {
+          "cuerpo_contiene": [
+            "ubiquiti"
+          ]
+        }
+      ],
+      "esquemas": [
+        "https",
+        "http"
+      ],
+      "entrar": [
+        {
+          "nombre": "login clásico (v6 y v8 < 8.5)",
+          "pasos": [
+            {
+              "peticion": {
+                "ruta": "/login.cgi",
+                "opcional": true
+              }
+            },
+            {
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/login.cgi",
+                "formulario": {
+                  "username": "${usuario}",
+                  "password": "${clave}",
+                  "uri": "/index.cgi"
+                }
+              }
+            },
+            {
+              "peticion": {
+                "ruta": "/status.cgi"
+              },
+              "exigir": {
+                "cuerpo_contiene": "\"wireless\""
+              }
+            }
+          ]
+        },
+        {
+          "nombre": "api/auth (v8.5+)",
+          "pasos": [
+            {
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/api/auth",
+                "formulario": {
+                  "username": "${usuario}",
+                  "password": "${clave}"
+                }
+              },
+              "extraer": {
+                "csrf": {
+                  "cabecera": "X-CSRF-ID"
+                }
+              }
+            },
+            {
+              "peticion": {
+                "ruta": "/status.cgi",
+                "cabeceras": {
+                  "X-CSRF-ID": "${csrf}"
+                }
+              },
+              "exigir": {
+                "cuerpo_contiene": "\"wireless\""
+              }
+            }
+          ]
+        }
+      ],
+      "rol": {
+        "peticion": {
+          "ruta": "/status.cgi",
+          "cabeceras": {
+            "X-CSRF-ID": "${csrf}"
+          }
+        },
+        "valor": {
+          "json": [
+            "wireless.mode"
+          ]
+        },
+        "reglas": [
+          {
+            "contiene": "sta",
+            "rol": "estacion"
+          },
+          {
+            "contiene": "ap",
+            "rol": "ap"
+          }
+        ]
+      },
+      "leer": {
+        "peticion": {
+          "ruta": "/status.cgi",
+          "cabeceras": {
+            "X-CSRF-ID": "${csrf}"
+          }
+        },
+        "valor": {
+          "json": [
+            "wireless.signal",
+            "wireless.sta[0].signal"
+          ]
+        }
+      },
+      "intervalo_min_ms": 1000
+    },
+    {
+      "id": "mikrotik",
+      "nombre": "MikroTik RouterOS",
+      "verificada": false,
+      "modelos": "LHG, SXT, mANTBox, Cube, DynaDish",
+      "fabrica": {
+        "usuario": "admin",
+        "clave": "",
+        "ips": [
+          "192.168.88.1"
+        ]
+      },
+      "huella": [
+        {
+          "cabecera": "Server",
+          "cabecera_contiene": "mikrotik"
+        },
+        {
+          "cuerpo_contiene": [
+            "routeros"
+          ]
+        },
+        {
+          "cuerpo_contiene": [
+            "webfig"
+          ]
+        }
+      ],
+      "esquemas": [
+        "https",
+        "http"
+      ],
+      "entrar": [
+        {
+          "nombre": "wifi (wifiwave2 7.13+)",
+          "fijar": {
+            "tabla": "/rest/interface/wifi/registration-table"
+          },
+          "pasos": [
+            {
+              "peticion": {
+                "ruta": "/rest/interface/wifi/registration-table",
+                "basica": true
+              },
+              "errores": [
+                {
+                  "estados": [
+                    401,
+                    403
+                  ],
+                  "mensaje": "Usuario/contraseña incorrectos o REST sin permiso"
+                }
+              ],
+              "exigir": {
+                "json_valido": true
+              }
+            }
+          ]
+        },
+        {
+          "nombre": "wifiwave2 (antes de 7.13)",
+          "fijar": {
+            "tabla": "/rest/interface/wifiwave2/registration-table"
+          },
+          "pasos": [
+            {
+              "peticion": {
+                "ruta": "/rest/interface/wifiwave2/registration-table",
+                "basica": true
+              },
+              "errores": [
+                {
+                  "estados": [
+                    401,
+                    403
+                  ],
+                  "mensaje": "Usuario/contraseña incorrectos o REST sin permiso"
+                }
+              ],
+              "exigir": {
+                "json_valido": true
+              }
+            }
+          ]
+        },
+        {
+          "nombre": "wireless (clásico)",
+          "fijar": {
+            "tabla": "/rest/interface/wireless/registration-table"
+          },
+          "pasos": [
+            {
+              "peticion": {
+                "ruta": "/rest/interface/wireless/registration-table",
+                "basica": true
+              },
+              "errores": [
+                {
+                  "estados": [
+                    401,
+                    403
+                  ],
+                  "mensaje": "Usuario/contraseña incorrectos o REST sin permiso"
+                }
+              ],
+              "exigir": {
+                "json_valido": true
+              }
+            }
+          ]
+        }
+      ],
+      "leer": {
+        "peticion": {
+          "ruta": "${tabla}",
+          "basica": true
+        },
+        "valor": {
+          "json": [
+            "[0].signal",
+            "[0].signal-strength"
+          ]
+        }
+      },
+      "intervalo_min_ms": 1000
+    },
+    {
+      "id": "pharos",
+      "nombre": "TP-Link Pharos",
+      "verificada": false,
+      "formato": 2,
+      "modelos": "CPE210, CPE220, CPE510, CPE610, CPE710, WBS210/510",
+      "fabrica": {
+        "usuario": "admin",
+        "clave": "admin",
+        "ips": [
+          "192.168.0.254"
+        ]
+      },
+      "huella": [
+        {
+          "cuerpo_contiene": [
+            "pharos"
+          ]
+        },
+        {
+          "cuerpo_contiene": [
+            "tp-link",
+            "cpe"
+          ]
+        }
+      ],
+      "esquemas": [
+        "http",
+        "https"
+      ],
+      "entrar": [
+        {
+          "nombre": "PharOS 2.x (doble MD5 con nonce)",
+          "pasos": [
+            {
+              "peticion": {
+                "ruta": "/"
+              },
+              "extraer": {
+                "nonce": {
+                  "cookie": "COOKIE"
+                }
+              },
+              "exigir": {
+                "variables": [
+                  "nonce"
+                ]
+              }
+            },
+            {
+              "calcular": [
+                {
+                  "var": "h1",
+                  "texto": "${clave}",
+                  "op": "md5_mayus"
+                },
+                {
+                  "var": "h2",
+                  "texto": "${h1}:${nonce}",
+                  "op": "md5_mayus"
+                }
+              ],
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/data/version.json",
+                "formulario": {
+                  "encoded": "${usuario}:${h2}",
+                  "nonce": "${nonce}"
+                }
+              },
+              "errores": [
+                {
+                  "cuerpo_regex": "\"status\"\\s*:\\s*1\\b",
+                  "mensaje": "Usuario o contraseña incorrectos"
+                },
+                {
+                  "cuerpo_regex": "\"status\"\\s*:\\s*5\\b",
+                  "mensaje": "La antena pide cambiar la contraseña: hazlo una vez en su panel web y vuelve a intentarlo"
+                },
+                {
+                  "cuerpo_regex": "\"status\"\\s*:\\s*4\\b",
+                  "mensaje": "Hay otra persona conectada al panel de la antena: cierra esa sesión y vuelve a intentarlo"
+                },
+                {
+                  "cuerpo_regex": "\"status\"\\s*:\\s*3\\b",
+                  "mensaje": "La antena no admite más sesiones ahora mismo: espera un minuto"
+                }
+              ],
+              "exigir": {
+                "cuerpo_regex": "\"status\"\\s*:\\s*0\\b"
+              }
+            }
+          ]
+        }
+      ],
+      "rol": {
+        "peticion": {
+          "ruta": "/data/version.json"
+        },
+        "valor": {
+          "json": [
+            "mode",
+            "data.mode"
+          ]
+        },
+        "reglas": [
+          {
+            "contiene": "apclientrouter",
+            "rol": "estacion"
+          },
+          {
+            "contiene": "client",
+            "rol": "estacion"
+          },
+          {
+            "contiene": "accesspoint",
+            "rol": "ap"
+          },
+          {
+            "contiene": "aprouter",
+            "rol": "ap"
+          }
+        ]
+      },
+      "leer": {
+        "peticion": {
+          "ruta": "/data/antennaAlignment.json"
+        },
+        "valor": {
+          "json": [
+            "data.signalStrength",
+            "signalStrength"
+          ]
+        },
+        "rango": [
+          -100,
+          -15
+        ]
+      },
+      "intervalo_min_ms": 1000
+    },
+    {
+      "id": "cambium",
+      "nombre": "Cambium ePMP",
+      "verificada": false,
+      "modelos": "Force 180/300/400, PMP450",
+      "fabrica": {
+        "usuario": "admin",
+        "clave": "admin",
+        "ips": [
+          "169.254.1.1"
+        ]
+      },
+      "huella": [
+        {
+          "cuerpo_contiene": [
+            "cambium"
+          ]
+        },
+        {
+          "cuerpo_contiene": [
+            "epmp"
+          ]
+        }
+      ],
+      "esquemas": [
+        "https",
+        "http"
+      ],
+      "entrar": [
+        {
+          "pasos": [
+            {
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/cgi-bin/luci",
+                "cuerpo_texto": "username=dashboard&password=",
+                "cabeceras": {
+                  "X-Requested-With": "XMLHttpRequest",
+                  "Accept": "application/json, text/javascript, */*; q=0.01"
+                }
+              },
+              "extraer": {
+                "prevsess": {
+                  "regex": [
+                    "([a-z]+[0-9]+[a-z0-9]*)"
+                  ]
+                }
+              }
+            },
+            {
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/cgi-bin/luci",
+                "formulario": {
+                  "username": "${usuario}",
+                  "password": "${clave}",
+                  "prevsess": "${prevsess}"
+                },
+                "cabeceras": {
+                  "X-Requested-With": "XMLHttpRequest",
+                  "Accept": "application/json, text/javascript, */*; q=0.01"
+                }
+              },
+              "errores": [
+                {
+                  "cuerpo_contiene": "auth_failed",
+                  "mensaje": "Usuario/contraseña incorrectos"
+                }
+              ],
+              "extraer": {
+                "stok": {
+                  "regex": [
+                    "\"stok\"\\s*:\\s*\"([^\"]+)\""
+                  ]
+                }
+              },
+              "exigir": {
+                "variables": [
+                  "stok"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "leer": {
+        "peticion": {
+          "ruta": "/cgi-bin/luci/;stok=${stok}/admin/get_ealign"
+        },
+        "valor": {
+          "regex": [
+            "(-?\\d+)\\s*dBm",
+            "(-?\\d+)"
+          ]
+        }
+      },
+      "intervalo_min_ms": 1000
+    },
+    {
+      "id": "engenius",
+      "nombre": "EnGenius / Senao",
+      "verificada": false,
+      "formato": 2,
+      "modelos": "EnStation5-AC, EnStationAC, EnStation6, ENS500-AC, ENS620EXT, ENH1350EXT, EnJet (firmware 3.x)",
+      "fabrica": {
+        "usuario": "admin",
+        "clave": "admin",
+        "ips": [
+          "192.168.1.1"
+        ]
+      },
+      "huella": [
+        {
+          "cuerpo_contiene": [
+            "engenius"
+          ]
+        },
+        {
+          "cuerpo_contiene": [
+            "senao"
+          ]
+        }
+      ],
+      "esquemas": [
+        "http",
+        "https"
+      ],
+      "entrar": [
+        {
+          "nombre": "LuCI con MD5(contraseña + salto de línea)",
+          "pasos": [
+            {
+              "calcular": [
+                {
+                  "var": "pwmd5",
+                  "texto": "${clave}\n",
+                  "op": "md5"
+                }
+              ],
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/cgi-bin/luci",
+                "formulario": {
+                  "username": "${usuario}",
+                  "password": "${pwmd5}"
+                }
+              },
+              "extraer": {
+                "stok": {
+                  "url": [
+                    ";stok=([0-9a-f]+)"
+                  ],
+                  "regex": [
+                    ";stok=([0-9a-f]+)"
+                  ]
+                }
+              },
+              "exigir": {
+                "variables": [
+                  "stok"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "nombre": "LuCI con contraseña sin cifrar",
+          "pasos": [
+            {
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/cgi-bin/luci",
+                "formulario": {
+                  "username": "${usuario}",
+                  "password": "${clave}"
+                }
+              },
+              "extraer": {
+                "stok": {
+                  "url": [
+                    ";stok=([0-9a-f]+)"
+                  ],
+                  "regex": [
+                    ";stok=([0-9a-f]+)"
+                  ]
+                }
+              },
+              "exigir": {
+                "variables": [
+                  "stok"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "leer": {
+        "peticion": {
+          "ruta": "/cgi-bin/luci/;stok=${stok}/admin/status/overview?status=1"
+        },
+        "valor": {
+          "regex": [
+            "\"signal\"\\s*:\\s*\"?(-\\d+)"
+          ]
+        },
+        "rango": [
+          -100,
+          -15
+        ],
+        "caduca_si_contiene": [
+          "<html",
+          "sysauth"
+        ]
+      },
+      "intervalo_min_ms": 1000
+    },
+    {
+      "id": "ligowave",
+      "nombre": "LigoWave",
+      "verificada": false,
+      "formato": 2,
+      "modelos": "LigoDLB, DLB 5-15/5-20/5-90, LigoPTP, PRO (LigoOS)",
+      "fabrica": {
+        "usuario": "admin",
+        "clave": "admin01",
+        "ips": [
+          "192.168.2.66"
+        ]
+      },
+      "huella": [
+        {
+          "cuerpo_contiene": [
+            "ligowave"
+          ]
+        },
+        {
+          "cuerpo_contiene": [
+            "ligodlb"
+          ]
+        },
+        {
+          "cuerpo_contiene": [
+            "ligoos"
+          ]
+        }
+      ],
+      "esquemas": [
+        "https",
+        "http"
+      ],
+      "entrar": [
+        {
+          "pasos": [
+            {
+              "calcular": [
+                {
+                  "var": "uj",
+                  "texto": "${usuario}",
+                  "op": "json"
+                },
+                {
+                  "var": "cj",
+                  "texto": "${clave}",
+                  "op": "json"
+                }
+              ],
+              "peticion": {
+                "metodo": "POST",
+                "ruta": "/cgi-bin/main.cgi/login",
+                "cabeceras": {
+                  "Content-Type": "application/json"
+                },
+                "cuerpo_texto": "{\"username\":\"${uj}\",\"password\":\"${cj}\",\"language\":\"en_US\"}"
+              },
+              "errores": [
+                {
+                  "cuerpo_contiene": "Incorrect username or password",
+                  "mensaje": "Usuario o contraseña incorrectos"
+                }
+              ]
+            },
+            {
+              "peticion": {
+                "ruta": "/cgi-bin/main.cgi/status"
+              },
+              "exigir": {
+                "cuerpo_contiene": "wirelessInformation"
+              }
+            }
+          ]
+        }
+      ],
+      "leer": {
+        "peticion": {
+          "ruta": "/cgi-bin/main.cgi/status"
+        },
+        "valor": {
+          "json": [
+            "wirelessInformation.peers[0].signal[0]",
+            "wirelessInformation.peers[0].signal"
+          ]
+        },
+        "rango": [
+          -100,
+          -15
+        ]
+      },
+      "intervalo_min_ms": 1000
+    },
+    {
+      "id": "tenda",
+      "nombre": "Tenda (outdoor)",
+      "verificada": false,
+      "modelos": "O3, O6, O9, OS3",
+      "fabrica": {
+        "usuario": "admin",
+        "clave": "admin",
+        "ips": [
+          "192.168.2.1"
+        ]
+      },
+      "huella": [
+        {
+          "cuerpo_contiene": [
+            "tenda"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mimosa",
+      "nombre": "Mimosa",
+      "verificada": false,
+      "formato": 2,
+      "modelos": "B5, B5c, C5, C5c, B11, B24 (requiere activar «REST Management» en su panel)",
+      "fabrica": {
+        "usuario": "configure",
+        "clave": "mimosa",
+        "ips": [
+          "192.168.1.20"
+        ]
+      },
+      "huella": [
+        {
+          "cuerpo_contiene": [
+            "mimosa"
+          ]
+        }
+      ],
+      "esquemas": [
+        "https"
+      ],
+      "entrar": [
+        {
+          "nombre": "API REST local",
+          "pasos": [
+            {
+              "calcular": [
+                {
+                  "var": "uq",
+                  "texto": "${usuario}",
+                  "op": "url"
+                },
+                {
+                  "var": "cq",
+                  "texto": "${clave}",
+                  "op": "url"
+                }
+              ],
+              "peticion": {
+                "ruta": "/core/api/service/device-info?username=${uq}&password=${cq}"
+              },
+              "errores": [
+                {
+                  "estados": [
+                    404
+                  ],
+                  "mensaje": "Activa «REST Management» (y HTTPS) en el panel de la Mimosa y crea un usuario para la API; luego escribe ese usuario aquí"
+                },
+                {
+                  "estados": [
+                    401,
+                    403
+                  ],
+                  "mensaje": "Usuario o contraseña de la API REST incorrectos"
+                }
+              ],
+              "exigir": {
+                "cuerpo_contiene": "<DeviceMode>"
+              }
+            }
+          ]
+        }
+      ],
+      "rol": {
+        "peticion": {
+          "ruta": "/core/api/service/device-info?username=${uq}&password=${cq}"
+        },
+        "valor": {
+          "regex": [
+            "<DeviceMode>([^<]+)<"
+          ]
+        },
+        "reglas": [
+          {
+            "contiene": "station",
+            "rol": "estacion"
+          },
+          {
+            "contiene": "access",
+            "rol": "ap"
+          }
+        ]
+      },
+      "leer": {
+        "peticion": {
+          "ruta": "/core/api/service/status?username=${uq}&password=${cq}"
+        },
+        "valor": {
+          "regex": [
+            "<SignalStrength>(-?[\\d.]+)<"
+          ]
+        },
+        "rango": [
+          -100,
+          -15
+        ]
+      },
+      "intervalo_min_ms": 1000
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  nucleo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: nucleo/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pruebas del núcleo (formato, vet, tests, JavaScript, compilación Mac y Windows)
+        run: ./nucleo/probar.sh

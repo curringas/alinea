@@ -1,0 +1,68 @@
+#!/bin/bash
+# Publica la web de Alinea (landing + catálogo firmado) en https://alinea.palabrea.com
+#
+#   ./scripts/publicar-web.sh                 landing + catálogo (valida, prueba y firma)
+#   ./scripts/publicar-web.sh --descargas     además sube la app de Mac (zip) y Windows (exe)
+#
+# Destino: variable ALINEA_WEB_DESTINO (usuario@host:/ruta/web/), o scripts/publicar.local.sh
+# (no versionado) que la define.
+# La clave privada del catálogo nunca sale del Mac: solo se sube la firma.
+set -e
+RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
+[ -z "$ALINEA_WEB_DESTINO" ] && [ -f "$RAIZ/scripts/publicar.local.sh" ] && source "$RAIZ/scripts/publicar.local.sh"
+DESTINO="${ALINEA_WEB_DESTINO:?Define ALINEA_WEB_DESTINO o crea scripts/publicar.local.sh}"
+STAGE="$RAIZ/build/web-publica"
+DESCARGAS=0; [ "$1" = "--descargas" ] && DESCARGAS=1
+
+echo "1) Pruebas del núcleo y del catálogo"
+"$RAIZ/nucleo/probar.sh" >/dev/null
+
+echo "2) Firmar el catálogo"
+rm -rf "$STAGE"; mkdir -p "$STAGE/catalogo" "$STAGE/descargas"
+cp -R "$RAIZ/web-publica/." "$STAGE/"
+cp "$RAIZ/nucleo/internal/catalogo/catalogo.json" "$STAGE/catalogo/catalogo.json"
+( cd "$RAIZ/nucleo" && go run ./cmd/alinea-catalogo firmar "$STAGE/catalogo/catalogo.json" >/dev/null )
+
+echo "3) Descargas"
+VERSION="$(tr -d ' \n' < "$RAIZ/VERSION")"   # la app compara este número para avisar de versión nueva
+if [ $DESCARGAS = 1 ]; then
+  PUBLICADA="$(curl -s https://alinea.palabrea.com/descargas/version.json | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')"
+  [ "$PUBLICADA" = "$VERSION" ] && echo "  Aviso: la web ya tiene la versión $VERSION; sube el número en VERSION para que las apps instaladas avisen de la nueva."
+fi
+FALTAN='["Alinea-Mac.zip","Alinea-Windows.zip"]'
+if [ $DESCARGAS = 1 ]; then
+  "$RAIZ/mac/construir.sh" >/dev/null
+  ( cd "$RAIZ/build" && rm -f "$STAGE/descargas/Alinea-Mac.zip" &&
+    ditto -c -k --norsrc --noextattr --noqtn --keepParent "Alinea.app" "$STAGE/descargas/Alinea-Mac.zip" )
+  # Windows en .zip (los navegadores insisten menos que con un .exe suelto); dentro, Alinea.exe
+  T="$(mktemp -d)"; cp "$RAIZ/build/windows/alinea.exe" "$T/Alinea.exe"
+  ( cd "$T" && zip -q -X "$STAGE/descargas/Alinea-Windows.zip" Alinea.exe ); rm -rf "$T"
+  FALTAN='[]'
+  RSYNC_DESC=()
+else
+  RSYNC_DESC=(--exclude 'descargas/Alinea-*')   # no borrar las ya publicadas
+fi
+printf '{"version":"%s","fecha":"%s","faltan":%s}\n' "$VERSION" "$(date +%Y-%m-%d)" "$FALTAN" > "$STAGE/descargas/version.json"
+[ $DESCARGAS = 0 ] && ssh "${DESTINO%%:*}" "test -e ${DESTINO#*:}descargas/Alinea-Mac.zip" 2>/dev/null && \
+  printf '{"version":"%s","fecha":"%s","faltan":[]}\n' "$VERSION" "$(date +%Y-%m-%d)" > "$STAGE/descargas/version.json"
+
+chmod -R u=rwX,go=rX "$STAGE"
+echo "4) Subir a $DESTINO"
+# Proteger lo que crea el panel de hosting en la raíz web (páginas de error, estadísticas, etc.)
+PROTEGER=(--filter 'P error/' --filter 'P stats/' --filter 'P favicon.ico' --filter 'P robots.txt' --filter 'P standard_index.html' --filter 'P .well-known/')
+rsync -rlvz --delete "${PROTEGER[@]}" "${RSYNC_DESC[@]}" "$STAGE/" "$DESTINO"
+echo "Publicado: https://alinea.palabrea.com/"
+
+# 5) Con --descargas, la misma versión como Release en GitHub (si existe gh y aún no está creada)
+if [ $DESCARGAS = 1 ] && command -v gh >/dev/null && git -C "$RAIZ" remote get-url origin 2>/dev/null | grep -q github.com; then
+  if gh release view "v$VERSION" >/dev/null 2>&1; then
+    echo "La Release v$VERSION ya existe en GitHub: no la toco."
+  else
+    git -C "$RAIZ" tag -f "v$VERSION" >/dev/null && git -C "$RAIZ" push -q -f origin "v$VERSION"
+    NOTAS="$RAIZ/docs/versiones/v$VERSION.md"
+    [ -f "$NOTAS" ] || NOTAS=/dev/null
+    gh release create "v$VERSION" "$STAGE/descargas/Alinea-Windows.zip" "$STAGE/descargas/Alinea-Mac.zip" \
+      --title "Alinea $VERSION (beta)" --notes-file "$NOTAS" --prerelease >/dev/null
+    echo "Release v$VERSION creada en GitHub."
+  fi
+fi

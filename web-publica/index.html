@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alinea (beta) · Alinea tus antenas guiándote por el sonido</title>
+<meta name="description" content="App gratuita para alinear enlaces inalámbricos punto a punto de cualquier marca con el móvil y unos auriculares: pita más rápido cuanto mejor es la señal.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--card2:#1b2740;--line:#24324d;--accent:#38bdf8;
+  --text:#eef2f8;--muted:#9aa7bd;--ok:#30d158;--warn:#ffd60a;--blue:#0a84ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--text);
+  background:var(--bg) radial-gradient(1400px 600px at 50% -10%,#16233d 0,var(--bg) 60%) no-repeat;line-height:1.55;min-height:100vh}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;gap:12px;padding:22px 0}
+header img{width:44px;height:44px}
+header b{font-size:20px}
+header nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+header nav a{color:var(--muted);text-decoration:none}
+header nav a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;padding:40px 0 56px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,#38bdf8,#0a84ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--muted);margin:0 0 26px;max-width:520px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:200px;padding:14px 20px;border-radius:14px;font-weight:700;
+  text-decoration:none;color:#fff;background:linear-gradient(145deg,#0a84ff,#0040d0);box-shadow:0 10px 26px rgba(10,132,255,.3)}
+.btn.sec{background:var(--card2);border:1px solid var(--line);box-shadow:none}
+.beta{font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:999px;
+  background:rgba(255,214,10,.15);color:var(--warn);border:1px solid rgba(255,214,10,.35)}
+.aviso{margin:0 0 22px;padding:12px 14px;border-radius:12px;background:rgba(255,214,10,.08);
+  border:1px solid rgba(255,214,10,.25);color:#e9dca0;font-size:14px;max-width:520px}
+.btn small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.btn.off{opacity:.5;cursor:default;box-shadow:none}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.phone{justify-self:center;width:260px;height:470px;border-radius:38px;background:#111;border:8px solid #222;
+  box-shadow:0 30px 70px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative}
+.phone .q{font-weight:800;font-size:22px;color:#30d158}
+.phone .v{font-weight:800;font-size:84px;line-height:1;color:#30d158}
+.phone .u{color:#888;font-size:16px}
+.phone .b{color:#ddd;font-size:15px;margin-top:8px}
+.waves{position:absolute;top:56px;display:flex;gap:6px}
+.waves i{width:6px;border-radius:3px;background:#30d158;animation:w 1s ease-in-out infinite}
+.waves i:nth-child(2){animation-delay:.15s}.waves i:nth-child(3){animation-delay:.3s}.waves i:nth-child(4){animation-delay:.45s}
+@keyframes w{0%,100%{height:8px;opacity:.4}50%{height:26px;opacity:1}}
+section{padding:46px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 26px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card .n{width:34px;height:34px;border-radius:50%;background:var(--card2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td small{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.t-ok{background:rgba(48,209,88,.15);color:var(--ok)}
+.t-lee{background:rgba(56,189,248,.14);color:var(--accent)}
+.t-det{background:rgba(255,214,10,.13);color:var(--warn)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card ol{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:15px}
+.card ol li{margin:6px 0}
+.card ol b{color:var(--text)}
+form .fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0e1626;
+  color:#fff;font-size:15px;font-family:inherit}
+textarea{min-height:130px;resize:vertical}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#fmsg{margin-top:14px;font-size:15px;display:none}
+button.btn{border:0;cursor:pointer;font-size:16px;margin-top:18px}
+@media (max-width:760px){form .fila{grid-template-columns:1fr}}
+footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;padding-top:16px}
+  .phone{width:220px;height:380px}
+  .phone .v{font-size:68px}
+  .steps,.two{grid-template-columns:1fr}
+  header nav{display:none}
+  .tbl{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icono.svg" alt="">
+    <b>Alinea</b> <span class="beta">BETA</span>
+    <nav><a href="#como">Cómo funciona</a><a href="#marcas">Antenas compatibles</a><a href="#primera">Instalar</a><a href="#ayuda">Contacta</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Alinea tus antenas <span>guiándote por el sonido</span></h1>
+      <p class="aviso"><b>Versión beta.</b> Probada a fondo con antenas Todaair; el resto de marcas
+        está integrado según su documentación y aún sin probar con equipo real. Si algo falla,
+        tu ayuda nos sirve para arreglarlo.<br><br>
+        Alinea es un proyecto <b>sin ánimo de lucro</b>: no se hace para ganar dinero, sino para ayudar
+        a quien tiene que alinear un enlace y no encuentra herramientas para sus antenas. Es gratis,
+        sin publicidad y sin recoger tus datos. Si quieres aportar o colaborar, escríbenos desde el
+        <a href="#ayuda">formulario de contacto</a>. Espero que te sea útil.</p>
+      <p class="lead">Para llevar internet a otra casa, una nave o una casa de campo con dos antenas.
+        La app encuentra tus antenas sola y el móvil pita más rápido cuanto mejor es la señal:
+        alineas en lo alto del mástil, con auriculares y sin mirar ninguna pantalla.</p>
+      <div class="btns" id="descargas">
+        <a class="btn" href="descargas/Alinea-Windows.zip" data-archivo="Alinea-Windows.zip">⬇ Windows<small>Windows 10 y 11 · en pruebas</small></a>
+        <a class="btn sec" href="descargas/Alinea-Mac.zip" data-archivo="Alinea-Mac.zip">⬇ Mac<small>macOS 11 o posterior</small></a>
+      </div>
+      <p class="note">Gratis y sin publicidad. Funciona sin internet: se usa en el campo.
+        <span id="version"></span></p>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="waves"><i></i><i></i><i></i><i></i></div>
+      <div class="q">EXCELENTE</div><div class="v">-58</div><div class="u">dBm</div><div class="b">mejor: -57</div>
+    </div>
+  </div>
+
+  <section id="como">
+    <h2>Cómo funciona</h2>
+    <p class="sub">Necesitas un ordenador conectado a la red de las antenas y un móvil.</p>
+    <div class="steps">
+      <div class="card"><div class="n">1</div><h3>Abre la app en el ordenador</h3>
+        <p>Busca las antenas en tu red, reconoce la marca y te enseña el enlace: cuál es cada antena y cuál mide.</p></div>
+      <div class="card"><div class="n">2</div><h3>Escanea el QR con el móvil</h3>
+        <p>El medidor se abre en el navegador del móvil. Si en el campo no hay Wi‑Fi, el ordenador puede crear una y te dice cómo.</p></div>
+      <div class="card"><div class="n">3</div><h3>Mueve la antena escuchando</h3>
+        <p>Más pitidos y más agudos = mejor señal. La app recuerda el mejor valor y avisa si se pierde la conexión.</p></div>
+    </div>
+  </section>
+
+  <section id="marcas">
+    <h2>Antenas compatibles</h2>
+    <p class="sub">Comprueba si la tuya está en la lista. Una sola app para varias marcas, y la lista se
+      actualiza sola en la app cuando tiene internet. ¿No está la tuya? Con «Ayúdanos a añadir tu antena»,
+      dentro de la app, podemos añadirla.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Marca</th><th>Modelos</th><th>Estado</th></tr></thead>
+      <tbody id="tabla"><tr><td colspan="3"><small>Cargando…</small></td></tr></tbody>
+    </table></div>
+    <p class="note"><span class="tag t-ok">probada</span> verificada con antenas reales ·
+      <span class="tag t-lee">lee la señal</span> integrada según la documentación del fabricante, aún sin probar con equipo real ·
+      <span class="tag t-det">solo detecta</span> la reconoce y abre su panel web.</p>
+  </section>
+
+  <section id="primera">
+    <h2>La primera vez que la abres</h2>
+    <p class="sub">Alinea es un proyecto personal y gratuito, sin la firma de pago de Microsoft o Apple.
+      Por eso tu navegador y tu ordenador avisan al descargarla y la primera vez que la abres: no han
+      encontrado nada malo, solo que aún la ha descargado poca gente. Solo hay que hacerlo una vez.</p>
+    <div class="two">
+      <div class="card"><h3>Windows</h3>
+        <ol>
+          <li>Descarga <b>Alinea-Windows.zip</b>. Si el navegador dice que la descarga es sospechosa o poco habitual: en Edge pulsa <b>…</b> › <b>Conservar</b> › <b>Mostrar más</b> › <b>Conservar de todos modos</b>; en Chrome, <b>Conservar</b>.</li>
+          <li>Abre el zip, pulsa <b>Extraer todo</b> y elige el Escritorio. Después abre <b>Alinea</b>.</li>
+          <li>Si sale «Windows protegió su PC», pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.</li>
+          <li>Si el cortafuegos pregunta, pulsa <b>Permitir</b> (redes privadas): así el móvil puede conectarse.</li>
+          <li>Se abre en su propia ventana. Para cerrarla, cierra la ventana.</li>
+        </ol></div>
+      <div class="card"><h3>Mac</h3>
+        <ol>
+          <li>Abre <b>Alinea-Mac.zip</b> y arrastra la app a la carpeta Aplicaciones.</li>
+          <li>Ábrela. Si macOS dice que no puede comprobar el desarrollador, pulsa <b>Aceptar</b>.</li>
+          <li>Ve a <b>Ajustes del Sistema › Privacidad y seguridad</b>, baja y pulsa <b>Abrir igualmente</b>.</li>
+          <li>Cuando pregunte por la <b>red local</b>, pulsa <b>Permitir</b>: sin eso no puede ver tus antenas.</li>
+        </ol></div>
+    </div>
+  </section>
+
+  <section id="ayuda">
+    <h2>Contacta: soporte y colaboración</h2>
+    <p class="sub">¿Algo no funciona, quieres colaborar o tienes una idea? Escríbenos.
+      Si la app no encuentra tu antena, no conecta o no lee la señal, lo más útil es pulsar
+      <b>«Enviar informe»</b> dentro de la propia app: manda la información técnica que necesitamos
+      (sin tus contraseñas).</p>
+    <form id="fayuda" class="card" novalidate>
+      <label for="fmotivo">Motivo</label>
+      <select id="fmotivo" name="motivo">
+        <option value="soporte">Algo no funciona (soporte)</option>
+        <option value="colaborar">Quiero colaborar o aportar</option>
+        <option value="otro">Otra cosa</option>
+      </select>
+      <div class="fila">
+        <div><label for="fmarca">Marca y modelo de tu antena (opcional)</label><input id="fmarca" name="marca" maxlength="120" placeholder="p. ej. Tenda O3"></div>
+        <div><label for="femail">Tu correo (opcional, para responderte)</label><input id="femail" name="email" type="email" maxlength="200"></div>
+      </div>
+      <label for="fmensaje">Tu mensaje</label>
+      <textarea id="fmensaje" name="mensaje" maxlength="5000" required placeholder="Cuéntanos qué ha pasado, en qué te gustaría colaborar o tu idea"></textarea>
+      <label for="fimg">Capturas de pantalla (opcional, hasta 3, JPG o PNG)</label>
+      <input id="fimg" name="imagenes[]" type="file" accept="image/jpeg,image/png" multiple>
+      <div class="fila">
+        <div><label for="fpreg">Para saber que no eres un robot: ¿cuántas antenas tiene un enlace punto a punto?</label>
+          <input id="fpreg" name="pregunta" inputmode="numeric" maxlength="5" required></div>
+      </div>
+      <div class="trampa" aria-hidden="true"><label>No rellenes esto <input name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="token" id="ftoken">
+      <button class="btn" type="submit" id="fenviar">Enviar</button>
+      <div id="fmsg"></div>
+    </form>
+  </section>
+
+  <footer>
+    Alinea · proyecto personal, gratuito y sin ánimo de lucro. No configura tus antenas: solo lee la señal.
+    Las contraseñas que escribes se quedan en tu ordenador.
+  </footer>
+</div>
+<script>
+(function(){
+  function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
+  fetch('catalogo/catalogo.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(c){
+    var h='';
+    (c.marcas||[]).forEach(function(m){
+      var lee=!!(m.leer&&m.entrar&&m.entrar.length);
+      var tag=m.verificada?'<span class="tag t-ok">probada</span>':lee?'<span class="tag t-lee">lee la señal</span>':'<span class="tag t-det">solo detecta</span>';
+      h+='<tr><td><b>'+esc(m.nombre)+'</b></td><td><small>'+esc(m.modelos||'')+'</small></td><td>'+tag+'</td></tr>';
+    });
+    document.getElementById('tabla').innerHTML=h||'<tr><td colspan="3"><small>Sin datos</small></td></tr>';
+  }).catch(function(){ document.getElementById('tabla').innerHTML='<tr><td colspan="3"><small>No se pudo cargar la lista.</small></td></tr>'; });
+  fetch('descargas/version.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
+    if(v.version) document.getElementById('version').textContent='Versión '+v.version+(v.fecha?' · '+v.fecha:'')+'.';
+    (v.faltan||[]).forEach(function(f){ var a=document.querySelector('[data-archivo="'+f+'"]'); if(a){ a.removeAttribute('href'); a.classList.add('off'); var sm=a.querySelector('small'); if(sm) sm.textContent='Próximamente'; } });
+  }).catch(function(){});
+  // Formulario de ayuda
+  var f=document.getElementById('fayuda'), msg=document.getElementById('fmsg'), btn=document.getElementById('fenviar');
+  function token(){ return fetch('api/token.php',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ document.getElementById('ftoken').value=d.token||''; }).catch(function(){}); }
+  function aviso(t,ok){ msg.style.display='block'; msg.style.color=ok?'#30d158':'#ff453a'; msg.textContent=t; }
+  token();
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var fi=document.getElementById('fimg').files;
+    if(fi.length>3){ aviso('Como mucho 3 imágenes.',false); return; }
+    for(var i=0;i<fi.length;i++){ if(fi[i].size>3*1024*1024){ aviso('Cada imagen puede ocupar como mucho 3 MB.',false); return; } }
+    btn.disabled=true; btn.textContent='Enviando…';
+    function enviar(intento){ return fetch('api/informe.php',{method:'POST',body:new FormData(f)}).then(function(r){return r.json();}).then(function(d){
+      if(d.reintentar && intento<2){ return new Promise(function(ok){ setTimeout(ok,3500); }).then(function(){ return enviar(intento+1); }); }
+      return d; }); }
+    enviar(0).then(function(d){
+      if(d.ok){ aviso('¡Gracias! Lo hemos recibido.'+(document.getElementById('femail').value?' Te responderemos a tu correo.':''),true); f.reset(); }
+      else { aviso(d.error||'No se pudo enviar.',false); }
+    }).catch(function(){ aviso('No se pudo enviar. Revisa tu conexión.',false); })
+    .then(function(){ btn.disabled=false; btn.textContent='Enviar'; token(); });
+  });
+})();
+</script>
+</body>
+</html>

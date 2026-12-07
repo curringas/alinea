@@ -1,0 +1,5 @@
+# Solo token.php e informe.php son accesibles; comun.php no se sirve.
+<Files "comun.php">
+  Require all denied
+</Files>
+Options -Indexes

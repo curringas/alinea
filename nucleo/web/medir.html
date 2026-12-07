@@ -1,0 +1,309 @@
+<!doctype html><html lang=es><head>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Alinea · midiendo</title><style>
+ :root{--bg:#0b1220;--card:#131c2e;--card2:#1b2740;--line:#24324d;
+   --accent:#38bdf8;--text:#eef2f8;--muted:#9aa7bd;--ok:#30d158;--warn:#ffd60a;--bad:#ff453a}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:
+   radial-gradient(1200px 500px at 50% -10%,#16233d 0,var(--bg) 60%);color:var(--text);
+   min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:26px 18px 30px}
+ .head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+ .logoimg{width:52px;height:52px;margin:-6px -2px -6px -6px;flex:0 0 auto}
+ .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,#0a84ff,#0040d0);
+   display:flex;align-items:center;justify-content:center;font-size:22px;
+   box-shadow:0 6px 18px rgba(10,132,255,.35)}
+ h1{font-size:21px;margin:0;font-weight:700}
+ .sub{color:var(--muted);font-size:13px;margin:2px 0 16px}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+   padding:22px;max-width:540px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+ b{color:#fff}
+ .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);
+   border-top-color:var(--accent);animation:sp 1s linear infinite;margin:14px auto}
+ @keyframes sp{to{transform:rotate(360deg)}}
+ .center{text-align:center}
+ .ant{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+   background:var(--card2);border:1px solid var(--line);border-radius:14px;
+   padding:14px 16px;margin:9px 0;cursor:pointer;color:var(--text);font-size:15px;transition:.15s}
+ .ant:hover{border-color:var(--accent);transform:translateY(-1px)}
+ .ant .ic{font-size:22px}
+ .ant .nm{font-weight:700}
+ .ant .ip{color:var(--muted);font-size:13px}
+ .badge{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+ .bok{background:rgba(48,209,88,.15);color:var(--ok)}
+ .bwarn{background:rgba(255,214,10,.14);color:var(--warn)}
+ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+ input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+   background:#0e1626;color:#fff;font-size:15px;font-family:inherit}
+ .btn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;
+   background:linear-gradient(145deg,#0a84ff,#0040d0);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+ .btn:active{transform:scale(.99)}
+ .btn.sec{background:var(--card2);border:1px solid var(--line)}
+ .link{color:var(--accent);font-size:13px;cursor:pointer;display:inline-block;margin-top:14px}
+ .err{color:var(--bad);font-size:14px;margin-top:12px;display:none}
+ .help{cursor:pointer;color:var(--muted);font-size:13px}
+ .modal{position:fixed;inset:0;background:rgba(3,7,15,.72);display:none;align-items:center;
+   justify-content:center;padding:18px;z-index:20}
+ .modal .box{background:var(--card);border:1px solid var(--line);border-radius:18px;
+   max-width:560px;width:100%;max-height:80vh;overflow:auto;padding:22px}
+ .mk{margin:0 0 4px;font-size:15px;font-weight:700}
+ .mk .df{font-weight:400;color:var(--muted);font-size:12px}
+ .mrow{padding:10px 0;border-bottom:1px solid var(--line)}
+ .mrow .mo{color:var(--muted);font-size:13px}
+ kbd{background:var(--card2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;
+   padding:1px 7px;font-family:inherit;font-size:12px;color:#fff}
+ .foot{color:var(--muted);font-size:12px;text-align:center;max-width:520px;margin-top:20px;line-height:1.6}
+ .linkwrap{margin:8px 0 4px}
+ .diag{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;margin:12px 0 6px}
+ .node{text-align:center}
+ .node .box{width:60px;height:60px;border-radius:16px;margin:0 auto 8px;
+   background:linear-gradient(145deg,#0a84ff,#0040d0);display:flex;align-items:center;justify-content:center;
+   font-size:28px;box-shadow:0 8px 20px rgba(10,132,255,.35)}
+ .node .ip{font-weight:700;font-size:14px}
+ .node .role{color:var(--muted);font-size:12px;line-height:1.35;margin-top:2px}
+ .rf{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;padding-top:16px}
+ .rf .wire{width:100%;height:4px;border-radius:2px;
+   background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 16px);
+   background-size:16px 4px;animation:flow .7s linear infinite}
+ .rf.off .wire{background:repeating-linear-gradient(90deg,#54607a 0 8px,transparent 8px 16px);animation:none;opacity:.5}
+ @keyframes flow{to{background-position:16px 0}}
+ .rf .tag{margin-top:9px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+
+
+ body{padding:22px 22px 26px}
+ .top{display:flex;align-items:center;gap:12px;width:100%;max-width:1180px;margin-bottom:16px}
+ .top .head{margin:0}
+ .pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+   background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}
+ .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+ .ctrls button.parar{background:rgba(255,69,58,.16);border-color:rgba(255,69,58,.55);color:#ff9a90}
+ .ctrls button.iniciar{background:rgba(48,209,88,.18);border-color:rgba(48,209,88,.6);color:#8ff0a8}
+ .pausa #q,.pausa #dbm,.pausa #best{opacity:.45}
+ .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:20px;width:100%;max-width:1180px;align-items:stretch}
+ @media (max-width:860px){.grid{grid-template-columns:1fr}}
+ .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+ /* medidor */
+ .med{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:520px}
+ #q{font-size:clamp(22px,3.4vw,38px);font-weight:800;letter-spacing:.02em;min-height:1.2em}
+ #dbm{font-size:clamp(110px,15vw,210px);font-weight:800;line-height:.95;transition:color .2s;font-variant-numeric:tabular-nums}
+ #u{font-size:20px;color:var(--muted);margin-top:2px}
+ #best{font-size:20px;margin-top:10px;color:#cfd6e2}
+ #con{min-height:22px;margin-top:10px;font-weight:700;font-size:15px}
+ .ctrls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+ .ctrls button{padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+ .ctrls button.on{background:rgba(10,132,255,.18);border-color:var(--accent)}
+ .movilaviso{display:none;margin-top:16px;padding:10px 14px;border-radius:12px;background:rgba(48,209,88,.12);border:1px solid rgba(48,209,88,.35);color:#9ff0b4;font-size:14px}
+ .activar{display:none;margin-top:14px}
+ .activar button{padding:10px 16px;border:0;border-radius:12px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(145deg,#0a84ff,#0040d0)}
+ /* móvil */
+ .mov h2{font-size:18px;margin:0 0 4px}
+ .mov .sub2{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+ .tabs{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+ .tabs button{flex:1;padding:9px 8px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+ .tabs button.on{background:#0a84ff;color:#fff}
+ .paso{font-size:15px;line-height:1.5;margin:0 0 12px}
+ .qrwrap{text-align:center}
+ .qr{display:inline-block;background:#fff;padding:14px;border-radius:16px;line-height:0;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+ .qr img,.qr canvas{display:block;border-radius:4px}
+ .qrurl{margin-top:12px;color:var(--muted);font-size:12.5px;word-break:break-all}
+ .qrurl span{color:var(--accent);font-weight:600}
+ .mini{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+ .mini button{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}
+ #vercomo{display:block;text-align:center;margin-top:14px;font-weight:600}
+ .instr{width:100%;max-width:1180px;margin-top:20px;scroll-margin-top:16px}
+ .instr h2{font-size:18px;margin:0 0 10px}
+ .instr h3{font-size:15px;margin:0 0 8px}
+ .instr p{margin:0 0 9px;font-size:14px;line-height:1.6;color:#c5cfdf}
+ .instr .nota{color:var(--muted)}
+ .instr .sub3{font-size:13px;color:var(--muted);padding-left:30px}
+ .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:14px;line-height:1.6;color:#c5cfdf;margin-bottom:12px}
+ .cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ .so{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+ .paso-n{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;
+   background:#0b1220;border:1px solid var(--line);color:var(--accent);margin-right:6px}
+ @media (max-width:860px){.cols,.cols2{grid-template-columns:1fr}}
+ .sit{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.5}
+ .qrbox{position:relative;display:inline-block}
+ .qrbox.espera .qr{opacity:.28;filter:grayscale(1)}
+ .qrbox .espera-txt{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;
+   padding:18px;font-size:14px;font-weight:700;color:#fff;line-height:1.4;text-shadow:0 1px 6px #000}
+ .qrbox.espera .espera-txt{display:flex}
+ .foot{max-width:1180px}
+</style></head><body>
+ <div class=top>
+   <div class=head><img class=logoimg src="/icono.svg" alt=""><div><h1>Alinea</h1></div></div>
+   <div class=pill><span class=dot id=dot></span><span id=statustxt>Conectando con la antena…</span></div>
+ </div>
+ <div class=grid>
+  <div class="panel med" id=med>
+    <div id=q>&nbsp;</div><div id=dbm>--</div><div id=u>dBm</div>
+    <div id=best>mejor: --</div>
+    <div id=con></div>
+    <div class=ctrls>
+      <button id=bparar class=parar onclick="tgPausa()">⏹ Parar</button>
+      <button id=bsonido class=on onclick="tgSonido()">🔊 Sonido</button>
+      <button id=bvoz onclick="tgVoz()">🗣️ Voz</button>
+      <button onclick="best=null;document.getElementById('best').textContent='mejor: --'">↺ Reiniciar mejor</button>
+    </div>
+    <div class=movilaviso id=movilaviso>📱 Midiendo en el móvil: el ordenador se ha silenciado. <a class=link href="javascript:void(0)" onclick="sonarAqui()" style="margin:0 0 0 6px">Sonar también aquí</a></div>
+    <div class=activar id=activar><button onclick="activarSonido()">🔇 El navegador ha bloqueado el sonido: pulsa para activarlo</button></div>
+  </div>
+  <div class="panel mov">
+    <h2>📱 ¿Vas a subir al mástil? Llévate el medidor al móvil</h2>
+    <p class=sub2>Escanea el QR con la cámara del móvil: pita igual que aquí.</p>
+    <div class=tabs>
+      <button id=mLan onclick="setMode('lan')">📶 Misma Wi‑Fi</button>
+      <button id=mHot onclick="setMode('hot')">📡 Wi‑Fi de este ordenador</button>
+    </div>
+    <p class=paso id=step1>—</p>
+    <div class=qrwrap id=qrwrap><div class=qrbox id=qrbox><div class=qr id=qr>generando QR…</div>
+      <div class=espera-txt>Funcionará cuando actives la Wi‑Fi de este ordenador</div></div>
+      <div class=qrurl>o escribe en el navegador del móvil: <span id=urltext>—</span></div>
+      <div class=mini>
+        <button onclick="copyUrl(this)">📋 Copiar dirección</button>
+        <button onclick="openExt(CURURL)">🖥️ Abrir en este ordenador</button>
+      </div>
+    </div>
+    <a class=link id=vercomo href="#instr" onclick="irInstrucciones(event)">Cómo hacerlo ↓</a>
+    <div class=sit>{{.Sit}}</div>
+  </div>
+ </div>
+ <div class="panel instr" id=instr>
+   <div id=inslan>
+     <h2>📶 Cómo conectar el móvil a la misma Wi‑Fi</h2>
+     <div class=cols>
+       <div><b class=paso-n>1</b> En el móvil, abre los <b>ajustes de Wi‑Fi</b> y conéctalo a <b id=redlan2></b>, la misma red que este ordenador.</div>
+       <div><b class=paso-n>2</b> Abre la <b>cámara</b>, apunta al QR y toca el enlace que aparece. Pulsa <b>Empezar</b> en el móvil.</div>
+       <div><b class=paso-n>3</b> Sube el volumen o ponte auriculares, y pon el <b>bloqueo automático</b> de la pantalla en «Nunca» mientras alineas.</div>
+     </div>
+     <p class=nota>¿En el campo no hay Wi‑Fi o el móvil no llega? Elige arriba <b>«Wi‑Fi de este ordenador»</b>.</p>
+   </div>
+   <div id=inshot style="display:none">
+     <h2>📡 Cómo activar la Wi‑Fi de este ordenador</h2>
+     <p class=nota>El ordenador crea su propia Wi‑Fi y el móvil se conecta a ella. <b>Esta pantalla se actualiza sola</b> en cuanto la actives.</p>
+     <button class=btn style="max-width:360px;margin:4px 0 16px" onclick="openSharing()">⚙️ Abrir ajustes para compartir Wi‑Fi</button>
+     <div class=cols2>
+       <div class=so><h3>En Windows</h3>
+         <p><b class=paso-n>1</b> <b>Configuración › Red e Internet › Zona con cobertura inalámbrica móvil</b> (o «Punto de acceso móvil»).</p>
+         <p><b class=paso-n>2</b> Compartir desde <b>Ethernet</b> y por <b>Wi‑Fi</b>; anota el nombre de red y la contraseña y actívala.</p>
+         <p><b class=paso-n>3</b> Conecta el <b>móvil</b> a esa Wi‑Fi y escanea el QR.</p></div>
+       <div class=so><h3>En Mac</h3>
+         <p><b class=paso-n>1</b> Deja la <b>Wi‑Fi del Mac encendida</b> (no la apagues: es la que emite la red).</p>
+         <p><b class=paso-n>2</b> <b>Ajustes › General › Compartir</b> › pulsa la <b>ⓘ</b> de <b>Compartir Internet</b>. No confundas las dos partes:</p>
+         <p class=sub3>• <b>«Compartir tu conexión desde»</b> (el desplegable) = por dónde te <b>llega</b> internet: elige el <b>adaptador de cable</b> (p. ej. «USB 10/100/1000 LAN»), <b>no</b> la Wi‑Fi.<br>
+           • <b>«A los ordenadores que usen»</b> (los interruptores) = por dónde lo <b>repartes</b>: activa <b>solo Wi‑Fi</b> y deja lo demás apagado (si marcas también el cable, te quedarás sin conexión).</p>
+         <p><b class=paso-n>3</b> En «Opciones de Wi‑Fi» pon nombre y contraseña y activa Compartir Internet. (Mientras comparte, el Mac sigue por cable.)</p>
+         <p><b class=paso-n>4</b> Conecta el <b>móvil</b> a esa Wi‑Fi y escanea el QR.</p></div>
+     </div>
+   </div>
+ </div>
+ <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="cambiarAntena()" style="margin:0">Cambiar de antena</a></div><script>
+function inApp(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app)||typeof window.alineaApp==='function'; }
+function appMsg(m){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app) window.webkit.messageHandlers.app.postMessage(m); else window.alineaApp(m); }
+function appRestart(){
+  document.body.style.opacity=.45;
+  if(inApp()){ appMsg('restart'); return; }
+  fetch('/restart',{method:'POST'}).catch(function(){});
+  var n=0; setTimeout(function(){ var t=setInterval(function(){
+    fetch('/netstatus',{cache:'no-store'}).then(function(r){ if(r.ok){ clearInterval(t); location.href='/'; } })
+      .catch(function(){ if(++n>60) clearInterval(t); }); },500); },900);
+}
+function openExt(url){ if(inApp()) appMsg('open:'+url); else window.open(url,'_blank'); }
+function openSharing(){ if(inApp()) appMsg('sharing');
+  else fetch('/open-sharing',{method:'POST'}).catch(function(){}); }
+</script>
+<script src="/qrcode.min.js"></script>
+<script>
+ var LANURL={{.LanURL}}, HOTURL={{.HotURL}}, SHARING={{.Sharing}};
+ var REDLAN={{.RedLan}}, HOTDETECTA={{.HotDetecta}}, mode='lan', CURURL=LANURL;
+ // ---------- panel del móvil
+ function makeQR(url){ var box=document.getElementById('qr'); box.innerHTML='';
+   try{ new QRCode(box,{text:url,width:190,height:190,correctLevel:QRCode.CorrectLevel.M}); }
+   catch(e){ box.textContent='(QR no disponible, usa la dirección)'; box.style.color='#333'; box.style.padding='24px'; } }
+ function setMode(m){ mode=m;
+   document.getElementById('mLan').className=(m=='lan'?'on':'');
+   document.getElementById('mHot').className=(m=='hot'?'on':'');
+   var url, step, espera=false;
+   if(m=='lan'){ url=LANURL; step='Conecta el móvil a <b>'+REDLAN+'</b> y escanea:'; }
+   else if(SHARING){ url=HOTURL; step='Conecta el móvil a la <b>Wi‑Fi que comparte este ordenador</b> y escanea:'; }
+   else if(HOTDETECTA){ url=HOTURL; espera=true;
+     step='Para sitios sin Wi‑Fi: activa la <b>Wi‑Fi de este ordenador</b> (abajo te explico cómo), conecta el móvil a ella y escanea. Esta pantalla se actualiza sola en cuanto la actives.'; }
+   else { url=HOTURL;
+     step='Para sitios sin Wi‑Fi: activa la <b>zona con cobertura</b> de este ordenador (abajo te explico cómo), conecta el móvil a esa Wi‑Fi y escanea:'; }
+   document.getElementById('step1').innerHTML=step;
+   document.getElementById('qrbox').className='qrbox'+(espera?' espera':'');
+   document.getElementById('inslan').style.display=(m=='lan')?'block':'none';
+   document.getElementById('inshot').style.display=(m=='hot')?'block':'none';
+   document.getElementById('vercomo').textContent=(m=='hot'&&!SHARING)?'Cómo activar la Wi‑Fi de este ordenador ↓':'Cómo hacerlo ↓';
+   var showqr=true;
+   document.getElementById('redlan2').innerHTML=REDLAN;
+   if(showqr){ CURURL=url; document.getElementById('urltext').textContent=url; makeQR(url); }
+   try{ history.replaceState(null,'','#'+m); }catch(e){}
+ }
+ function irInstrucciones(e){ if(e) e.preventDefault();
+   document.getElementById('instr').scrollIntoView({behavior:'smooth',block:'start'}); }
+ function copyUrl(b){ var t=CURURL, ok=function(){ var o=b.textContent; b.textContent='✓ Copiada'; setTimeout(function(){b.textContent=o;},1500); };
+   if(navigator.clipboard){ navigator.clipboard.writeText(t).then(ok,function(){ fb(); }); } else fb();
+   function fb(){ var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select();
+     try{ document.execCommand('copy'); ok(); }catch(e){} a.remove(); } }
+ setMode(location.hash=='#hot'?'hot':'lan');
+ var ST0={{.ST0}};
+ setInterval(async function(){ try{ var d=await (await fetch('/netstatus',{cache:'no-store'})).json();
+   if(d.sharing!==ST0.sharing || d.lan!==ST0.lan || d.kind!==ST0.kind){ location.hash=mode; location.reload(); } }catch(e){} },3000);
+ async function red(){ try{ var d=await (await fetch('/ssid',{cache:'no-store'})).json();
+   if(d.ssid && !SHARING){ REDLAN='la Wi‑Fi “'+d.ssid+'”'; if(mode=='lan') setMode('lan'); } }catch(e){} }
+ red(); setInterval(red,5000);
+
+ // ---------- medidor en el ordenador (mismo sonido que el del móvil)
+ var best=null, ac=null, sonido=true, voz=false, last=0, lastSpoke=0, spokeV=null, movil=false, sonarSiempre=false, fallos=0, conectado=true;
+ function color(v){ return v>=-63?'#30d158':v>=-68?'#9ae600':v>=-72?'#ffd60a':'#ff453a'; }
+ function label(v){ return v>=-63?'EXCELENTE':v>=-68?'BUENA':v>=-72?'JUSTA':'FLOJA'; }
+ function audio(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ac; }
+ function avisoAudio(){ var a=audio(), bloqueado=a&&a.state!=='running'&&sonido&&!movil;
+   document.getElementById('activar').style.display=bloqueado?'block':'none'; }
+ function comprobarAudio(){ var a=audio(); if(!a) return;
+   if(a.state==='suspended'){ a.resume().then(avisoAudio,avisoAudio); setTimeout(avisoAudio,500); } }
+ function activarSonido(){ var a=audio(); if(a) a.resume().then(avisoAudio,avisoAudio); }
+ function suena(){ return sonido && (!movil || sonarSiempre); }
+ function beep(rate){ var a=audio(); if(!a||!suena()) return;
+   var o=a.createOscillator(), g=a.createGain(); o.frequency.value=500+rate*900; o.connect(g); g.connect(a.destination);
+   g.gain.setValueAtTime(.001,a.currentTime); g.gain.exponentialRampToValueAtTime(.3,a.currentTime+.01);
+   g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.08); o.start(); o.stop(a.currentTime+.09); }
+ function tone(f,d){ var a=audio(); if(!a||!suena()) return; var o=a.createOscillator(), g=a.createGain();
+   o.frequency.value=f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.001,a.currentTime);
+   g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d); o.start(); o.stop(a.currentTime+d+.02); }
+ function say(t){ if(!window.speechSynthesis||!suena()) return; try{ var u=new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=1.1; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+ function tgSonido(){ sonido=!sonido; var b=document.getElementById('bsonido'); b.className=sonido?'on':''; b.textContent=sonido?'🔊 Sonido':'🔇 Silencio'; if(sonido) activarSonido(); }
+ function tgVoz(){ voz=!voz; document.getElementById('bvoz').className=voz?'on':''; if(voz) say('voz activada'); else if(window.speechSynthesis) speechSynthesis.cancel(); }
+ function sonarAqui(){ sonarSiempre=true; document.getElementById('movilaviso').style.display='none'; }
+ async function tick(){
+   var v=null, ok=false, d=null, dot=document.getElementById('dot'), txt=document.getElementById('statustxt');
+   try{ var ctl=new AbortController(), to=setTimeout(function(){ctl.abort();},1500);
+     d=await (await fetch('/signal?origen=ordenador',{cache:'no-store',signal:ctl.signal})).json(); clearTimeout(to); v=d.dbm; ok=true; }catch(e){}
+   if(!ok){ if(++fallos>=3){ conectado=false; dot.style.background='#ff453a'; txt.textContent='Sin conexión con la app'; } return; }
+   fallos=0;
+   var m=!!d.movil; if(m!==movil){ movil=m; document.getElementById('movilaviso').style.display=(movil&&!sonarSiempre)?'block':'none'; avisoAudio(); }
+   if(v===null){ dot.style.background='#ffd60a'; txt.textContent='Antena conectada, leyendo…'; document.getElementById('dbm').textContent='…'; return; }
+   var c=color(v); dot.style.background=c; dot.style.boxShadow='0 0 0 3px '+c+'22';
+   txt.innerHTML='Antena conectada'+(movil?' · 📱 móvil midiendo':'');
+   if(best===null||v>best) best=v;
+   var de=document.getElementById('dbm'); de.textContent=v; de.style.color=c;
+   var qe=document.getElementById('q'); qe.textContent=label(v); qe.style.color=c;
+   document.getElementById('best').textContent='mejor: '+best;
+   var rate=Math.max(0,Math.min(1,(v+80)/25)), interval=900-rate*750, now=Date.now();
+   if(now-last>interval){ last=now; beep(rate); }
+   if(voz && (spokeV===null || Math.abs(v-spokeV)>=2 || now-lastSpoke>3000)){ lastSpoke=now; spokeV=v; say('menos '+Math.abs(v)); }
+ }
+ comprobarAudio(); document.addEventListener('click',function(){ var a=audio(); if(a&&a.state==='suspended') a.resume().then(avisoAudio,avisoAudio); });
+ var reloj=setInterval(tick,400), pausado=false; tick();
+ // Parar / Iniciar: pausa en el sitio (deja de leer y de pitar; la última cifra se queda).
+ function tgPausa(){
+   pausado=!pausado; var b=document.getElementById('bparar'), med=document.getElementById('med');
+   if(pausado){ clearInterval(reloj); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+     b.className='iniciar'; b.textContent='▶ Iniciar'; med.classList.add('pausa');
+     document.getElementById('statustxt').textContent='En pausa'; document.getElementById('dot').style.background='#9aa7bd'; }
+   else { b.className='parar'; b.textContent='⏹ Parar'; med.classList.remove('pausa'); reloj=setInterval(tick,400); tick(); }
+ }
+ // Cambiar de antena: deja de leer la antena y vuelve al inicio (el móvil verá «parada»).
+ function cambiarAntena(){ clearInterval(reloj); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+   fetch('/parar',{method:'POST'}).catch(function(){}).then(function(){ location.href='/'; }); }
+</script><script src="/informe.js?v=2"></script></body></html>
