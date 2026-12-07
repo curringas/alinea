@@ -195,7 +195,17 @@
          <p><b class=paso-n>4</b> Conecta el <b>móvil</b> a esa Wi‑Fi y escanea el QR.</p></div>
      </div>
    </div>
- </div>
+ {{if .Windows}}<div class="panel instr" id=cortafuegos>
+   <h2>🛡️ ¿El móvil no conecta? El cortafuegos de Windows</h2>
+   <div class=cols2>
+     <div class=so><h3>Si Windows pregunta</h3>
+       <p>Al abrir Alinea puede salir «El Firewall de Windows Defender bloqueó algunas características de esta aplicación». Marca <b>Redes privadas</b> y pulsa <b>Permitir acceso</b>. Es lo que deja que el móvil se conecte; la app solo acepta conexiones mientras está abierta.</p></div>
+     <div class=so><h3>Si ya dijiste que no, o tu red es «pública»</h3>
+       <p><b class=paso-n>1</b> <b>Configuración › Red e Internet</b> › tu Wi‑Fi o Ethernet › <b>Tipo de perfil de red: Privada</b> (en tu casa es lo correcto).</p>
+       <p><b class=paso-n>2</b> Si sigue sin conectar: <b>Seguridad de Windows › Firewall y protección de red › Permitir una aplicación a través del firewall</b> › <b>Cambiar la configuración</b> › marca <b>Alinea</b> en <b>Privada</b>.</p>
+       <p class=nota>Con el instalador de Alinea esto se configura solo, si aceptas el permiso que pide Windows al instalar.</p></div>
+   </div>
+ </div>{{end}}
  <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="cambiarAntena()" style="margin:0">Cambiar de antena</a></div><script>
 function inApp(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app)||typeof window.alineaApp==='function'; }
 function appMsg(m){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app) window.webkit.messageHandlers.app.postMessage(m); else window.alineaApp(m); }

@@ -49,6 +49,11 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   (`RequestExecutionLevel user`, `%LOCALAPPDATA%\Programs\Alinea`), accesos con la consola
   minimizada (`SW_SHOWMINIMIZED`) para que no destelle, desinstalador en `HKCU\…\Uninstall`.
   Sin firma de pago Windows sigue avisando al descargarlo, igual que con el zip.
+- **Cortafuegos de Windows:** el aviso aparece porque la app escucha en la red (para el móvil). Muchas
+  redes de casa están como «públicas» y marcar solo «Privadas» no basta. El instalador crea la regla
+  con permiso de administrador puntual (`ExecShellWait "runas"` + `netsh advfirewall`,
+  `profile=private,public remoteip=localsubnet`) y antes borra las reglas de Alinea (`name=all
+  program=…`): si alguna vez se pulsó «Cancelar», Windows crea un **bloqueo**, que gana a un permiso.
 - «Reiniciar» en la ventana no relanza el proceso (cerraría la ventana): vacía el estado y vuelve
   al inicio (`Servidor.Reiniciar`).
 

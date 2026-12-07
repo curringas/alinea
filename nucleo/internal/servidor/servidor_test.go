@@ -142,4 +142,7 @@ func TestQRWifiPropia(t *testing.T) {
 	if !strings.Contains(win, `HOTURL="http://192.168.137.1:8101/movil"`) || !regexp.MustCompile(`HOTDETECTA=\s*false`).MatchString(win) {
 		t.Error("Windows: el QR debe apuntar a la zona con cobertura (192.168.137.1)")
 	}
+	if !strings.Contains(win, "cortafuegos de Windows") || strings.Contains(mac, "cortafuegos de Windows") {
+		t.Error("el aviso del cortafuegos solo debe salir en Windows")
+	}
 }

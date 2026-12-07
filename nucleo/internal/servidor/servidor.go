@@ -412,6 +412,7 @@ type datosMedir struct {
 	LanURL, HotURL, RedLan string
 	Sharing                bool
 	HotDetecta             bool // el sistema sabe detectar si la Wi-Fi propia está activa (Mac)
+	Windows                bool
 	ST0                    map[string]any
 }
 
@@ -450,7 +451,7 @@ func (s *Servidor) paginaMedir(w http.ResponseWriter, _ *http.Request) {
 		LanURL:  fmt.Sprintf("http://%s:%d/movil", e.Lan, s.cfg.Puerto),
 		HotURL:  fmt.Sprintf("http://%s:%d/movil", e.Hot, s.cfg.Puerto),
 		RedLan:  html.EscapeString(reda),
-		Sharing: e.Sharing, HotDetecta: s.cfg.Sistema.Nombre() == "mac",
+		Sharing: e.Sharing, HotDetecta: s.cfg.Sistema.Nombre() == "mac", Windows: s.cfg.Sistema.Nombre() == "windows",
 		ST0: map[string]any{"lan": e.Lan, "kind": e.Kind, "sharing": e.Sharing},
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

@@ -30,10 +30,10 @@ VIAddVersionKey /LANG=1034 "LegalCopyright" "GPL-3.0"
 !define MUI_UNICON "alinea.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Instalar Alinea ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Alinea te ayuda a alinear las antenas de un enlace punto a punto guiándote por el sonido.$\r$\n$\r$\nSe instalará solo para tu usuario y no necesita permisos de administrador.$\r$\n$\r$\nPulsa Siguiente para continuar."
+!define MUI_WELCOMEPAGE_TEXT "Alinea te ayuda a alinear las antenas de un enlace punto a punto guiándote por el sonido.$\r$\n$\r$\nSe instalará solo para tu usuario. Para que el móvil pueda conectarse, Windows te pedirá permiso una vez durante la instalación.$\r$\n$\r$\nPulsa Siguiente para continuar."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Alinea.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir Alinea ahora"
-!define MUI_FINISHPAGE_TEXT "Alinea se ha instalado. La encontrarás en el menú Inicio.$\r$\n$\r$\nLa primera vez que la abras, si Windows pregunta por el cortafuegos, pulsa Permitir (redes privadas): así el móvil podrá conectarse."
+!define MUI_FINISHPAGE_TEXT "Alinea se ha instalado. La encontrarás en el menú Inicio.$\r$\n$\r$\nSi al abrirla Windows pregunta por el cortafuegos, marca Redes privadas y pulsa Permitir acceso: así el móvil podrá conectarse."
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
@@ -69,15 +69,27 @@ Section "Alinea (necesario)" SecApp
   WriteRegDWORD HKCU "${CLAVE_DESINST}" "EstimatedSize" 11000
 SectionEnd
 
+; Regla del cortafuegos: deja que el móvil se conecte a Alinea, solo desde la red local, en redes
+; privadas y públicas (muchas redes de casa están marcadas como «públicas» sin saberlo). Crear la
+; regla necesita permiso de administrador: Windows lo pide una vez (si se rechaza, la app pregunta
+; al abrirse, como antes). Antes se borran las reglas anteriores de Alinea, incluidas las de
+; bloqueo que crea Windows si alguna vez se pulsó «Cancelar» (un bloqueo gana a un permiso).
+Section "Permitir que el móvil se conecte (recomendado)" SecCortafuegos
+  DetailPrint "Creando la regla del cortafuegos (Windows pedirá permiso)..."
+  ExecShellWait "runas" "$SYSDIR\cmd.exe" '/c netsh advfirewall firewall delete rule name=all program="$INSTDIR\Alinea.exe" >nul 2>&1 & netsh advfirewall firewall add rule name="Alinea" description="Permite que el móvil se conecte a Alinea (solo red local)" dir=in action=allow program="$INSTDIR\Alinea.exe" enable=yes profile=private,public remoteip=localsubnet' SW_HIDE
+SectionEnd
+
 Section "Acceso directo en el escritorio" SecEscritorio
   CreateShortCut "$DESKTOP\Alinea.lnk" "$INSTDIR\Alinea.exe" "" "$INSTDIR\Alinea.exe" 0 SW_SHOWMINIMIZED "" "Alinea"
 SectionEnd
 
 LangString DESC_App ${LANG_SPANISH} "La aplicación Alinea y su acceso en el menú Inicio."
 LangString DESC_Escritorio ${LANG_SPANISH} "Un icono de Alinea en el escritorio."
+LangString DESC_Cortafuegos ${LANG_SPANISH} "Crea la regla del cortafuegos para que el móvil pueda conectarse a Alinea (solo desde tu red local). Windows te pedirá permiso una vez."
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecApp} $(DESC_App)
   !insertmacro MUI_DESCRIPTION_TEXT ${SecEscritorio} $(DESC_Escritorio)
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecCortafuegos} $(DESC_Cortafuegos)
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
