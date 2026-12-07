@@ -1,11 +1,12 @@
 ; Instalador de Alinea para Windows (NSIS 3). Se genera desde el Mac con mac/construir.sh:
 ;   makensis -DVERSION=0.2.2 -DEXE=ruta/alinea.exe -DSALIDA=ruta/Alinea-Instalador.exe instalador.nsi
-; Instala solo para el usuario (sin permisos de administrador), crea los accesos del menú Inicio y
-; del escritorio, y registra el desinstalador en «Aplicaciones instaladas».
+; Instalación normal de Windows: pide permiso UNA vez al empezar (aviso de Windows con el nombre
+; del instalador), instala en Archivos de programa para todos los usuarios, crea los accesos del
+; menú Inicio y del escritorio, la regla del cortafuegos y el desinstalador.
 
 Unicode true
 SetCompressor /SOLID lzma
-RequestExecutionLevel user
+RequestExecutionLevel admin
 !include "MUI2.nsh"
 
 !ifndef VERSION
@@ -16,8 +17,8 @@ RequestExecutionLevel user
 
 Name "${NOMBRE}"
 OutFile "${SALIDA}"
-InstallDir "$LOCALAPPDATA\Programs\Alinea"
-InstallDirRegKey HKCU "Software\Alinea" "Carpeta"
+InstallDir "$PROGRAMFILES64\Alinea"
+InstallDirRegKey HKLM "Software\Alinea" "Carpeta"
 BrandingText "Alinea ${VERSION}"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey /LANG=1034 "ProductName" "Alinea"
@@ -30,8 +31,9 @@ VIAddVersionKey /LANG=1034 "LegalCopyright" "GPL-3.0"
 !define MUI_UNICON "alinea.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Instalar Alinea ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Alinea te ayuda a alinear las antenas de un enlace punto a punto guiándote por el sonido.$\r$\n$\r$\nSe instalará solo para tu usuario. Para que el móvil pueda conectarse, Windows te pedirá permiso una vez durante la instalación.$\r$\n$\r$\nPulsa Siguiente para continuar."
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Alinea.exe"
+!define MUI_WELCOMEPAGE_TEXT "Alinea te ayuda a alinear las antenas de un enlace punto a punto guiándote por el sonido.$\r$\n$\r$\nPulsa Siguiente para continuar."
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_FUNCTION AbrirSinPermisos
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir Alinea ahora"
 !define MUI_FINISHPAGE_TEXT "Alinea se ha instalado. La encontrarás en el menú Inicio.$\r$\n$\r$\nSi al abrirla Windows pregunta por el cortafuegos, marca Redes privadas y pulsa Permitir acceso: así el móvil podrá conectarse."
 
@@ -43,8 +45,39 @@ VIAddVersionKey /LANG=1034 "LegalCopyright" "GPL-3.0"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Spanish"
 
+Function .onInit
+  SetShellVarContext all   ; accesos del menú Inicio y escritorio para todos los usuarios
+  SetRegView 64            ; la app es de 64 bits: registro de 64 bits
+FunctionEnd
+
+Function un.onInit
+  SetShellVarContext all
+  SetRegView 64
+FunctionEnd
+
+; «Abrir Alinea ahora»: a través del Explorador, para que la app NO herede los permisos de
+; administrador del instalador.
+Function AbrirSinPermisos
+  Exec '"$WINDIR\explorer.exe" "$INSTDIR\Alinea.exe"'
+FunctionEnd
+
+; Las versiones 0.2.2 y 0.2.3 se instalaban solo para el usuario: si está, se quita para no dejar dos.
+Function QuitarInstalacionDeUsuario
+  SetShellVarContext current
+  IfFileExists "$LOCALAPPDATA\Programs\Alinea\Alinea.exe" 0 +7
+    Delete "$LOCALAPPDATA\Programs\Alinea\Alinea.exe"
+    Delete "$LOCALAPPDATA\Programs\Alinea\Desinstalar Alinea.exe"
+    RMDir "$LOCALAPPDATA\Programs\Alinea"
+    Delete "$SMPROGRAMS\Alinea.lnk"
+    Delete "$DESKTOP\Alinea.lnk"
+    DeleteRegKey HKCU "${CLAVE_DESINST}"
+  DeleteRegKey HKCU "Software\Alinea"
+  SetShellVarContext all
+FunctionEnd
+
 Section "Alinea (necesario)" SecApp
   SectionIn RO
+  Call QuitarInstalacionDeUsuario
   ; Si hay una Alinea abierta (al actualizar), cerrarla antes de sustituirla.
   nsExec::Exec 'taskkill /IM Alinea.exe /F'
   Sleep 500
@@ -53,30 +86,34 @@ Section "Alinea (necesario)" SecApp
   WriteUninstaller "$INSTDIR\Desinstalar Alinea.exe"
   ; Acceso en el menú Inicio (la consola arranca minimizada y la app la oculta al abrir su ventana).
   CreateShortCut "$SMPROGRAMS\Alinea.lnk" "$INSTDIR\Alinea.exe" "" "$INSTDIR\Alinea.exe" 0 SW_SHOWMINIMIZED "" "Alinea: alinea tus antenas guiándote por el sonido"
-  WriteRegStr HKCU "Software\Alinea" "Carpeta" "$INSTDIR"
+  WriteRegStr HKLM "Software\Alinea" "Carpeta" "$INSTDIR"
   ; «Aplicaciones instaladas» (Configuración de Windows)
-  WriteRegStr HKCU "${CLAVE_DESINST}" "DisplayName" "Alinea"
-  WriteRegStr HKCU "${CLAVE_DESINST}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${CLAVE_DESINST}" "Publisher" "Alinea"
-  WriteRegStr HKCU "${CLAVE_DESINST}" "DisplayIcon" "$INSTDIR\Alinea.exe"
-  WriteRegStr HKCU "${CLAVE_DESINST}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${CLAVE_DESINST}" "URLInfoAbout" "https://alinea.palabrea.com/"
-  WriteRegStr HKCU "${CLAVE_DESINST}" "HelpLink" "https://alinea.palabrea.com/#ayuda"
-  WriteRegStr HKCU "${CLAVE_DESINST}" "UninstallString" '"$INSTDIR\Desinstalar Alinea.exe"'
-  WriteRegStr HKCU "${CLAVE_DESINST}" "QuietUninstallString" '"$INSTDIR\Desinstalar Alinea.exe" /S'
-  WriteRegDWORD HKCU "${CLAVE_DESINST}" "NoModify" 1
-  WriteRegDWORD HKCU "${CLAVE_DESINST}" "NoRepair" 1
-  WriteRegDWORD HKCU "${CLAVE_DESINST}" "EstimatedSize" 11000
+  WriteRegStr HKLM "${CLAVE_DESINST}" "DisplayName" "Alinea"
+  WriteRegStr HKLM "${CLAVE_DESINST}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKLM "${CLAVE_DESINST}" "Publisher" "Alinea"
+  WriteRegStr HKLM "${CLAVE_DESINST}" "DisplayIcon" "$INSTDIR\Alinea.exe"
+  WriteRegStr HKLM "${CLAVE_DESINST}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKLM "${CLAVE_DESINST}" "URLInfoAbout" "https://alinea.palabrea.com/"
+  WriteRegStr HKLM "${CLAVE_DESINST}" "HelpLink" "https://alinea.palabrea.com/#ayuda"
+  WriteRegStr HKLM "${CLAVE_DESINST}" "UninstallString" '"$INSTDIR\Desinstalar Alinea.exe"'
+  WriteRegStr HKLM "${CLAVE_DESINST}" "QuietUninstallString" '"$INSTDIR\Desinstalar Alinea.exe" /S'
+  WriteRegDWORD HKLM "${CLAVE_DESINST}" "NoModify" 1
+  WriteRegDWORD HKLM "${CLAVE_DESINST}" "NoRepair" 1
+  WriteRegDWORD HKLM "${CLAVE_DESINST}" "EstimatedSize" 11000
 SectionEnd
 
 ; Regla del cortafuegos: deja que el móvil se conecte a Alinea, solo desde la red local, en redes
-; privadas y públicas (muchas redes de casa están marcadas como «públicas» sin saberlo). Crear la
-; regla necesita permiso de administrador: Windows lo pide una vez (si se rechaza, la app pregunta
-; al abrirse, como antes). Antes se borran las reglas anteriores de Alinea, incluidas las de
-; bloqueo que crea Windows si alguna vez se pulsó «Cancelar» (un bloqueo gana a un permiso).
+; privadas y públicas (muchas redes de casa están marcadas como «públicas» sin saberlo). El
+; instalador ya tiene permiso de administrador, así que no sale ningún aviso más. Antes se borran
+; las reglas anteriores de Alinea (de esta carpeta y de la instalación por usuario de 0.2.2/0.2.3),
+; incluidas las de bloqueo que crea Windows si se pulsó «Cancelar» (un bloqueo gana a un permiso).
 Section "Permitir que el móvil se conecte (recomendado)" SecCortafuegos
-  DetailPrint "Creando la regla del cortafuegos (Windows pedirá permiso)..."
-  ExecShellWait "runas" "$SYSDIR\cmd.exe" '/c netsh advfirewall firewall delete rule name=all program="$INSTDIR\Alinea.exe" >nul 2>&1 & netsh advfirewall firewall add rule name="Alinea" description="Permite que el móvil se conecte a Alinea (solo red local)" dir=in action=allow program="$INSTDIR\Alinea.exe" enable=yes profile=private,public remoteip=localsubnet' SW_HIDE
+  DetailPrint "Configurando el cortafuegos para que el móvil pueda conectarse..."
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name=all program="$INSTDIR\Alinea.exe"'
+  SetShellVarContext current
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name=all program="$LOCALAPPDATA\Programs\Alinea\Alinea.exe"'
+  SetShellVarContext all
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Alinea" description="Permite que el móvil se conecte a Alinea (solo red local)" dir=in action=allow program="$INSTDIR\Alinea.exe" enable=yes profile=private,public remoteip=localsubnet'
 SectionEnd
 
 Section "Acceso directo en el escritorio" SecEscritorio
@@ -85,7 +122,7 @@ SectionEnd
 
 LangString DESC_App ${LANG_SPANISH} "La aplicación Alinea y su acceso en el menú Inicio."
 LangString DESC_Escritorio ${LANG_SPANISH} "Un icono de Alinea en el escritorio."
-LangString DESC_Cortafuegos ${LANG_SPANISH} "Crea la regla del cortafuegos para que el móvil pueda conectarse a Alinea (solo desde tu red local). Windows te pedirá permiso una vez."
+LangString DESC_Cortafuegos ${LANG_SPANISH} "Configura el cortafuegos de Windows para que el móvil pueda conectarse a Alinea (solo desde tu red local)."
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecApp} $(DESC_App)
   !insertmacro MUI_DESCRIPTION_TEXT ${SecEscritorio} $(DESC_Escritorio)
@@ -104,6 +141,7 @@ Section "Uninstall"
   ; por si se vuelve a instalar.
   RMDir /r "$LOCALAPPDATA\Alinea\WebView2"
   RMDir "$LOCALAPPDATA\Alinea"
-  DeleteRegKey HKCU "${CLAVE_DESINST}"
-  DeleteRegKey HKCU "Software\Alinea"
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name=all program="$INSTDIR\Alinea.exe"'
+  DeleteRegKey HKLM "${CLAVE_DESINST}"
+  DeleteRegKey HKLM "Software\Alinea"
 SectionEnd
