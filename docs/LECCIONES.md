@@ -45,15 +45,20 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 - **Contraseñas en Windows:** Administrador de credenciales vía `CredWriteW`/`CredReadW` (advapi32),
   destino `Alinea/<ip>`, blob JSON. La estructura `CREDENTIALW` en Go debe medir **80 bytes** en
   amd64 con los mismos desplazamientos (comprobado con `unsafe.Offsetof`).
-- **Instalador de Windows con NSIS** (`makensis`, se genera desde el Mac): instalación por usuario
-  (`RequestExecutionLevel user`, `%LOCALAPPDATA%\Programs\Alinea`), accesos con la consola
-  minimizada (`SW_SHOWMINIMIZED`) para que no destelle, desinstalador en `HKCU\…\Uninstall`.
+- **Instalador de Windows con NSIS** (`makensis`, se genera desde el Mac). La 0.2.2/0.2.3 instalaba
+  por usuario sin administrador y pedía permiso aparte para el cortafuegos con `runas cmd.exe`: el
+  aviso de Windows decía «Procesador de comandos de Windows» y **asusta**. Desde la 0.2.4:
+  `RequestExecutionLevel admin`, un único aviso al empezar con el nombre del instalador, instala en
+  *Archivos de programa* (todos los usuarios, `SetShellVarContext all`, `SetRegView 64`), crea la regla
+  del cortafuegos con `netsh` sin más avisos y quita la instalación por usuario anterior. «Abrir
+  Alinea ahora» se lanza con `explorer.exe` para que la app **no** herede los permisos de
+  administrador. Accesos con la consola minimizada (`SW_SHOWMINIMIZED`) para que no destelle.
   Sin firma de pago Windows sigue avisando al descargarlo, igual que con el zip.
 - **Cortafuegos de Windows:** el aviso aparece porque la app escucha en la red (para el móvil). Muchas
   redes de casa están como «públicas» y marcar solo «Privadas» no basta. El instalador crea la regla
-  con permiso de administrador puntual (`ExecShellWait "runas"` + `netsh advfirewall`,
-  `profile=private,public remoteip=localsubnet`) y antes borra las reglas de Alinea (`name=all
-  program=…`): si alguna vez se pulsó «Cancelar», Windows crea un **bloqueo**, que gana a un permiso.
+  (`netsh advfirewall`, `profile=private,public remoteip=localsubnet`) y antes borra las reglas de
+  Alinea (`name=all program=…`): si alguna vez se pulsó «Cancelar», Windows crea un **bloqueo**, que
+  gana a un permiso.
 - «Reiniciar» en la ventana no relanza el proceso (cerraría la ventana): vacía el estado y vuelve
   al inicio (`Servidor.Reiniciar`).
 
