@@ -29,7 +29,7 @@ if [ $DESCARGAS = 1 ]; then
   PUBLICADA="$(curl -s https://alinea.palabrea.com/descargas/version.json | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')"
   [ "$PUBLICADA" = "$VERSION" ] && echo "  Aviso: la web ya tiene la versión $VERSION; sube el número en VERSION para que las apps instaladas avisen de la nueva."
 fi
-FALTAN='["Alinea-Mac.zip","Alinea-Windows.zip"]'
+FALTAN='["Alinea-Mac.zip","Alinea-Windows.zip","Alinea-Instalador.exe"]'
 if [ $DESCARGAS = 1 ]; then
   "$RAIZ/mac/construir.sh" >/dev/null
   ( cd "$RAIZ/build" && rm -f "$STAGE/descargas/Alinea-Mac.zip" &&
@@ -37,6 +37,7 @@ if [ $DESCARGAS = 1 ]; then
   # Windows en .zip (los navegadores insisten menos que con un .exe suelto); dentro, Alinea.exe
   T="$(mktemp -d)"; cp "$RAIZ/build/windows/alinea.exe" "$T/Alinea.exe"
   ( cd "$T" && zip -q -X "$STAGE/descargas/Alinea-Windows.zip" Alinea.exe ); rm -rf "$T"
+  cp "$RAIZ/build/windows/Alinea-Instalador.exe" "$STAGE/descargas/Alinea-Instalador.exe"   # instalador (NSIS)
   FALTAN='[]'
   RSYNC_DESC=()
 else
@@ -61,7 +62,7 @@ if [ $DESCARGAS = 1 ] && command -v gh >/dev/null && git -C "$RAIZ" remote get-u
     git -C "$RAIZ" tag -f "v$VERSION" >/dev/null && git -C "$RAIZ" push -q -f origin "v$VERSION"
     NOTAS="$RAIZ/docs/versiones/v$VERSION.md"
     [ -f "$NOTAS" ] || NOTAS=/dev/null
-    gh release create "v$VERSION" "$STAGE/descargas/Alinea-Windows.zip" "$STAGE/descargas/Alinea-Mac.zip" \
+    gh release create "v$VERSION" "$STAGE/descargas/Alinea-Instalador.exe" "$STAGE/descargas/Alinea-Windows.zip" "$STAGE/descargas/Alinea-Mac.zip" \
       --title "Alinea $VERSION (beta)" --notes-file "$NOTAS" --prerelease >/dev/null
     echo "Release v$VERSION creada en GitHub."
   fi

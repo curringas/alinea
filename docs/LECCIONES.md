@@ -45,6 +45,10 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 - **Contraseñas en Windows:** Administrador de credenciales vía `CredWriteW`/`CredReadW` (advapi32),
   destino `Alinea/<ip>`, blob JSON. La estructura `CREDENTIALW` en Go debe medir **80 bytes** en
   amd64 con los mismos desplazamientos (comprobado con `unsafe.Offsetof`).
+- **Instalador de Windows con NSIS** (`makensis`, se genera desde el Mac): instalación por usuario
+  (`RequestExecutionLevel user`, `%LOCALAPPDATA%\Programs\Alinea`), accesos con la consola
+  minimizada (`SW_SHOWMINIMIZED`) para que no destelle, desinstalador en `HKCU\…\Uninstall`.
+  Sin firma de pago Windows sigue avisando al descargarlo, igual que con el zip.
 - «Reiniciar» en la ventana no relanza el proceso (cerraría la ventana): vacía el estado y vuelve
   al inicio (`Servidor.Reiniciar`).
 

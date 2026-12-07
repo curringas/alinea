@@ -23,7 +23,8 @@ mejor es la señal, en el ordenador o en el móvil, para alinear en lo alto del 
 
 **[Web de Alinea](https://alinea.palabrea.com)** (con instrucciones paso a paso) o la
 **[última versión en GitHub](https://github.com/curringas/alinea/releases/latest)**:
-`Alinea-Windows.zip` (Windows 10 y 11) y `Alinea-Mac.zip` (macOS, Apple Silicon e Intel).
+`Alinea-Instalador.exe` (Windows 10 y 11; también `Alinea-Windows.zip`, versión portátil) y
+`Alinea-Mac.zip` (macOS, Apple Silicon e Intel).
 Versión **beta**: la primera vez Windows y macOS avisan porque la app no lleva firma de pago;
 en la web se explica cómo abrirla.
 
@@ -69,7 +70,8 @@ actualiza sola cuando tiene internet: ver [`docs/CATALOGO.md`](docs/CATALOGO.md)
 
 ## Compilar
 
-Requisitos: Go 1.27+ y, para la app de Mac, Xcode Command Line Tools.
+Requisitos: Go 1.27+; para la app de Mac, Xcode Command Line Tools; para el instalador de
+Windows, NSIS (`brew install makensis`).
 
 ```bash
 ./nucleo/probar.sh        # pruebas (y compilación para Mac y Windows)

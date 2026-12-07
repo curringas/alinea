@@ -13,7 +13,9 @@ resueltos: no repetirlos).
   `sistema` por plataforma, `servidor`, `informe` = informes limpios + proxy de captura en el
   puerto 8102), `web/` (páginas embebidas), `windows/` (icono y manifiesto).
   Pruebas: `./nucleo/probar.sh`.
-- `mac/` — ventana Swift que lanza `alinea-nucleo`. Construir: `./mac/construir.sh`.
+- `mac/` — ventana Swift que lanza `alinea-nucleo`. Construir: `./mac/construir.sh` (genera también
+  `alinea.exe` y el instalador de Windows `Alinea-Instalador.exe`, si está `makensis`:
+  `brew install makensis`; script en `nucleo/windows/instalador.nsi`).
 - `web-publica/` — web y `api/` PHP de informes; publicar con `scripts/publicar-web.sh`.
 - `docs/` — especificación, competencia, lecciones, `FIRMWARES.md` (recetas por marca),
   `CATALOGO.md` (formato de recetas, firmar y publicar), `disenos/` (diseños).

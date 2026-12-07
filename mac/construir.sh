@@ -36,3 +36,12 @@ codesign --force -s "$IDENTIDAD" "$APP/Contents/MacOS/alinea-nucleo"
 codesign --force --deep -s "$IDENTIDAD" "$APP"
 echo "Construida: $APP (firma: $IDENTIDAD)"
 echo "Windows:    $OUT/windows/alinea.exe"
+
+# 4) Instalador de Windows (NSIS; en el Mac: brew install makensis)
+if command -v makensis >/dev/null; then
+  ( cd "$RAIZ/nucleo/windows" && makensis -V2 -DVERSION="$VERSION" -DEXE="$OUT/windows/alinea.exe" \
+      -DSALIDA="$OUT/windows/Alinea-Instalador.exe" instalador.nsi >/dev/null )
+  echo "Instalador: $OUT/windows/Alinea-Instalador.exe"
+else
+  echo "(sin makensis: no se genera el instalador de Windows)"
+fi
