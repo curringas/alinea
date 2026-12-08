@@ -155,6 +155,7 @@
       <button id=mHot onclick="setMode('hot')">📡 Wi‑Fi de este ordenador</button>
     </div>
     <p class=paso id=step1>—</p>
+    <div id=hotctl style="display:none;margin:0 0 12px"></div>
     <div class=qrwrap id=qrwrap><div class=qrbox id=qrbox><div class=qr id=qr>generando QR…</div>
       <div class=espera-txt>Funcionará cuando actives la Wi‑Fi de este ordenador</div></div>
       <div class=qrurl>o escribe en el navegador del móvil: <span id=urltext>—</span></div>
@@ -224,7 +225,7 @@ function openSharing(){ if(inApp()) appMsg('sharing');
 <script src="/qrcode.min.js"></script>
 <script>
  var LANURL={{.LanURL}}, HOTURL={{.HotURL}}, SHARING={{.Sharing}};
- var REDLAN={{.RedLan}}, HOTDETECTA={{.HotDetecta}}, mode='lan', CURURL=LANURL;
+ var REDLAN={{.RedLan}}, HOTDETECTA={{.HotDetecta}}, WINDOWS={{.Windows}}, mode='lan', CURURL=LANURL, HOT=null, hotPaso=1;
  // ---------- panel del móvil
  function makeQR(url){ var box=document.getElementById('qr'); box.innerHTML='';
    try{ new QRCode(box,{text:url,width:190,height:190,correctLevel:QRCode.CorrectLevel.M}); }
@@ -246,8 +247,50 @@ function openSharing(){ if(inApp()) appMsg('sharing');
    document.getElementById('vercomo').textContent=(m=='hot'&&!SHARING)?'Cómo activar la Wi‑Fi de este ordenador ↓':'Cómo hacerlo ↓';
    var showqr=true;
    document.getElementById('redlan2').innerHTML=REDLAN;
+   var qu=document.querySelector('.qrurl'); if(qu) qu.style.display='';
    if(showqr){ CURURL=url; document.getElementById('urltext').textContent=url; makeQR(url); }
+   document.getElementById('hotctl').style.display=(m=='hot'&&WINDOWS)?'block':'none';
+   if(m=='hot'&&WINDOWS) controlHotspot();
    try{ history.replaceState(null,'','#'+m); }catch(e){}
+ }
+ // ---- Windows: activar la Wi-Fi del ordenador desde la app y conectar el móvil con un QR
+ function controlHotspot(){
+   var hc=document.getElementById('hotctl');
+   if(!SHARING){
+     hc.innerHTML='<button class=btn style="margin:0" id=bhot onclick="activarHotspot(true)">📡 Activar la Wi‑Fi de este ordenador</button>'+
+       '<div id=hotmsg class=nota style="margin-top:8px;font-size:13px;color:var(--muted)">La app la enciende por ti. Si Windows no lo permite, usa «Cómo activar…» más abajo.</div>';
+     return;
+   }
+   hc.innerHTML='<div class=nota style="font-size:13px;color:var(--muted)">Consultando la Wi‑Fi del ordenador…</div>';
+   fetch('/hotspot',{cache:'no-store'}).then(function(r){return r.json();}).then(function(h){
+     HOT=h;
+     if(!h.ssid){ hc.innerHTML=''; return; }
+     hc.innerHTML='<div style="background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6">'+
+       'Wi‑Fi del ordenador: <b>'+esc(h.ssid)+'</b><br>Contraseña: <b>'+esc(h.clave||'(sin contraseña)')+'</b></div>'+
+       '<div class=tabs style="margin:10px 0 0"><button id=hp1 onclick="pasoHot(1)">① Conectar el móvil a esta Wi‑Fi</button><button id=hp2 onclick="pasoHot(2)">② Abrir el medidor</button></div>'+
+       '<div style="text-align:right;margin-top:6px"><a class=link href="javascript:void(0)" onclick="activarHotspot(false)" style="margin:0;font-size:12.5px">Apagar la Wi‑Fi del ordenador</a></div>';
+     pasoHot(hotPaso);
+   }).catch(function(){ hc.innerHTML=''; });
+ }
+ function esc(t){ var d=document.createElement('div'); d.textContent=t==null?'':t; return d.innerHTML; }
+ function pasoHot(n){
+   hotPaso=n; if(!HOT||!HOT.ssid) return;
+   document.getElementById('hp1').className=(n==1?'on':''); document.getElementById('hp2').className=(n==2?'on':'');
+   var qu=document.querySelector('.qrurl'); if(qu) qu.style.display=(n==1?'none':'');
+   if(n==1){ document.getElementById('step1').innerHTML='<b>Paso 1:</b> escanea este QR con la cámara del móvil para conectarlo a la Wi‑Fi <b>'+esc(HOT.ssid)+'</b> (o elígela en los ajustes de Wi‑Fi del móvil y escribe la contraseña).';
+     makeQR(HOT.qr_wifi); document.getElementById('urltext').textContent=HOTURL; }
+   else { document.getElementById('step1').innerHTML='<b>Paso 2:</b> con el móvil ya conectado a <b>'+esc(HOT.ssid)+'</b>, escanea este QR para abrir el medidor.';
+     CURURL=HOTURL; makeQR(HOTURL); document.getElementById('urltext').textContent=HOTURL; }
+ }
+ function activarHotspot(encender){
+   var b=document.getElementById('bhot'), msg=document.getElementById('hotmsg');
+   if(b){ b.disabled=true; b.textContent='Activando… (puede tardar unos segundos)'; }
+   fetch('/hotspot/activar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({encender:encender})})
+   .then(function(r){return r.json();}).then(function(h){
+     if(h.error){ if(b){ b.disabled=false; b.textContent='📡 Activar la Wi‑Fi de este ordenador'; }
+       if(msg){ msg.style.color='#ff8a80'; msg.textContent='No se ha podido: '+h.error+' Prueba con «Cómo activar…» más abajo.'; } return; }
+     location.hash='hot'; setTimeout(function(){ location.reload(); }, 1500);
+   }).catch(function(){ if(b){ b.disabled=false; b.textContent='📡 Activar la Wi‑Fi de este ordenador'; } });
  }
  function irInstrucciones(e){ if(e) e.preventDefault();
    document.getElementById('instr').scrollIntoView({behavior:'smooth',block:'start'}); }

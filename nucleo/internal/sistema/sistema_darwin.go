@@ -133,3 +133,7 @@ func (mac) AbrirAjustesCompartir() error {
 }
 
 func (mac) AbrirNavegador(url string) error { return exec.Command("/usr/bin/open", url).Start() }
+
+func (mac) SSID() string                          { return "" } // en Mac lo escribe la ventana Swift
+func (mac) Hotspot() (*Hotspot, error)            { return nil, ErrNoDisponible }
+func (mac) ActivarHotspot(bool) (*Hotspot, error) { return nil, ErrNoDisponible }

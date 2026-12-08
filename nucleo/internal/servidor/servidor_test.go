@@ -139,10 +139,37 @@ func TestQRWifiPropia(t *testing.T) {
 		t.Error("Mac: QR de la Wi-Fi propia")
 	}
 	win := get(t, nuevoCon(t, sisFalso{nombre: "windows"}).URL+"/medir")
-	if !strings.Contains(win, `HOTURL="http://192.168.137.1:8101/movil"`) || !regexp.MustCompile(`HOTDETECTA=\s*false`).MatchString(win) {
+	if !strings.Contains(win, `HOTURL="http://192.168.137.1:8101/movil"`) || !regexp.MustCompile(`HOTDETECTA=\s*true`).MatchString(win) {
 		t.Error("Windows: el QR debe apuntar a la zona con cobertura (192.168.137.1)")
 	}
 	if !strings.Contains(win, "cortafuegos de Windows") || strings.Contains(mac, "cortafuegos de Windows") {
 		t.Error("el aviso del cortafuegos solo debe salir en Windows")
 	}
 }
+
+func TestHotspotSoloDesdeEsteOrdenador(t *testing.T) {
+	win := nuevoCon(t, sisFalso{nombre: "windows"})
+	b := get(t, win.URL+"/hotspot") // httptest llega desde 127.0.0.1
+	if !strings.Contains(b, `"ssid":"PC-Prueba"`) || !strings.Contains(b, `"qr_wifi":"WIFI:T:WPA;S:PC-Prueba;P:clave123;;"`) {
+		t.Fatalf("hotspot: %s", b)
+	}
+	if b := get(t, nuevo(t, "").URL+"/hotspot"); !strings.Contains(b, `"disponible":false`) {
+		t.Fatalf("en Mac no está disponible: %s", b)
+	}
+	rr := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "/hotspot", nil)
+	req.RemoteAddr = "192.168.1.30:51000" // el móvil u otro equipo de la red
+	soloLocal(func(w http.ResponseWriter, r *http.Request) { t.Fatal("no debía llegar") })(rr, req)
+	if rr.Code != http.StatusForbidden {
+		t.Fatalf("desde la red: %d", rr.Code)
+	}
+}
+
+func (sisFalso) SSID() string { return "" }
+func (s sisFalso) Hotspot() (*sistema.Hotspot, error) {
+	if s.nombre != "windows" {
+		return nil, sistema.ErrNoDisponible
+	}
+	return &sistema.Hotspot{Activo: true, SSID: "PC-Prueba", Clave: "clave123"}, nil
+}
+func (s sisFalso) ActivarHotspot(bool) (*sistema.Hotspot, error) { return s.Hotspot() }

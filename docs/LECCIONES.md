@@ -59,6 +59,12 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   (`netsh advfirewall`, `profile=private,public remoteip=localsubnet`) y antes borra las reglas de
   Alinea (`name=all program=…`): si alguna vez se pulsó «Cancelar», Windows crea un **bloqueo**, que
   gana a un permiso.
+- **Zona con cobertura de Windows (0.2.5):** se detecta por el adaptador activo con `192.168.137.1`;
+  se enciende con la API `NetworkOperatorTetheringManager` vía PowerShell (`-EncodedCommand`, sin
+  ventana). Sin internet (en el campo) se comparte el primer perfil con red local (el cable de la
+  antena). Nombre y contraseña se muestran con un QR `WIFI:` para conectar el móvil; las rutas que
+  los dan solo responden a `127.0.0.1`. Cable/Wi‑Fi con `GetAdaptersAddresses` (`IfType` 71/6); SSID con
+  `netsh wlan show interfaces` (Windows 11 reciente puede pedir permiso de ubicación).
 - «Reiniciar» en la ventana no relanza el proceso (cerraría la ventana): vacía el estado y vuelve
   al inicio (`Servidor.Reiniciar`).
 

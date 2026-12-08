@@ -111,6 +111,8 @@ func (s *Servidor) Handler() http.Handler {
 	m.HandleFunc("GET /", s.archivo("asistente.html", "text/html; charset=utf-8"))
 	m.HandleFunc("POST /connect", s.connect)
 	m.HandleFunc("GET /leer", s.leerEstacion)
+	m.HandleFunc("GET /hotspot", soloLocal(s.hotspot))
+	m.HandleFunc("POST /hotspot/activar", soloLocal(s.hotspotActivar))
 	m.HandleFunc("POST /parar", func(w http.ResponseWriter, _ *http.Request) { s.Reiniciar(); s.ok(w, map[string]any{"ok": true}) })
 	m.HandleFunc("POST /open-sharing", s.openSharing)
 	m.HandleFunc("POST /restart", s.restart)
@@ -179,7 +181,7 @@ func (s *Servidor) estadoRed() estadoRed {
 		hot = "192.168.137.1"
 	}
 	e := estadoRed{Lan: lan, Kind: kind, Hot: hot}
-	if v := sistema.LeerSSID(s.cfg.ArchivoSSID); v != "" {
+	if v := s.ssidActual(); v != "" {
 		e.SSID = &v
 	}
 	if h := s.cfg.Sistema.IPHotspot(); h != "" {
@@ -190,9 +192,17 @@ func (s *Servidor) estadoRed() estadoRed {
 
 func (s *Servidor) netstatus(w http.ResponseWriter, _ *http.Request) { s.ok(w, s.estadoRed()) }
 
+// ssidActual: el nombre de la Wi-Fi lo da la ventana de Mac (archivo) o el propio sistema (Windows).
+func (s *Servidor) ssidActual() string {
+	if v := sistema.LeerSSID(s.cfg.ArchivoSSID); v != "" {
+		return v
+	}
+	return s.cfg.Sistema.SSID()
+}
+
 func (s *Servidor) ssid(w http.ResponseWriter, _ *http.Request) {
 	var v *string
-	if x := sistema.LeerSSID(s.cfg.ArchivoSSID); x != "" {
+	if x := s.ssidActual(); x != "" {
 		v = &x
 	}
 	s.ok(w, map[string]any{"ssid": v})
@@ -451,7 +461,7 @@ func (s *Servidor) paginaMedir(w http.ResponseWriter, _ *http.Request) {
 		LanURL:  fmt.Sprintf("http://%s:%d/movil", e.Lan, s.cfg.Puerto),
 		HotURL:  fmt.Sprintf("http://%s:%d/movil", e.Hot, s.cfg.Puerto),
 		RedLan:  html.EscapeString(reda),
-		Sharing: e.Sharing, HotDetecta: s.cfg.Sistema.Nombre() == "mac", Windows: s.cfg.Sistema.Nombre() == "windows",
+		Sharing: e.Sharing, HotDetecta: s.cfg.Sistema.Nombre() != "otro", Windows: s.cfg.Sistema.Nombre() == "windows",
 		ST0: map[string]any{"lan": e.Lan, "kind": e.Kind, "sharing": e.Sharing},
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -489,4 +499,49 @@ func (s *Servidor) leerEstacion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.ok(w, map[string]any{"dbm": descubrimiento.LeerConPaciencia(ctx, rc, ses, ip, user, pw)})
+}
+
+// soloLocal: rutas que solo puede usar el propio ordenador (p. ej. la contraseña de su Wi-Fi), no
+// el móvil ni nadie de la red.
+func soloLocal(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		host, _, _ := net.SplitHostPort(r.RemoteAddr)
+		if ip := net.ParseIP(host); ip == nil || !ip.IsLoopback() {
+			http.Error(w, "solo desde este ordenador", http.StatusForbidden)
+			return
+		}
+		h(w, r)
+	}
+}
+
+func (s *Servidor) respuestaHotspot(w http.ResponseWriter, h *sistema.Hotspot, err error) {
+	if errors.Is(err, sistema.ErrNoDisponible) {
+		s.ok(w, map[string]any{"disponible": false})
+		return
+	}
+	if err != nil {
+		s.ok(w, map[string]any{"disponible": true, "error": err.Error()})
+		return
+	}
+	res := map[string]any{"disponible": true, "activo": h.Activo, "ssid": h.SSID, "clave": h.Clave}
+	if h.SSID != "" {
+		res["qr_wifi"] = sistema.QRWifi(h.SSID, h.Clave)
+	}
+	s.ok(w, res)
+}
+
+// hotspot: estado de la Wi-Fi propia del ordenador (Windows), con nombre y contraseña.
+func (s *Servidor) hotspot(w http.ResponseWriter, _ *http.Request) {
+	h, err := s.cfg.Sistema.Hotspot()
+	s.respuestaHotspot(w, h, err)
+}
+
+// hotspotActivar enciende o apaga la Wi-Fi propia del ordenador (Windows).
+func (s *Servidor) hotspotActivar(w http.ResponseWriter, r *http.Request) {
+	var p struct {
+		Encender bool `json:"encender"`
+	}
+	leerJSON(r, &p)
+	h, err := s.cfg.Sistema.ActivarHotspot(p.Encender)
+	s.respuestaHotspot(w, h, err)
 }

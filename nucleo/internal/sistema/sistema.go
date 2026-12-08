@@ -30,6 +30,16 @@ type Sistema interface {
 	LeerCredencial(ip string) (*Credencial, error)
 	AbrirAjustesCompartir() error
 	AbrirNavegador(url string) error
+	SSID() string               // nombre de la Wi-Fi, si el sistema lo sabe leer ("" si no)
+	Hotspot() (*Hotspot, error) // estado de la Wi-Fi propia del ordenador (Windows)
+	ActivarHotspot(encender bool) (*Hotspot, error)
+}
+
+// Hotspot es la Wi-Fi que crea el ordenador (Windows: Zona con cobertura inalámbrica móvil).
+type Hotspot struct {
+	Activo bool   `json:"activo"`
+	SSID   string `json:"ssid"`
+	Clave  string `json:"clave"`
 }
 
 // LeerSSID lee el nombre de la Wi-Fi que deja la ventana nativa en un archivo (en Mac lo
