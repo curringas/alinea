@@ -159,10 +159,6 @@
     <div class=qrwrap id=qrwrap><div class=qrbox id=qrbox><div class=qr id=qr>generando QR…</div>
       <div class=espera-txt>Funcionará cuando actives la Wi‑Fi de este ordenador</div></div>
       <div class=qrurl>o escribe en el navegador del móvil: <span id=urltext>—</span></div>
-      <div class=mini>
-        <button onclick="copyUrl(this)">📋 Copiar dirección</button>
-        <button onclick="openExt(CURURL)">🖥️ Abrir en este ordenador</button>
-      </div>
     </div>
     <a class=link id=vercomo href="#instr" onclick="irInstrucciones(event)">Cómo hacerlo ↓</a>
     <div class=sit>{{.Sit}}</div>
@@ -294,10 +290,6 @@ function openSharing(){ if(inApp()) appMsg('sharing');
  }
  function irInstrucciones(e){ if(e) e.preventDefault();
    document.getElementById('instr').scrollIntoView({behavior:'smooth',block:'start'}); }
- function copyUrl(b){ var t=CURURL, ok=function(){ var o=b.textContent; b.textContent='✓ Copiada'; setTimeout(function(){b.textContent=o;},1500); };
-   if(navigator.clipboard){ navigator.clipboard.writeText(t).then(ok,function(){ fb(); }); } else fb();
-   function fb(){ var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select();
-     try{ document.execCommand('copy'); ok(); }catch(e){} a.remove(); } }
  setMode(location.hash=='#hot'?'hot':'lan');
  var ST0={{.ST0}};
  setInterval(async function(){ try{ var d=await (await fetch('/netstatus',{cache:'no-store'})).json();
