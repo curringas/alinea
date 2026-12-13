@@ -3,7 +3,7 @@
 <meta name=apple-mobile-web-app-capable content=yes><title>Alinear antena</title>
 <style>
  :root{--u:min(1vw,0.55vh)}   /* tamaño que cabe tanto en móvil como en ordenador */
- html,body{margin:0;height:100%;font-family:-apple-system,system-ui,sans-serif;background:#111;color:#fff;
+ html,body{margin:0;height:100%;font-family:-apple-system,system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#16233d 0,#0b1220 65%) fixed #0b1220;color:#fff;
    -webkit-user-select:none;user-select:none;text-align:center}
  #wrap{display:flex;flex-direction:column;height:100%;justify-content:center;align-items:center;gap:8px}
  #dbm{font-size:calc(30*var(--u));font-weight:800;line-height:1;transition:color .2s}
@@ -11,10 +11,11 @@
  #q{font-size:calc(9*var(--u));font-weight:700}
  #best{font-size:calc(6*var(--u));opacity:.85}
  #con{font-size:calc(4.6*var(--u));min-height:calc(5*var(--u));font-weight:700}
+ #con.avisotxt{font-size:calc(3.9*var(--u));padding:0 6%}
  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
- button{font-size:calc(4.6*var(--u));padding:12px 18px;border:0;border-radius:14px;background:#2a2a2a;color:#fff;font-weight:600}
+ button{font-size:calc(4.6*var(--u));padding:12px 18px;border:0;border-radius:14px;background:#1b2740;color:#fff;font-weight:600}
  button.on{background:rgba(10,132,255,.25);box-shadow:inset 0 0 0 1px #0a84ff}
- .row button{border:1px solid #333}
+ .row button{border:1px solid #24324d}
  button.parar{background:rgba(255,69,58,.16);border-color:rgba(255,69,58,.55);color:#ff9a90}
  button.iniciar{background:rgba(48,209,88,.18);border-color:rgba(48,209,88,.6);color:#8ff0a8}
  .pausa #q,.pausa #dbm,.pausa #best,.pausa .graf{opacity:.45}
@@ -25,7 +26,7 @@
  .pulso{animation:pulso .35s ease-out}
  @keyframes pulso{0%{transform:scale(1.04)}100%{transform:scale(1)}}
  .graf{width:min(92vw,560px)}
- .graf canvas{width:100%;height:calc(24*var(--u));display:block;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid #2a2a2a}
+ .graf canvas{width:100%;height:calc(24*var(--u));display:block;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid #24324d}
  .graf .pie{display:flex;justify-content:space-between;font-size:calc(3.2*var(--u));opacity:.55;margin-top:4px}
  .buscando{display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--u))}
  .radar{position:relative;width:calc(18*var(--u));height:calc(18*var(--u))}
@@ -35,19 +36,38 @@
  @keyframes onda{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
  .buscando .bt{font-size:calc(6*var(--u));font-weight:700;color:#fff}
  .buscando .bn{font-size:calc(3.8*var(--u));font-weight:500;opacity:.65;font-variant-numeric:tabular-nums}
- #start{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;
-   align-items:center;gap:20px;z-index:9;font-size:calc(7*var(--u))}
- #start button{font-size:calc(7*var(--u));background:#0a84ff}
+ #start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;
+   gap:18px;padding:24px 22px;overflow:auto;text-align:center;
+   background:radial-gradient(900px 500px at 50% -10%,#16233d 0,#0b1220 65%)}
+ #start .logo{width:76px;height:76px;filter:drop-shadow(0 10px 24px rgba(10,132,255,.45))}
+ #start h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em}
+ #start .lema{margin:-10px 0 4px;color:#9aa7bd;font-size:15px}
+ #start .tips{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;text-align:left}
+ #start .tip{display:flex;gap:12px;align-items:center;background:#131c2e;border:1px solid #24324d;border-radius:16px;
+   padding:12px 14px;font-size:14.5px;line-height:1.4;color:#c5cfdf}
+ #start .tip .ic{font-size:24px;flex:0 0 auto;width:34px;text-align:center}
+ #start .tip b{color:#fff}
+ #start .empezar{width:100%;max-width:380px;font-size:19px;font-weight:800;padding:17px;border-radius:16px;border:0;color:#fff;
+   background:linear-gradient(145deg,#0a84ff,#0040d0);box-shadow:0 12px 30px rgba(10,132,255,.35)}
+ #start .nota{font-size:12.5px;color:#7f8aa1;max-width:380px;line-height:1.5}
 </style></head><body>
-<div id=start><div>Alinea</div><button onclick="go()">Empezar</button>
-  <div style="font-size:calc(4*var(--u));opacity:.6;padding:0 10%">Sube el volumen. Pita más rápido = mejor señal.
-  Con los auriculares puedes alinear sin mirar la pantalla.</div>
-  <div style="font-size:calc(3.4*var(--u));opacity:.55;padding:0 10%">Consejo: pon <b>Bloqueo automático → Nunca</b>
-  (Ajustes › Pantalla y brillo) para que la pantalla no se apague al alinear.</div></div>
+<div id=start>
+  <img class=logo src="/icono.svg" alt="">
+  <h1>Alinea</h1>
+  <div class=lema>El medidor, en tu móvil</div>
+  <div class=tips>
+    <div class=tip><span class=ic>🔊</span><span><b>Sube el volumen</b> o ponte auriculares: así alineas sin mirar la pantalla.</span></div>
+    <div class=tip><span class=ic>🎵</span><span><b>Pita más rápido</b> cuanto mejor es la señal. Gira la antena despacio y quédate donde más pite.</span></div>
+    <div class=tip><span class=ic>🤝</span><span>Va a la par con el ordenador: si <b>paras o reinicias</b> en uno, vale para los dos.</span></div>
+  </div>
+  <button class=empezar onclick="go()">Empezar a medir</button>
+  <div class=nota>Para que la pantalla no se apague: <b>Ajustes › Pantalla y brillo › Bloqueo automático › Nunca</b>.</div>
+</div>
 <div id=wrap>
  <div id=vivo><span class=dot id=dot></span><span id=vivotxt>Conectando…</span></div>
  <div id=q>—</div><div id=dbm>--</div><div id=u>dBm</div>
  <div id=best>mejor: --</div>
+ <div id=escala style="width:min(92vw,560px)"></div>
  <div class=graf><canvas id=graf></canvas><div class=pie><span>hace 60 s</span><span>una lectura cada segundo</span><span>ahora</span></div></div>
  <div id=con></div>
  <div id=hint style="display:none;font-size:calc(3.4*var(--u));color:#ffd60a;opacity:.85;padding:0 8%;line-height:1.4"></div>
@@ -74,6 +94,7 @@ function tv(){voz=!voz;var b=document.getElementById('bvoz');b.className=voz?'on
   if(!voz&&window.speechSynthesis)speechSynthesis.cancel(); else say('voz activada');}
 // Estado compartido con el ordenador (pausa, mejor, gráfica y contador): lo lleva el núcleo.
 var MD=window.Medicion, pausaPintada=null;
+document.getElementById('escala').innerHTML=MD.escalaHTML(); var escala=document.getElementById('escala').firstChild;
 function grafica(){ MD.dibujar(document.getElementById('graf'),3); }
 setInterval(grafica,100); window.addEventListener('resize',grafica);
 function vivo(txt,col){ document.getElementById('vivotxt').textContent=txt; document.getElementById('dot').style.background=col; }
@@ -121,6 +142,7 @@ async function tick(){
      ce.textContent='⏸ Elige la antena en el ordenador'; ce.style.color='#ffd60a'; ce.dataset.aviso='1'; return; }
    var nueva=MD.aplicar(d); pintarPausa(MD.pausado); best=MD.mejor;
    document.getElementById('best').textContent='mejor: '+(best==null?'--':best);
+   MD.pintarEscala(escala, v, best);
    if(MD.pausado){ vivo('En pausa · pulsa Iniciar aquí o en el ordenador','#9aa7bd'); return; }
    if(v===null && MD.AVISOS[aviso]){ var a=MD.AVISOS[aviso], now0=Date.now();
      da.style.color=''; document.getElementById('u').style.visibility='hidden';
@@ -128,13 +150,13 @@ async function tick(){
      if(!da.querySelector('.buscando')) da.innerHTML=MD.buscandoHTML;
      da.querySelector('.bn').textContent=MD.textoComprobacion();
      var qa=document.getElementById('q'); qa.textContent=a.t; qa.style.color='#ff453a';
-     ce.textContent=a.d; ce.style.color='#ff453a'; ce.dataset.aviso='1';
+     ce.textContent=a.d; ce.style.color=''; ce.classList.add('avisotxt'); ce.dataset.aviso='1';
      if(nueva) MD.latir(document.getElementById('dot'),'latido');
      if(now0-avisoTono>3000){ avisoTono=now0; tone(200,.28); }
      if(voz && avisoDicho!==aviso){ avisoDicho=aviso; say(a.v); }
      return; }
    avisoDicho=''; document.getElementById('u').style.visibility='';
-   if(ce.dataset.aviso){ ce.textContent=''; delete ce.dataset.aviso; }
+   if(ce.dataset.aviso){ ce.textContent=''; ce.classList.remove('avisotxt'); delete ce.dataset.aviso; }
    if(v===null){ vivo('Leyendo la antena…','#ffd60a'); da.textContent='…'; da.style.color=''; return; }
    lastV=v; vivo('Midiendo en directo · cada segundo',MD.color(v));
    if(nueva){ MD.latir(document.getElementById('dot'),'latido'); MD.latir(da,'pulso'); }

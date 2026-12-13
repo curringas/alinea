@@ -93,5 +93,46 @@
   // latir reinicia una animación CSS (punto de estado o cifra) cada vez que llega una lectura.
   M.latir = function (el, clase) { if (!el) return; el.classList.remove(clase); void el.offsetWidth; el.classList.add(clase); };
 
+  // Escala de calidad: barra con las cuatro zonas, marca de la señal actual y del mejor.
+  // Le dice al novato qué significa la cifra y hacia dónde mejora (más cerca de 0 = mejor).
+  var MIN = -90, MAX = -50, ZONAS = [
+    { hasta: -72, t: 'Floja', c: '#ff453a' }, { hasta: -68, t: 'Justa', c: '#ffd60a' },
+    { hasta: -63, t: 'Buena', c: '#9ae600' }, { hasta: MAX, t: 'Excelente', c: '#30d158' }];
+  function pct(v) { return Math.max(0, Math.min(100, (v - MIN) / (MAX - MIN) * 100)); }
+  (function estilos() {
+    var st = document.createElement('style');
+    st.textContent =
+      '#escala{width:100%;max-width:560px}.escala{width:100%;margin:16px auto 4px;text-align:left}' +
+      '.escala .barra{position:relative;height:14px;border-radius:999px;display:flex;overflow:visible}' +
+      '.escala .zona{height:100%;opacity:.28;transition:opacity .2s}.escala .zona:first-child{border-radius:999px 0 0 999px}' +
+      '.escala .zona:last-child{border-radius:0 999px 999px 0}.escala .zona.on{opacity:1}' +
+      '.escala .marca{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;' +
+        'background:#fff;border:4px solid #0b1220;box-shadow:0 0 0 2px #fff,0 4px 12px rgba(0,0,0,.5);transition:left .35s ease}' +
+      '.escala .mejor{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:rgba(255,255,255,.7);transition:left .35s}' +
+      '.escala .nombres{display:flex;font-size:12px;font-weight:600;margin-top:8px;opacity:.85}' +
+      '.escala .nombres span{text-align:center}' +
+      '.avisotxt{font-weight:500!important;color:#ffb4ad!important;line-height:1.45;max-width:520px;margin-left:auto;margin-right:auto}' +
+      '.escala .pista{display:flex;justify-content:space-between;font-size:11.5px;opacity:.55;margin-top:2px}';
+    document.head.appendChild(st);
+  })();
+  M.escalaHTML = function () {
+    var h = '<div class=escala><div class=barra>', ant = MIN, n = '';
+    ZONAS.forEach(function (z, i) {
+      var w = (z.hasta - ant) / (MAX - MIN) * 100; ant = z.hasta;
+      h += '<div class=zona data-i=' + i + ' style="width:' + w + '%;background:' + z.c + '"></div>';
+      n += '<span style="width:' + w + '%;color:' + z.c + '">' + z.t + '</span>';
+    });
+    return h + '<div class=mejor style="display:none"></div><div class=marca style="display:none"></div></div>' +
+      '<div class=nombres>' + n + '</div><div class=pista><span>‹ peor</span><span>más cerca de 0 = mejor ›</span></div></div>';
+  };
+  M.pintarEscala = function (el, v, mejor) {
+    if (!el) return;
+    var mk = el.querySelector('.marca'), mj = el.querySelector('.mejor');
+    if (v == null) { mk.style.display = 'none'; } else { mk.style.display = ''; mk.style.left = pct(v) + '%'; }
+    if (mejor == null) { mj.style.display = 'none'; } else { mj.style.display = ''; mj.style.left = pct(mejor) + '%'; }
+    var zi = -1; if (v != null) { for (var i = 0; i < ZONAS.length; i++) { if (v < ZONAS[i].hasta || i === ZONAS.length - 1) { zi = i; break; } } }
+    el.querySelectorAll('.zona').forEach(function (z) { z.classList.toggle('on', +z.dataset.i === zi); });
+  };
+
   window.Medicion = M;
 })();

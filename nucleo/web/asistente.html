@@ -71,16 +71,29 @@
    background-size:16px 4px;animation:flow .7s linear infinite}
  .rf.off .wire{background:repeating-linear-gradient(90deg,#54607a 0 8px,transparent 8px 16px);animation:none;opacity:.5}
  @keyframes flow{to{background-position:16px 0}}
+ .guia{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-size:12.5px;color:var(--muted);flex-wrap:wrap;justify-content:center}
+ .guia .p{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+ .guia .p i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+   font-size:11px;font-weight:700;background:var(--card2);color:var(--muted)}
+ .guia .p.on{color:#fff;border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.08)}
+ .guia .p.on i{background:var(--accent);color:#04121f}
+ .guia .p.hecho i{background:var(--ok);color:#04121f}
+ .guia .sep{width:18px;height:1px;background:var(--line)}
+ .node .nm{font-weight:700;font-size:14px}
+ .node .ipx{color:var(--muted);font-size:11.5px;margin-top:1px}
  .rf .tag{margin-top:9px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
 </style></head><body>
  <div class=head><img class=logoimg src="/icono.svg" alt=""><div><h1>Alinea</h1></div></div>
- <div class=sub>Busca tu antena en la red y mídela desde el móvil</div>
+ <div class=sub>Alinea las antenas de tu enlace guiándote por el sonido</div>
+ <div class=guia id=guia><span class="p on" data-n=1><i>1</i>Encontrar la antena</span><span class=sep></span>
+   <span class=p data-n=2><i>2</i>Comprobar el enlace</span><span class=sep></span>
+   <span class=p data-n=3><i>3</i>Alinear con el sonido</span></div>
 
  <div class=card id=card><div class=center><div class=spin></div>
    <div>Escaneando tu red en busca de antenas…</div>
    <div style="color:var(--muted);font-size:13px;margin-top:6px">Un momento, reviso la red y compruebo el enlace.</div></div></div>
 
- <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a></div><script>
+ <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar la app</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a></div><script>
 function inApp(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app)||typeof window.alineaApp==='function'; }
 function appMsg(m){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app) window.webkit.messageHandlers.app.postMessage(m); else window.alineaApp(m); }
 function appRestart(){
@@ -109,6 +122,9 @@ function openSharing(){ if(inApp()) appMsg('sharing');
 var CAT=null, STATE={};
 var card=document.getElementById('card');
 function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
+// Guía de pasos de arriba: marca el paso actual y los ya hechos.
+function paso(n){ document.querySelectorAll('#guia .p').forEach(function(e){ var k=+e.dataset.n;
+  e.classList.toggle('on',k===n); e.classList.toggle('hecho',k<n); e.querySelector('i').textContent=k<n?'✓':k; }); }
 function sigCol(v){ return v>=-63?'#30d158':v>=-68?'#9ae600':v>=-72?'#ffd60a':'#ff453a'; }
 
 (async function(){
@@ -117,6 +133,7 @@ function sigCol(v){ return v>=-63?'#30d158':v>=-68?'#9ae600':v>=-72?'#ffd60a':'#
 })();
 
 async function rescan(){
+  paso(1);
   card.innerHTML='<div class=center><div class=spin></div>'+
     '<div>Escaneando tu red en busca de antenas…</div>'+
     '<div style="color:var(--muted);font-size:13px;margin-top:6px">Un momento, reviso la red y compruebo el enlace.</div></div>';
@@ -140,10 +157,12 @@ function notFound(){
 function node(x){
   var col = x.signal==null ? 'var(--bad)' : 'var(--ok)';   // mide pero no oye a la otra: rojo
   var ring = x.measures ? 'box-shadow:0 0 0 3px '+col+',0 8px 20px rgba(10,132,255,.35)' : '';
-  var role = x.role ? x.role : (x.name||'');
-  if(x.measures) role += ' · mide aquí';
+  // Para un novato: qué hace cada antena, sin jerga (la IP va en pequeño).
+  var role = x.measures ? (x.signal==null ? 'Mide la señal · no oye a la otra' : 'Mide la señal')
+           : x.mode==='ap' ? 'La otra punta del enlace (no mide)' : 'Antena del enlace';
   return '<div class=node><div class=box style="'+ring+'">📡</div>'+
-         '<div class=ip>'+esc(x.ip)+'</div><div class=role>'+esc(role)+'</div></div>';
+         '<div class=nm>'+esc(x.name||'Antena')+'</div><div class=ipx>'+esc(x.ip)+'</div>'+
+         '<div class=role>'+esc(role)+'</div></div>';
 }
 function rfTag(lk){
   if(lk.signal!=null) return {t:lk.signal+' dBm', c:sigCol(lk.signal), on:true};
@@ -185,12 +204,12 @@ function singleCard(a,k){
   if(a.measures && a.signal!=null) sig='<div style="text-align:center;font-weight:700;color:'+sigCol(a.signal)+'">Señal: '+a.signal+' dBm</div>';
   return '<div class=linkwrap><div class=diag style="grid-template-columns:1fr">'+node(a)+'</div>'+sig+
     '<div style="text-align:center;color:var(--muted);font-size:12px;margin:6px 0 8px">'+
-    'Solo veo un extremo del enlace desde aquí (el otro suele no ser accesible).</div>'+
+    'Desde aquí solo veo esta antena. Es normal: la del otro lado no suele verse desde tu red.</div>'+
     (sinEnl?avisoSinEnlace():'')+
     '<button class=btn onclick="pickSingle('+k+')">'+(sinEnl?'Continuar igualmente':'Comenzar medición')+'</button></div>';
 }
 function showLinks(m){
-  STATE.model=m;
+  STATE.model=m; paso(2);
   var hayLink=(m.links&&m.links.length);
   var sinEnl=(m.links||[]).some(function(lk){ return lk.measure_ip&&lk.signal==null; })||
              (m.singles||[]).some(function(a){ return a.measures&&a.signal==null; });
@@ -263,6 +282,7 @@ async function validateManual(){
 
 // ---- conexión (prueba Llavero y credenciales de fábrica; si no, formulario)
 async function connectIp(ip, fw, name, verified){
+  paso(2);
   card.innerHTML='<div class=center><div class=spin></div><div>Conectando con la antena…</div></div>';
   var nm=name||(CAT[fw]?CAT[fw].name:fw);
   try{
@@ -277,10 +297,10 @@ async function connectIp(ip, fw, name, verified){
 
 // ---- la IP responde pero no es la que mide (es el punto de acceso del enlace)
 function apWarning(a){
-  card.innerHTML='<b style="font-size:16px">Esa IP no da lectura fiable</b>'+
-    '<div style="margin:10px 0;line-height:1.5"><b>'+esc(a.ip)+'</b> responde, pero parece el '+
-    '<b>punto de acceso</b> del enlace (devuelve valores sin sentido). En un enlace Todaair quien '+
-    'mide es la <b>estación</b>, que es la <b>otra IP</b>. Prueba con la otra antena.</div>'+
+  card.innerHTML='<b style="font-size:16px">Esta antena no puede medir la señal</b>'+
+    '<div style="margin:10px 0;line-height:1.5">La antena <b>'+esc(a.ip)+'</b> responde, pero es la que '+
+    '<b>reparte</b> la conexión (el punto de acceso). Con esta marca, la señal solo se puede leer en la '+
+    '<b>otra antena</b> del enlace. Prueba con la otra.</div>'+
     '<button class=btn onclick="showManual(String())">Introducir la otra IP</button>'+
     '<button class="btn sec" style="margin-top:10px" onclick="forceMeasure('+JSON.stringify(a).replace(/"/g,"&quot;")+')">Medir aquí igualmente</button>'+
     '<span class=link onclick="location.reload()">‹ Volver a escanear</span>';

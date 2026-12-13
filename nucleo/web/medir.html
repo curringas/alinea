@@ -143,15 +143,25 @@
    padding:18px;font-size:14px;font-weight:700;color:#fff;line-height:1.4;text-shadow:0 1px 6px #000}
  .qrbox.espera .espera-txt{display:flex}
  .foot{max-width:1180px}
+ .volver{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);
+   background:var(--card);color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+ .volver:hover{color:var(--text);border-color:var(--accent)}
+ .pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+ @media (max-width:860px){.pasos{grid-template-columns:1fr 1fr}}
+ .pasoal{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:14px;line-height:1.55;color:#c5cfdf}
+ .pasoal .ico{font-size:26px;line-height:1;margin-bottom:8px}
+ .pasoal b.t{display:block;color:#fff;font-size:15px;margin-bottom:4px}
 </style></head><body>
  <div class=top>
    <div class=head><img class=logoimg src="/icono.svg" alt=""><div><h1>Alinea</h1></div></div>
+   <button class=volver onclick="cambiarAntena()" title="Volver a buscar antenas">‹ Cambiar de antena</button>
    <div class=pill><span class=dot id=dot></span><span id=statustxt>Conectando con la antena…</span></div>
  </div>
  <div class=grid>
   <div class="panel med" id=med>
     <div id=q>&nbsp;</div><div id=dbm>--</div><div id=u>dBm</div>
     <div id=best>mejor: --</div>
+    <div id=escala></div>
     <div class=graf><canvas id=graf></canvas><div class=pie><span>hace 60 s</span><span id=grafinfo>Una lectura nueva cada segundo</span><span>ahora</span></div></div>
     <div id=con></div>
     <div class=ctrls>
@@ -180,12 +190,22 @@
     <div class=sit>{{.Sit}}</div>
   </div>
  </div>
+ <div class="panel instr" id=comoalinear>
+   <h2>🧭 Cómo alinear la antena</h2>
+   <div class=pasos>
+     <div class=pasoal><div class=ico>🔧</div><b class=t>1. Afloja el soporte</b>Lo justo para que la antena gire con la mano sin caerse.</div>
+     <div class=pasoal><div class=ico>↔️</div><b class=t>2. Gira despacio</b>De lado a lado, poco a poco. Cuanto <b>más rápido pita</b>, mejor. Para donde la cifra sea más alta.</div>
+     <div class=pasoal><div class=ico>↕️</div><b class=t>3. Ajusta la inclinación</b>Igual, hacia arriba y hacia abajo. La raya <b>«mejor»</b> te recuerda el máximo que has alcanzado.</div>
+     <div class=pasoal><div class=ico>✅</div><b class=t>4. Aprieta y comprueba</b>Al apretar se puede mover un poco: mira que la cifra siga cerca de la mejor.</div>
+   </div>
+   <p class=nota style="margin-top:12px">Consejo: si al girar la señal sube un poco y luego baja, sigue girando; a veces hay un máximo mayor más adelante.</p>
+ </div>
  <div class="panel instr" id=instr>
    <div id=inslan>
      <h2>📶 Cómo conectar el móvil a la misma Wi‑Fi</h2>
      <div class=cols>
        <div><b class=paso-n>1</b> En el móvil, abre los <b>ajustes de Wi‑Fi</b> y conéctalo a <b id=redlan2></b>, la misma red que este ordenador.</div>
-       <div><b class=paso-n>2</b> Abre la <b>cámara</b>, apunta al QR y toca el enlace que aparece. Pulsa <b>Empezar</b> en el móvil.</div>
+       <div><b class=paso-n>2</b> Abre la <b>cámara</b>, apunta al QR y toca el enlace que aparece. Pulsa <b>Empezar a medir</b> en el móvil.</div>
        <div><b class=paso-n>3</b> Sube el volumen o ponte auriculares, y pon el <b>bloqueo automático</b> de la pantalla en «Nunca» mientras alineas.</div>
      </div>
      <p class=nota>¿Junto a la antena no hay Wi‑Fi o el móvil no llega? Elige arriba <b>«Wi‑Fi de este ordenador»</b>.</p>
@@ -219,7 +239,7 @@
        <p class=nota>Con el instalador de Alinea esto se configura solo, si aceptas el permiso que pide Windows al instalar.</p></div>
    </div>
  </div>{{end}}
- <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="cambiarAntena()" style="margin:0">Cambiar de antena</a></div><script>
+ <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar la app</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a></div><script>
 function inApp(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app)||typeof window.alineaApp==='function'; }
 function appMsg(m){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app) window.webkit.messageHandlers.app.postMessage(m); else window.alineaApp(m); }
 function appRestart(){
@@ -336,6 +356,7 @@ function openSharing(){ if(inApp()) appMsg('sharing');
  function sonarAqui(){ sonarSiempre=true; document.getElementById('movilaviso').style.display='none'; }
  // Estado compartido con el móvil (pausa, mejor, gráfica y contador): lo lleva el núcleo.
  var MD=window.Medicion, avisoDicho='', avisoTono=0, pausaPintada=null;
+ document.getElementById('escala').innerHTML=MD.escalaHTML(); var escala=document.getElementById('escala').firstChild;
  function grafica(){ MD.dibujar(document.getElementById('graf')); }
  setInterval(grafica,100); window.addEventListener('resize',grafica);
  function pintarPausa(p){
@@ -352,6 +373,7 @@ function openSharing(){ if(inApp()) appMsg('sharing');
    var m=!!d.movil; if(m!==movil){ movil=m; document.getElementById('movilaviso').style.display=(movil&&!sonarSiempre)?'block':'none'; avisoAudio(); }
    var nueva=MD.aplicar(d); pintarPausa(MD.pausado); best=MD.mejor;
    document.getElementById('best').textContent='mejor: '+(best==null?'--':best);
+   MD.pintarEscala(escala, v, best);
    if(MD.pausado){ dot.style.background='#9aa7bd'; dot.style.boxShadow='none'; txt.textContent='En pausa · pulsa Iniciar aquí o en el móvil'; return; }
    var ce=document.getElementById('con'), da=document.getElementById('dbm');
    if(v===null && d.aviso && MD.AVISOS[d.aviso]){ var a=MD.AVISOS[d.aviso], now0=Date.now();
@@ -360,13 +382,13 @@ function openSharing(){ if(inApp()) appMsg('sharing');
      if(!da.querySelector('.buscando')) da.innerHTML=MD.buscandoHTML;
      da.querySelector('.bn').textContent=MD.textoComprobacion();
      var qa=document.getElementById('q'); qa.textContent=a.t; qa.style.color='#ff453a';
-     ce.textContent=a.d; ce.style.color='#ff453a'; ce.dataset.aviso='1';
+     ce.textContent=a.d; ce.style.color=''; ce.classList.add('avisotxt'); ce.dataset.aviso='1';
      if(nueva) MD.latir(dot,'latido');
      if(now0-avisoTono>3000){ avisoTono=now0; tone(200,.28); }
      if(voz && avisoDicho!==d.aviso){ avisoDicho=d.aviso; say(a.v); }
      return; }
    avisoDicho=''; document.getElementById('u').style.visibility='';
-   if(ce.dataset.aviso){ ce.textContent=''; ce.style.color=''; delete ce.dataset.aviso; }
+   if(ce.dataset.aviso){ ce.textContent=''; ce.style.color=''; ce.classList.remove('avisotxt'); delete ce.dataset.aviso; }
    if(v===null){ dot.style.background='#ffd60a'; txt.textContent='Antena conectada, leyendo…'; da.textContent='…'; da.style.color=''; return; }
    var c=MD.color(v); dot.style.background=c; dot.style.boxShadow='0 0 0 3px '+c+'22';
    txt.innerHTML='Midiendo en directo · cada segundo'+(movil?' · 📱 móvil midiendo':'');
