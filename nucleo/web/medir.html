@@ -383,7 +383,7 @@ function openSharing(){ if(inApp()) appMsg('sharing');
    if(MD.pausado){ dot.style.background='#9aa7bd'; dot.style.boxShadow='none'; txt.textContent='En pausa · pulsa Iniciar aquí o en el móvil'; return; }
    var ce=document.getElementById('con'), da=document.getElementById('dbm');
    if(v===null && d.aviso && MD.AVISOS[d.aviso]){ var a=MD.AVISOS[d.aviso], now0=Date.now();
-     dot.style.background='#ff453a'; txt.textContent='⚠ '+a.t+' · comprobando cada segundo';
+     dot.style.background='#ff453a'; txt.textContent=(d.aviso==='sin_enlace'?'Sin enlace':'La antena no responde')+' · comprobando cada segundo';
      da.style.color=''; document.getElementById('u').style.visibility='hidden';
      if(!da.querySelector('.buscando')) da.innerHTML=MD.buscandoHTML;
      da.querySelector('.bn').textContent=MD.textoComprobacion();

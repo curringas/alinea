@@ -223,7 +223,7 @@ function showLinks(m){
   var sinEnl=(m.links||[]).some(function(lk){ return lk.measure_ip&&lk.signal==null; })||
              (m.singles||[]).some(function(a){ return a.measures&&a.signal==null; });
   var titulo=(hayLink?'Enlace detectado':'Antena detectada')+(sinEnl?', <span style="color:var(--bad)">pero sin enlace</span>':'');
-  var sub=hayLink?'Un enlace punto a punto son dos antenas; aquí están las de tu red.'
+  var sub=hayLink?'He encontrado las dos antenas de tu enlace. La que mide la señal va marcada.'
                  :'He encontrado una antena en tu red.';
   var h='<b style="font-size:16px">'+titulo+'</b>'+
         '<div style="color:var(--muted);font-size:13px;margin:4px 0 6px">'+sub+'</div>';
