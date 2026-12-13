@@ -115,6 +115,8 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   distingue «sin enlace» (contesta sin cifra) de «no responde» (error) y las pantallas lo dicen.
 - Una pantalla de medición tiene que **verse viva** aunque la cifra no cambie (gráfica que
   avanza, contador, latido); si no, parece congelada.
+- El estado de la medición (pausa, mejor, gráfica, contador) lo lleva el **núcleo**, no cada
+  pantalla: si no, Parar o Reiniciar en el móvil no se reflejaban en el ordenador.
 - No suponer la instalación de nadie: nada de «(campo)» o «(casa)» en las etiquetas.
 - Nunca pedir algo que la interfaz no permite («recarga la pantalla» en una ventana sin botón de
   recargar): poner el botón o hacerlo automático.

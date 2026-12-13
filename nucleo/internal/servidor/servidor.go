@@ -104,6 +104,7 @@ func (s *Servidor) Handler() http.Handler {
 	m.HandleFunc("GET /icono.svg", s.archivo("icono.svg", "image/svg+xml"))
 	m.HandleFunc("GET /qrcode.min.js", s.archivo("qrcode.min.js", "application/javascript"))
 	m.HandleFunc("GET /informe.js", s.archivo("informe.js", "application/javascript"))
+	m.HandleFunc("GET /medicion.js", s.archivo("medicion.js", "application/javascript"))
 	m.HandleFunc("POST /captura/cancelar", func(w http.ResponseWriter, _ *http.Request) {
 		s.captura.Terminar()
 		s.ok(w, map[string]any{"ok": true})
@@ -113,6 +114,16 @@ func (s *Servidor) Handler() http.Handler {
 	m.HandleFunc("GET /leer", s.leerEstacion)
 	m.HandleFunc("GET /hotspot", soloLocal(s.hotspot))
 	m.HandleFunc("POST /hotspot/activar", soloLocal(s.hotspotActivar))
+	// Pausa y reinicio de la medición: valen para todas las pantallas (ordenador y móvil).
+	m.HandleFunc("POST /medicion/pausa", func(w http.ResponseWriter, r *http.Request) {
+		s.medidor.Pausar(r.URL.Query().Get("pausado") == "1")
+		s.ok(w, map[string]any{"ok": true})
+	})
+	m.HandleFunc("POST /medicion/reiniciar", func(w http.ResponseWriter, _ *http.Request) {
+		s.medidor.Reiniciar()
+		s.medidor.Ultimo() // volver a medir ya
+		s.ok(w, map[string]any{"ok": true})
+	})
 	m.HandleFunc("POST /parar", func(w http.ResponseWriter, _ *http.Request) { s.Reiniciar(); s.ok(w, map[string]any{"ok": true}) })
 	m.HandleFunc("POST /open-sharing", s.openSharing)
 	m.HandleFunc("POST /restart", s.restart)
@@ -413,6 +424,10 @@ func (s *Servidor) signal(w http.ResponseWriter, r *http.Request) {
 		res["edad_ms"] = edad.Milliseconds()
 	} else if a := s.medidor.Aviso(); a != "" && activa {
 		res["aviso"] = a // sin_enlace / sin_respuesta: la pantalla explica qué comprobar
+	}
+	if activa {
+		e := s.medidor.Estado() // lo mismo en el ordenador y en el móvil
+		res["pausado"], res["mejor"], res["comprobaciones"], res["historial"] = e.Pausado, e.Mejor, e.Comprobaciones, e.Historial
 	}
 	s.ok(w, res)
 }

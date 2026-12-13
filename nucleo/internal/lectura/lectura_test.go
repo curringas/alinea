@@ -104,3 +104,44 @@ func TestAvisoSinEnlaceYSinRespuesta(t *testing.T) {
 		t.Fatalf("aviso = %q, quería %q", a, AvisoSinRespuesta)
 	}
 }
+
+func TestEstadoCompartidoPausaYReinicio(t *testing.T) {
+	var n atomic.Int32
+	m := &Medidor{
+		entrar: func(context.Context, *recetas.Receta, string, string, string) (*recetas.Sesion, error) {
+			return &recetas.Sesion{}, nil
+		},
+		leer: func(context.Context, *recetas.Receta, *recetas.Sesion) (*int, error) {
+			v := -70 + int(n.Add(1)) // -69, -68, ...
+			return &v, nil
+		},
+	}
+	r := &recetas.Receta{ID: "t", Leer: &recetas.Lectura{}}
+	if err := m.Conectar(context.Background(), r, "10.0.0.1", "u", "c", false); err != nil {
+		t.Fatal(err)
+	}
+	m.Ultimo()
+	time.Sleep(2500 * time.Millisecond)
+	e := m.Estado()
+	if len(e.Historial) < 2 || e.Mejor == nil || *e.Mejor != *e.Historial[len(e.Historial)-1].Dbm {
+		t.Fatalf("historial/mejor: %+v", e)
+	}
+	m.Pausar(true)
+	lecturas := n.Load()
+	time.Sleep(1500 * time.Millisecond)
+	m.Ultimo() // pedir la señal en pausa no debe volver a leer
+	time.Sleep(1200 * time.Millisecond)
+	if !m.Estado().Pausado || n.Load() > lecturas+1 {
+		t.Fatalf("en pausa siguió leyendo: %d → %d", lecturas, n.Load())
+	}
+	m.Reiniciar()
+	e = m.Estado()
+	if e.Pausado || e.Mejor != nil || len(e.Historial) != 0 {
+		t.Fatalf("tras reiniciar: %+v", e)
+	}
+	m.Ultimo()
+	time.Sleep(1500 * time.Millisecond)
+	if len(m.Estado().Historial) == 0 {
+		t.Fatal("tras reiniciar no volvió a medir")
+	}
+}

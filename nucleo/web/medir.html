@@ -234,7 +234,7 @@ function openExt(url){ if(inApp()) appMsg('open:'+url); else window.open(url,'_b
 function openSharing(){ if(inApp()) appMsg('sharing');
   else fetch('/open-sharing',{method:'POST'}).catch(function(){}); }
 </script>
-<script src="/qrcode.min.js"></script>
+<script src="/qrcode.min.js"></script><script src="/medicion.js"></script>
 <script>
  var LANURL={{.LanURL}}, HOTURL={{.HotURL}}, SHARING={{.Sharing}};
  var REDLAN={{.RedLan}}, HOTDETECTA={{.HotDetecta}}, WINDOWS={{.Windows}}, mode='lan', CURURL=LANURL, HOT=null, hotPaso=1;
@@ -316,8 +316,6 @@ function openSharing(){ if(inApp()) appMsg('sharing');
 
  // ---------- medidor en el ordenador (mismo sonido que el del móvil)
  var best=null, ac=null, sonido=true, voz=false, last=0, lastSpoke=0, spokeV=null, movil=false, sonarSiempre=false, fallos=0, conectado=true;
- function color(v){ return v>=-63?'#30d158':v>=-68?'#9ae600':v>=-72?'#ffd60a':'#ff453a'; }
- function label(v){ return v>=-63?'EXCELENTE':v>=-68?'BUENA':v>=-72?'JUSTA':'FLOJA'; }
  function audio(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ac; }
  function avisoAudio(){ var a=audio(), bloqueado=a&&a.state!=='running'&&sonido&&!movil;
    document.getElementById('activar').style.display=bloqueado?'block':'none'; }
@@ -336,39 +334,15 @@ function openSharing(){ if(inApp()) appMsg('sharing');
  function tgSonido(){ sonido=!sonido; var b=document.getElementById('bsonido'); b.className=sonido?'on':''; b.textContent=sonido?'🔊 Sonido':'🔇 Silencio'; if(sonido) activarSonido(); }
  function tgVoz(){ voz=!voz; document.getElementById('bvoz').className=voz?'on':''; if(voz) say('voz activada'); else if(window.speechSynthesis) speechSynthesis.cancel(); }
  function sonarAqui(){ sonarSiempre=true; document.getElementById('movilaviso').style.display='none'; }
- var AVISOS={sin_enlace:{t:'Sin enlace con la otra antena',d:'Esta antena responde, pero no recibe a la otra. Comprueba que la otra antena esté encendida (enchufada a su alimentador) y apuntando más o menos hacia aquí.',v:'sin enlace'},
-   sin_respuesta:{t:'La antena no responde',d:'Comprueba que siga encendida y que el cable esté bien conectado.',v:'la antena no responde'}};
- var avisoDicho='', avisoTono=0;
- // Gráfica de los últimos 60 s: se desplaza sola, así se ve que mide en directo.
- var hist=[], edadPrev=null, VENTANA=60000;
- function nuevaLectura(d){ // ¿ha llegado una lectura nueva desde la última vez?
-   var e=d.edad_ms; var nueva = e!=null && (edadPrev===null || e<edadPrev); edadPrev=e; return nueva; }
- function latir(){ var el=document.getElementById('dot'); el.classList.remove('latido'); void el.offsetWidth; el.classList.add('latido');
-   var n=document.getElementById('dbm'); n.classList.remove('pulso'); void n.offsetWidth; n.classList.add('pulso'); }
- function apuntar(v){ var now=Date.now(); hist.push({t:now,v:v}); while(hist.length&&now-hist[0].t>VENTANA+2000) hist.shift(); }
- function dibujar(){
-   var c=document.getElementById('graf'); if(!c) return; var r=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight;
-   if(c.width!==W*r||c.height!==H*r){ c.width=W*r; c.height=H*r; }
-   var g=c.getContext('2d'); g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,W,H);
-   var vals=hist.filter(function(p){return p.v!=null;}).map(function(p){return p.v;});
-   var lo=-85, hi=-50; if(vals.length){ lo=Math.min(lo,Math.min.apply(null,vals)-3); hi=Math.max(hi,Math.max.apply(null,vals)+3); }
-   var now=Date.now(), X=function(t){ return W-(now-t)/VENTANA*W; }, Y=function(v){ return H-6-(v-lo)/(hi-lo)*(H-12); };
-   g.strokeStyle='rgba(255,255,255,.06)'; g.lineWidth=1; for(var k=1;k<6;k++){ var x=W*k/6; g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); }
-   if(best!==null){ g.setLineDash([5,5]); g.strokeStyle='rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(0,Y(best)); g.lineTo(W,Y(best)); g.stroke(); g.setLineDash([]);
-     g.fillStyle='rgba(255,255,255,.5)'; g.font='11px system-ui'; g.fillText('mejor '+best,6,Math.max(12,Y(best)-4)); }
-   g.lineWidth=2.5; g.lineJoin='round'; var prev=null;
-   hist.forEach(function(p){ if(p.v==null){ prev=null; return; } var x=X(p.t), y=Y(p.v);
-     if(prev){ g.strokeStyle=color(p.v); g.beginPath(); g.moveTo(prev[0],prev[1]); g.lineTo(x,y); g.stroke(); } prev=[x,y]; });
-   var sinSen=false; g.fillStyle='#ff453a';
-   hist.forEach(function(p){ if(p.v!=null) return; sinSen=true; g.beginPath(); g.arc(X(p.t),H-10,3.5,0,7); g.fill(); });
-   var ult=hist.length?hist[hist.length-1]:null;
-   if(sinSen && ult && ult.v==null){ g.fillStyle='rgba(255,69,58,.8)'; g.font='600 12px system-ui'; g.fillText('sin señal',8,H-20); }
-   var u=null; for(var i=hist.length-1;i>=0;i--){ if(hist[i].v!=null){ u=hist[i]; break; } }
-   if(u && now-u.t<3000){ g.fillStyle=color(u.v); g.beginPath(); g.arc(X(u.t),Y(u.v),4.5,0,7); g.fill(); }
+ // Estado compartido con el móvil (pausa, mejor, gráfica y contador): lo lleva el núcleo.
+ var MD=window.Medicion, avisoDicho='', avisoTono=0, pausaPintada=null;
+ function grafica(){ MD.dibujar(document.getElementById('graf')); }
+ setInterval(grafica,100); window.addEventListener('resize',grafica);
+ function pintarPausa(p){
+   if(p===pausaPintada) return; pausaPintada=p; var b=document.getElementById('bparar'), med=document.getElementById('med');
+   if(p){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} b.className='iniciar'; b.textContent='▶ Iniciar'; med.classList.add('pausa'); }
+   else { b.className='parar'; b.textContent='⏹ Parar'; med.classList.remove('pausa'); }
  }
- setInterval(function(){ if(!pausado) dibujar(); },100);
- window.addEventListener('resize',dibujar);
- var marcaSin=0, comprobaciones=0;
  async function tick(){
    var v=null, ok=false, d=null, dot=document.getElementById('dot'), txt=document.getElementById('statustxt');
    try{ var ctl=new AbortController(), to=setTimeout(function(){ctl.abort();},1500);
@@ -376,50 +350,42 @@ function openSharing(){ if(inApp()) appMsg('sharing');
    if(!ok){ if(++fallos>=3){ conectado=false; dot.style.background='#ff453a'; txt.textContent='Sin conexión con la app'; } return; }
    fallos=0;
    var m=!!d.movil; if(m!==movil){ movil=m; document.getElementById('movilaviso').style.display=(movil&&!sonarSiempre)?'block':'none'; avisoAudio(); }
-   var ce=document.getElementById('con');
-   if(v===null && d.aviso && AVISOS[d.aviso]){ var a=AVISOS[d.aviso], now0=Date.now();
-     dot.style.background='#ff453a'; txt.textContent='⚠ '+a.t; var da=document.getElementById('dbm'); da.style.color=''; document.getElementById('u').style.visibility='hidden';
-     if(!da.querySelector('.buscando')){ comprobaciones=0; da.innerHTML='<div class=buscando><div class=radar><i></i><i></i><i></i><b></b></div>'+
-       '<div class=bt>Buscando a la otra antena…</div><div class=bn></div></div>'; }
+   var nueva=MD.aplicar(d); pintarPausa(MD.pausado); best=MD.mejor;
+   document.getElementById('best').textContent='mejor: '+(best==null?'--':best);
+   if(MD.pausado){ dot.style.background='#9aa7bd'; dot.style.boxShadow='none'; txt.textContent='En pausa · pulsa Iniciar aquí o en el móvil'; return; }
+   var ce=document.getElementById('con'), da=document.getElementById('dbm');
+   if(v===null && d.aviso && MD.AVISOS[d.aviso]){ var a=MD.AVISOS[d.aviso], now0=Date.now();
+     dot.style.background='#ff453a'; txt.textContent='⚠ '+a.t+' · comprobando cada segundo';
+     da.style.color=''; document.getElementById('u').style.visibility='hidden';
+     if(!da.querySelector('.buscando')) da.innerHTML=MD.buscandoHTML;
+     da.querySelector('.bn').textContent=MD.textoComprobacion();
      var qa=document.getElementById('q'); qa.textContent=a.t; qa.style.color='#ff453a';
      ce.textContent=a.d; ce.style.color='#ff453a'; ce.dataset.aviso='1';
+     if(nueva) MD.latir(dot,'latido');
      if(now0-avisoTono>3000){ avisoTono=now0; tone(200,.28); }
      if(voz && avisoDicho!==d.aviso){ avisoDicho=d.aviso; say(a.v); }
-     if(now0-marcaSin>=1000){ marcaSin=now0; apuntar(null); latir(); comprobaciones++;
-       var bn=da.querySelector('.bn'); if(bn) bn.textContent='Comprobación n.º '+comprobaciones+' · una cada segundo'; }
      return; }
    avisoDicho=''; document.getElementById('u').style.visibility='';
    if(ce.dataset.aviso){ ce.textContent=''; ce.style.color=''; delete ce.dataset.aviso; }
-   if(v===null){ dot.style.background='#ffd60a'; txt.textContent='Antena conectada, leyendo…'; document.getElementById('dbm').textContent='…'; return; }
-   var c=color(v); dot.style.background=c; dot.style.boxShadow='0 0 0 3px '+c+'22';
+   if(v===null){ dot.style.background='#ffd60a'; txt.textContent='Antena conectada, leyendo…'; da.textContent='…'; da.style.color=''; return; }
+   var c=MD.color(v); dot.style.background=c; dot.style.boxShadow='0 0 0 3px '+c+'22';
    txt.innerHTML='Midiendo en directo · cada segundo'+(movil?' · 📱 móvil midiendo':'');
-   if(nuevaLectura(d)){ apuntar(v); latir(); }
-   if(best===null||v>best) best=v;
-   var de=document.getElementById('dbm'); de.textContent=v; de.style.color=c;
-   var qe=document.getElementById('q'); qe.textContent=label(v); qe.style.color=c;
-   document.getElementById('best').textContent='mejor: '+best;
+   if(nueva){ MD.latir(dot,'latido'); MD.latir(da,'pulso'); }
+   da.textContent=v; da.style.color=c;
+   var qe=document.getElementById('q'); qe.textContent=MD.label(v); qe.style.color=c;
    var rate=Math.max(0,Math.min(1,(v+80)/25)), interval=900-rate*750, now=Date.now();
    if(now-last>interval){ last=now; beep(rate); }
    if(voz && (spokeV===null || Math.abs(v-spokeV)>=2 || now-lastSpoke>3000)){ lastSpoke=now; spokeV=v; say('menos '+Math.abs(v)); }
  }
  comprobarAudio(); document.addEventListener('click',function(){ var a=audio(); if(a&&a.state==='suspended') a.resume().then(avisoAudio,avisoAudio); });
- var reloj=setInterval(tick,400), pausado=false; tick();
- // Parar / Iniciar: pausa en el sitio (deja de leer y de pitar; la última cifra se queda).
- function tgPausa(){
-   pausado=!pausado; var b=document.getElementById('bparar'), med=document.getElementById('med');
-   if(pausado){ clearInterval(reloj); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
-     b.className='iniciar'; b.textContent='▶ Iniciar'; med.classList.add('pausa');
-     document.getElementById('statustxt').textContent='En pausa'; document.getElementById('dot').style.background='#9aa7bd'; }
-   else { b.className='parar'; b.textContent='⏹ Parar'; med.classList.remove('pausa'); reloj=setInterval(tick,400); tick(); }
- }
- // Reiniciar: borra el mejor, la gráfica y el contador, y vuelve a medir desde cero.
+ var reloj=setInterval(tick,400); tick();
+ // Parar / Iniciar: para la medición en el ordenador y en el móvil (la última cifra se queda).
+ function tgPausa(){ var p=!MD.pausado; pintarPausa(p); MD.pausar(p).then(tick); }
+ // Reiniciar: borra el mejor, la gráfica y el contador (también en el móvil) y mide desde cero.
  function reiniciar(){
-   best=null; hist=[]; edadPrev=null; comprobaciones=0; marcaSin=0; spokeV=null;
-   document.getElementById('best').textContent='mejor: --';
-   var de=document.getElementById('dbm'); de.textContent='…'; de.style.color='';
-   document.getElementById('q').innerHTML='&nbsp;';
-   dibujar();
-   if(pausado) tgPausa(); else tick();
+   spokeV=null; best=null; document.getElementById('best').textContent='mejor: --';
+   var de=document.getElementById('dbm'); de.textContent='…'; de.style.color=''; document.getElementById('q').innerHTML='&nbsp;';
+   pintarPausa(false); MD.reiniciar().then(tick); grafica();
  }
  // Cambiar de antena: deja de leer la antena y vuelve al inicio (el móvil verá «parada»).
  function cambiarAntena(){ clearInterval(reloj); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
