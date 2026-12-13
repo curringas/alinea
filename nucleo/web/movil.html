@@ -2,6 +2,8 @@
 <meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name=apple-mobile-web-app-capable content=yes><title>Alinear antena</title>
 <style>
+ :focus-visible{outline:3px solid #38bdf8;outline-offset:2px;border-radius:10px}
+
  :root{--u:min(1vw,0.55vh)}   /* tamaño que cabe tanto en móvil como en ordenador */
  html,body{margin:0;height:100%;font-family:-apple-system,system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#16233d 0,#0b1220 65%) fixed #0b1220;color:#fff;
    -webkit-user-select:none;user-select:none;text-align:center}
@@ -18,7 +20,10 @@
  .row button{border:1px solid #24324d}
  button.parar{background:rgba(255,69,58,.16);border-color:rgba(255,69,58,.55);color:#ff9a90}
  button.iniciar{background:rgba(48,209,88,.18);border-color:rgba(48,209,88,.6);color:#8ff0a8}
- .pausa #q,.pausa #dbm,.pausa #best,.pausa .graf{opacity:.45}
+ .pausa #q,.pausa #dbm,.pausa #best,.pausa .graf,.pausa #escala{opacity:.4}
+ .pausa .radar i{animation:none}
+ #pausainfo{display:none;padding:8px 14px;border-radius:999px;background:rgba(154,167,189,.14);border:1px solid #24324d;font-weight:700;font-size:calc(3.8*var(--u))}
+ .pausa #pausainfo{display:inline-block}
  #vivo{display:flex;align-items:center;gap:8px;font-size:calc(3.8*var(--u));opacity:.8;font-weight:600}
  #vivo .dot{width:calc(2.4*var(--u));height:calc(2.4*var(--u));border-radius:50%;background:#9aa7bd}
  .latido{animation:latido .6s ease-out}
@@ -65,6 +70,7 @@
 </div>
 <div id=wrap>
  <div id=vivo><span class=dot id=dot></span><span id=vivotxt>Conectando…</span></div>
+ <div id=pausainfo>⏸ En pausa · pulsa ▶ Iniciar para seguir</div>
  <div id=q>—</div><div id=dbm>--</div><div id=u>dBm</div>
  <div id=best>mejor: --</div>
  <div id=escala style="width:min(92vw,560px)"></div>

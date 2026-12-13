@@ -1,6 +1,8 @@
 <!doctype html><html lang=es><head>
 <meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Alinea · midiendo</title><style>
+ :focus-visible{outline:3px solid #38bdf8;outline-offset:2px;border-radius:10px}
+
  :root{--bg:#0b1220;--card:#131c2e;--card2:#1b2740;--line:#24324d;
    --accent:#38bdf8;--text:#eef2f8;--muted:#9aa7bd;--ok:#30d158;--warn:#ffd60a;--bad:#ff453a}
  *{box-sizing:border-box}
@@ -92,9 +94,12 @@
  .graf .pie{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px}
  .ctrls button.parar{background:rgba(255,69,58,.16);border-color:rgba(255,69,58,.55);color:#ff9a90}
  .ctrls button.iniciar{background:rgba(48,209,88,.18);border-color:rgba(48,209,88,.6);color:#8ff0a8}
- .pausa #q,.pausa #dbm,.pausa #best{opacity:.45}
+ .pausa #q,.pausa #dbm,.pausa #best,.pausa #escala,.pausa .graf{opacity:.4}
+ .pausa .radar i{animation:none}
+ #pausainfo{display:none;margin:8px 0 2px;padding:8px 14px;border-radius:999px;background:rgba(154,167,189,.12);border:1px solid var(--line);font-weight:700;font-size:14px}
+ .pausa #pausainfo{display:inline-block}
  .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:20px;width:100%;max-width:1180px;align-items:stretch}
- @media (max-width:860px){.grid{grid-template-columns:1fr}}
+ @media (max-width:760px){.grid{grid-template-columns:1fr}}
  .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
  /* medidor */
  .med{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:520px}
@@ -159,6 +164,7 @@
  </div>
  <div class=grid>
   <div class="panel med" id=med>
+    <div id=pausainfo>⏸ Medición en pausa · pulsa ▶ Iniciar para seguir</div>
     <div id=q>&nbsp;</div><div id=dbm>--</div><div id=u>dBm</div>
     <div id=best>mejor: --</div>
     <div id=escala></div>

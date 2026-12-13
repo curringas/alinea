@@ -1,6 +1,8 @@
 <!doctype html><html lang=es><head>
 <meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Alinea</title><style>
+ :focus-visible{outline:3px solid #38bdf8;outline-offset:2px;border-radius:10px}
+
  :root{--bg:#0b1220;--card:#131c2e;--card2:#1b2740;--line:#24324d;
    --accent:#38bdf8;--text:#eef2f8;--muted:#9aa7bd;--ok:#30d158;--warn:#ffd60a;--bad:#ff453a}
  *{box-sizing:border-box}
@@ -44,6 +46,11 @@
  .sinenlace b{color:var(--bad);font-size:14px}
  .sinenlace ul{margin:6px 0 0;padding-left:18px}
  .sinenlace li{margin:3px 0}
+ .check{margin:6px 0 4px;padding:0;list-style:none;font-size:13.5px;line-height:1.5;color:#c5cfdf}
+ .check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:6px 0;background:var(--card2);border:1px solid var(--line);border-radius:12px}
+ .pw{position:relative}.pw input{padding-right:46px}
+ .pw .ver{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:6px}
+ .ayuda{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.45}
  .err{color:var(--bad);font-size:14px;margin-top:12px;display:none}
  .help{cursor:pointer;color:var(--muted);font-size:13px}
  .modal{position:fixed;inset:0;background:rgba(3,7,15,.72);display:none;align-items:center;
@@ -145,11 +152,13 @@ async function rescan(){
 }
 
 function notFound(){
-  card.innerHTML='<b style="font-size:16px">No he encontrado antenas</b>'+
-    '<div style="color:var(--muted);font-size:13px;margin:4px 0 12px">A veces es un fallo puntual '+
-    'de la red al arrancar. Vuelve a intentarlo, o introduce la IP a mano.</div>'+
+  card.innerHTML='<b style="font-size:16px">No he encontrado ninguna antena</b>'+
+    '<div style="color:var(--muted);font-size:13.5px;margin:6px 0 4px;line-height:1.5">Antes de reintentar, comprueba:</div>'+
+    '<ul class=check><li><span>💡</span><span>Que la antena esté <b>encendida</b>: su alimentador (la cajita del cable) tiene una luz.</span></li>'+
+    '<li><span>🔌</span><span>Que este ordenador esté en la <b>misma red</b> que la antena: tu Wi‑Fi de casa, o un cable al alimentador.</span></li>'+
+    '<li><span>⏳</span><span>Si acabas de encenderla, espera un minuto: tarda en arrancar.</span></li></ul>'+
     '<button class=btn onclick="rescan()">Reintentar escaneo</button>'+
-    '<button class="btn sec" style="margin-top:10px" onclick="showManual(String())">Introducir la antena a mano</button>'+
+    '<button class="btn sec" style="margin-top:10px" onclick="showManual(String())">Escribir la dirección de la antena a mano</button>'+
     '<span class=link onclick="alineaInforme({pantalla:\'No encuentra antenas\'})">¿Sigue sin aparecer? Enviar informe a Alinea</span>';
 }
 
@@ -256,11 +265,13 @@ function showManual(msg){
   for(var k in CAT){ opts+='<option value="'+k+'">'+esc(CAT[k].name)+'</option>'; }
   card.innerHTML=(msg?'<div style="margin-bottom:6px">'+esc(msg)+'</div>':'')+
     '<div style="display:flex;justify-content:space-between;align-items:center">'+
-      '<b style="font-size:16px">Introducir la antena a mano</b>'+
-      '<span class=help onclick="showHelp()">ⓘ ayuda: modelos</span></div>'+
-    '<label>Dirección IP de la antena</label>'+
+      '<b style="font-size:16px">Escribir la antena a mano</b>'+
+      '<span class=help onclick="showHelp()">ⓘ Marcas y direcciones de fábrica</span></div>'+
+    '<label>Dirección de la antena (IP)</label>'+
     '<input id=mip placeholder="p. ej. 192.168.1.20" inputmode=decimal>'+
-    '<label>Marca / firmware</label><select id=mfw>'+opts+'</select>'+
+    '<div class=ayuda>Son cuatro números separados por puntos. Viene en la etiqueta o el manual de la antena; '+
+      'si no la sabes, pulsa «Marcas y direcciones de fábrica».</div>'+
+    '<label>Marca de la antena</label><select id=mfw>'+opts+'</select>'+
     '<button class=btn onclick="validateManual()">Continuar</button>'+
     '<div class=err id=merr></div>'+
     '<span class=link onclick="ayudarManual()">¿Tu antena no está en la lista? Ayúdanos a añadirla</span>';
@@ -274,7 +285,7 @@ async function validateManual(){
   var ip=document.getElementById('mip').value.trim();
   var fw=document.getElementById('mfw').value;
   var err=document.getElementById('merr');
-  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ err.textContent='Escribe una IP válida.'; err.style.display='block'; return; }
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ err.textContent='Escribe la dirección completa: cuatro números separados por puntos (p. ej. 192.168.1.20).'; err.style.display='block'; return; }
   err.style.display='none';
   try{ var d=await (await fetch('/validate?ip='+ip,{cache:'no-store'})).json(); if(d.firmware) fw=d.firmware; }catch(e){}
   connectIp(ip, fw);
@@ -322,9 +333,11 @@ function creds(a){
   card.innerHTML='<b style="font-size:16px">Conectar con '+esc(a.name)+'</b>'+
     '<div style="color:var(--muted);font-size:13px;margin:4px 0 2px">'+esc(a.ip)+
       (c.only_pw?' · solo pide contraseña':'')+'</div>'+
-    userField+'<label>Contraseña</label><input id=cp type=password value="'+esc(c.pw||'')+'">'+
-    '<div style="color:var(--muted);font-size:12px;margin-top:8px">Las de fábrica no han valido; prueba las tuyas. '+
-      (a.verified?'':'⚠️ La medición de esta marca aún no está verificada.')+'</div>'+
+    userField+'<label>Contraseña</label><div class=pw><input id=cp type=password value="'+esc(c.pw||'')+'">'+
+      '<button class=ver type=button title="Mostrar u ocultar" onclick="var i=document.getElementById(\'cp\');i.type=i.type===\'password\'?\'text\':\'password\'">👁</button></div>'+
+    '<div class=ayuda>La contraseña de fábrica no ha funcionado. Escribe la que pusiste al instalar la antena '+
+      '(es la misma con la que entras en su página de configuración). '+
+      (a.verified?'':'<br>⚠️ Esta marca aún no se ha probado con una antena real.')+'</div>'+
     '<button class=btn onclick="doConnect('+JSON.stringify(a).replace(/"/g,"&quot;")+')">Conectar y medir</button>'+
     '<span class=link onclick="location.reload()">‹ Volver a escanear</span>'+
     '<span class=link style="margin-left:16px" onclick="alineaInforme({pantalla:\'No conecta\',marca:\''+esc(a.firmware)+'\',ip:\''+esc(a.ip)+'\',error:(document.getElementById(\'cerr\')||{}).textContent||\'\',clave:(document.getElementById(\'cp\')||{}).value||\'\'})">Enviar informe</span>'+
