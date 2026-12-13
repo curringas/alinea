@@ -15,6 +15,13 @@ const (
 	esperaRelogin = 15 * time.Second // como mucho un re-login cada 15 s (evita bloqueos de cuenta)
 	sinUso        = 30 * time.Second // si nadie pide la señal en 30 s, se deja de leer
 	intervaloBase = time.Second
+	fallosAviso   = 3 // lecturas seguidas sin cifra antes de avisar
+)
+
+// Avisos cuando no hay cifra: la antena contesta pero no está enlazada con la otra, o no contesta.
+const (
+	AvisoSinEnlace    = "sin_enlace"
+	AvisoSinRespuesta = "sin_respuesta"
 )
 
 // Medidor lleva la antena activa.
@@ -31,6 +38,8 @@ type Medidor struct {
 	relogin    time.Time
 	cancelar   context.CancelFunc
 	generacion int
+	fallos     int    // lecturas seguidas sin cifra
+	aviso      string // AvisoSinEnlace / AvisoSinRespuesta tras fallosAviso lecturas sin cifra
 
 	// Para pruebas: funciones del intérprete.
 	entrar func(ctx context.Context, r *recetas.Receta, ip, u, c string) (*recetas.Sesion, error)
@@ -63,6 +72,7 @@ func (m *Medidor) Conectar(ctx context.Context, r *recetas.Receta, ip, usuario, 
 	m.pararLocked()
 	m.receta, m.ip, m.usuario, m.clave, m.sesion = r, ip, usuario, clave, s
 	m.valor, m.cuando, m.relogin = nil, time.Time{}, time.Time{}
+	m.fallos, m.aviso = 0, ""
 	m.generacion++
 	return nil
 }
@@ -123,10 +133,17 @@ func (m *Medidor) bucle(ctx context.Context, gen int) {
 		if m.generacion == gen {
 			if err == nil && v != nil {
 				m.valor, m.cuando = v, time.Now()
-			} else if err != nil || v == nil {
+				m.fallos, m.aviso = 0, ""
+			} else {
 				// sin valor ahora: se mantiene el último unos segundos y luego se borra
 				if time.Since(m.cuando) > 5*time.Second {
 					m.valor = nil
+				}
+				if m.fallos++; m.fallos >= fallosAviso {
+					m.aviso = AvisoSinEnlace // contesta, pero no da cifra: no está enlazada
+					if err != nil && !errors.Is(err, recetas.ErrNoLista) {
+						m.aviso = AvisoSinRespuesta
+					}
 				}
 			}
 		}
@@ -173,6 +190,13 @@ func (m *Medidor) leerUna(ctx context.Context, r *recetas.Receta, ip, u, c strin
 	return m.leer(lctx, r, s2)
 }
 
+// Aviso explica por qué no hay cifra ("" si se está leyendo bien o aún no se sabe).
+func (m *Medidor) Aviso() string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.aviso
+}
+
 // Activa devuelve la antena activa y sus credenciales (para limpiarlas de los informes).
 func (m *Medidor) Activa() (marca, ip, usuario, clave string) {
 	m.mu.Lock()
@@ -190,4 +214,5 @@ func (m *Medidor) Parar() {
 	m.pararLocked()
 	m.generacion++
 	m.receta, m.sesion, m.valor, m.ip, m.usuario, m.clave = nil, nil, nil, "", "", ""
+	m.fallos, m.aviso = 0, ""
 }

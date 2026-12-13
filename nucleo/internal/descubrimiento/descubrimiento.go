@@ -212,9 +212,9 @@ func Analizar(ctx context.Context, encontradas []*Antena, receta func(id string)
 					a.Measures = rol == recetas.RolEstacion
 					switch rol {
 					case recetas.RolEstacion:
-						a.Mode, a.Signal, a.Role = "sta", sig, "estación (campo)"
+						a.Mode, a.Signal, a.Role = "sta", sig, "estación"
 					case recetas.RolAP:
-						a.Mode, a.Role = "ap", "punto de acceso (casa)"
+						a.Mode, a.Role = "ap", "punto de acceso"
 					default:
 						a.Role = r.Nombre
 					}

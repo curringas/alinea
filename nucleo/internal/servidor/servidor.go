@@ -411,6 +411,8 @@ func (s *Servidor) signal(w http.ResponseWriter, r *http.Request) {
 	}
 	if v != nil {
 		res["edad_ms"] = edad.Milliseconds()
+	} else if a := s.medidor.Aviso(); a != "" && activa {
+		res["aviso"] = a // sin_enlace / sin_respuesta: la pantalla explica qué comprobar
 	}
 	s.ok(w, res)
 }

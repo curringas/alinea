@@ -39,6 +39,11 @@
  .btn:active{transform:scale(.99)}
  .btn.sec{background:var(--card2);border:1px solid var(--line)}
  .link{color:var(--accent);font-size:13px;cursor:pointer;display:inline-block;margin-top:14px}
+ .sinenlace{background:rgba(255,69,58,.1);border:1px solid rgba(255,69,58,.45);border-radius:14px;
+   padding:12px 14px;margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--text);text-align:left}
+ .sinenlace b{color:var(--bad);font-size:14px}
+ .sinenlace ul{margin:6px 0 0;padding-left:18px}
+ .sinenlace li{margin:3px 0}
  .err{color:var(--bad);font-size:14px;margin-top:12px;display:none}
  .help{cursor:pointer;color:var(--muted);font-size:13px}
  .modal{position:fixed;inset:0;background:rgba(3,7,15,.72);display:none;align-items:center;
@@ -133,7 +138,8 @@ function notFound(){
 
 // ---- diagrama del enlace
 function node(x){
-  var ring = x.measures ? 'box-shadow:0 0 0 3px var(--ok),0 8px 20px rgba(10,132,255,.35)' : '';
+  var col = x.signal==null ? 'var(--bad)' : 'var(--ok)';   // mide pero no oye a la otra: rojo
+  var ring = x.measures ? 'box-shadow:0 0 0 3px '+col+',0 8px 20px rgba(10,132,255,.35)' : '';
   var role = x.role ? x.role : (x.name||'');
   if(x.measures) role += ' · mide aquí';
   return '<div class=node><div class=box style="'+ring+'">📡</div>'+
@@ -141,10 +147,18 @@ function node(x){
 }
 function rfTag(lk){
   if(lk.signal!=null) return {t:lk.signal+' dBm', c:sigCol(lk.signal), on:true};
-  if(lk.measure_ip && lk.leyendo!==false) return {t:'leyendo…', c:'#9aa7bd', on:true};
+  if(lk.measure_ip)    return {t:'sin enlace', c:'#ff453a', on:false};
   if(lk.active===true) return {t:'transmitiendo', c:'#30d158', on:true};
   if(lk.unknown)       return {t:'detectado', c:'#9aa7bd', on:false};
   return {t:'sin señal', c:'#ff453a', on:false};
+}
+// La antena que mide contesta pero no da cifra: no oye a la otra.
+function avisoSinEnlace(){
+  return '<div class=sinenlace><b>⚠ Esta antena no oye a la otra</b><br>'+
+    'Responde, pero no recibe ninguna señal de la antena del otro lado. Suele ser por una de estas dos cosas:'+
+    '<ul><li>La otra antena está <b>apagada</b> o desenchufada de su alimentador.</li>'+
+    '<li>Las dos antenas <b>todavía no se están apuntando</b> (o están muy desviadas). Si vas a alinearlas ahora, '+
+    'es normal: continúa y la app empezará a pitar en cuanto se oigan.</li></ul></div>';
 }
 function linkCard(lk,i){
   var a=lk.antennas[0], b=lk.antennas[1], tg=rfTag(lk);
@@ -153,7 +167,9 @@ function linkCard(lk,i){
     '<div class=tag style="color:'+tg.c+';background:'+tg.c+'22">'+esc(tg.t)+'</div></div>'+
     node(b)+'</div>';
   if(lk.measure_ip){
-    h+='<button class=btn onclick="measureLink('+i+')">Comenzar medición</button>';
+    var sinEnl=lk.signal==null;
+    if(sinEnl) h+=avisoSinEnlace();
+    h+='<button class=btn onclick="measureLink('+i+')">'+(sinEnl?'Continuar igualmente':'Comenzar medición')+'</button>';
   }else{
     h+='<div style="color:var(--muted);font-size:12px;text-align:center;margin:6px 0">'+
        (lk.ptmp?'Varias antenas: elige con cuál medir':'Elige con cuál medir')+'</div>';
@@ -164,21 +180,27 @@ function linkCard(lk,i){
   return h+'</div>';
 }
 function singleCard(a,k){
-  return '<div class=linkwrap><div class=diag style="grid-template-columns:1fr">'+node(a)+'</div>'+
-    '<div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:8px">'+
+  var sinEnl=a.measures && a.signal==null;
+  var sig='';
+  if(a.measures && a.signal!=null) sig='<div style="text-align:center;font-weight:700;color:'+sigCol(a.signal)+'">Señal: '+a.signal+' dBm</div>';
+  return '<div class=linkwrap><div class=diag style="grid-template-columns:1fr">'+node(a)+'</div>'+sig+
+    '<div style="text-align:center;color:var(--muted);font-size:12px;margin:6px 0 8px">'+
     'Solo veo un extremo del enlace desde aquí (el otro suele no ser accesible).</div>'+
-    '<button class=btn onclick="pickSingle('+k+')">Comenzar medición</button></div>';
+    (sinEnl?avisoSinEnlace():'')+
+    '<button class=btn onclick="pickSingle('+k+')">'+(sinEnl?'Continuar igualmente':'Comenzar medición')+'</button></div>';
 }
 function showLinks(m){
   STATE.model=m;
   var hayLink=(m.links&&m.links.length);
-  var titulo=hayLink?'Enlace detectado':'Antena detectada';
+  var sinEnl=(m.links||[]).some(function(lk){ return lk.measure_ip&&lk.signal==null; })||
+             (m.singles||[]).some(function(a){ return a.measures&&a.signal==null; });
+  var titulo=(hayLink?'Enlace detectado':'Antena detectada')+(sinEnl?', <span style="color:var(--bad)">pero sin enlace</span>':'');
   var sub=hayLink?'Un enlace punto a punto son dos antenas; aquí están las de tu red.'
                  :'He encontrado una antena en tu red.';
   var h='<b style="font-size:16px">'+titulo+'</b>'+
         '<div style="color:var(--muted);font-size:13px;margin:4px 0 6px">'+sub+'</div>';
-  (m.links||[]).forEach(function(lk,i){ h+=linkCard(lk,i); if(lk.measure_ip&&lk.signal==null) releer(i,0); });
-  (m.singles||[]).forEach(function(a,k){ h+=singleCard(a,k); });
+  (m.links||[]).forEach(function(lk,i){ h+=linkCard(lk,i); if(lk.measure_ip&&lk.signal==null&&lk.leyendo===undefined){ lk.leyendo=true; releer(i,0); } });
+  (m.singles||[]).forEach(function(a,k){ h+=singleCard(a,k); if(a.measures&&a.signal==null&&a.leyendo===undefined){ a.leyendo=true; releerS(k,0); } });
   h+='<span class=link onclick="showManual(String())">Introducir otra antena a mano</span>'+
      '<span class=link style="margin-left:16px" onclick="rescan()">Volver a escanear</span>';
   card.innerHTML=h;
@@ -189,9 +211,20 @@ function releer(i,intento){
   setTimeout(async function(){
     try{ var d=await (await fetch('/leer?ip='+encodeURIComponent(lk.measure_ip)+'&firmware='+encodeURIComponent(lk.firmware),{cache:'no-store'})).json();
       if(STATE.model.links[i]!==lk) return;
-      if(d.dbm!=null){ lk.signal=d.dbm; showLinks(STATE.model); return; }
+      if(d.dbm!=null){ lk.signal=d.dbm; lk.antennas.forEach(function(x){ if(x.ip===lk.measure_ip) x.signal=d.dbm; }); showLinks(STATE.model); return; }
     }catch(e){}
     if(intento<2) releer(i,intento+1); else { lk.leyendo=false; showLinks(STATE.model); }
+  }, intento===0?300:1500);
+}
+// Lo mismo para una antena suelta que mide.
+function releerS(k,intento){
+  var a=STATE.model.singles[k];
+  setTimeout(async function(){
+    try{ var d=await (await fetch('/leer?ip='+encodeURIComponent(a.ip)+'&firmware='+encodeURIComponent(a.firmware),{cache:'no-store'})).json();
+      if(STATE.model.singles[k]!==a) return;
+      if(d.dbm!=null){ a.signal=d.dbm; showLinks(STATE.model); return; }
+    }catch(e){}
+    if(intento<2) releerS(k,intento+1); else { a.leyendo=false; showLinks(STATE.model); }
   }, intento===0?300:1500);
 }
 function measureLink(i){ var lk=STATE.model.links[i]; connectIp(lk.measure_ip, lk.firmware); }

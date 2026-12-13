@@ -58,3 +58,49 @@ func TestConectarAlAPAvisa(t *testing.T) {
 		t.Fatalf("forzado: %v", err)
 	}
 }
+
+func TestAvisoSinEnlaceYSinRespuesta(t *testing.T) {
+	var modo atomic.Int32 // 0 = responde sin cifra, 1 = no responde, 2 = cifra
+	m := &Medidor{
+		entrar: func(context.Context, *recetas.Receta, string, string, string) (*recetas.Sesion, error) {
+			if modo.Load() == 1 {
+				return nil, errors.New("no responde")
+			}
+			return &recetas.Sesion{}, nil
+		},
+		leer: func(context.Context, *recetas.Receta, *recetas.Sesion) (*int, error) {
+			switch modo.Load() {
+			case 1:
+				return nil, errors.New("no responde")
+			case 2:
+				v := -60
+				return &v, nil
+			}
+			return nil, nil
+		},
+	}
+	r := &recetas.Receta{ID: "t", Leer: &recetas.Lectura{}}
+	if err := m.Conectar(context.Background(), r, "10.0.0.1", "u", "c", false); err != nil {
+		t.Fatal(err)
+	}
+	m.Ultimo()
+	if a := m.Aviso(); a != "" {
+		t.Fatalf("aviso antes de leer = %q", a)
+	}
+	time.Sleep(3500 * time.Millisecond)
+	m.Ultimo()
+	if a := m.Aviso(); a != AvisoSinEnlace {
+		t.Fatalf("aviso = %q, quería %q", a, AvisoSinEnlace)
+	}
+	modo.Store(2)
+	time.Sleep(1500 * time.Millisecond)
+	if v, _, _ := m.Ultimo(); v == nil || m.Aviso() != "" {
+		t.Fatalf("con cifra: v=%v aviso=%q", v, m.Aviso())
+	}
+	modo.Store(1)
+	time.Sleep(3500 * time.Millisecond)
+	m.Ultimo()
+	if a := m.Aviso(); a != AvisoSinRespuesta {
+		t.Fatalf("aviso = %q, quería %q", a, AvisoSinRespuesta)
+	}
+}

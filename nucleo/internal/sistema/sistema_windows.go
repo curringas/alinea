@@ -211,7 +211,7 @@ func (windows) SSID() string {
 // ---- Zona con cobertura inalámbrica móvil (API de Windows vía PowerShell) ----
 
 // scriptHotspot usa NetworkOperatorTetheringManager. Comparte la conexión a internet o, si no hay
-// (en el campo), la primera conexión que tenga red local (el cable de la antena).
+// (junto a la antena), la primera conexión que tenga red local (el cable de la antena).
 const scriptHotspot = `$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 try {

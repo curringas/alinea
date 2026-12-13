@@ -109,5 +109,12 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   elegir**, no adivinar en silencio. Nada de jerga («Modo directo activo» confundía).
 - Textos neutros de plataforma: «ordenador», «móvil», «tu navegador». Pasos de sistema:
   **Windows primero, luego Mac**.
+- **Que la antena responda no significa que haya enlace.** La estación puede contestar por cable
+  y no oír a la otra (apagada o sin apuntar): la lectura vuelve vacía. Antes la primera pantalla
+  decía «Antena detectada» en verde y la de medir dejaba los dB en blanco. Ahora el núcleo
+  distingue «sin enlace» (contesta sin cifra) de «no responde» (error) y las pantallas lo dicen.
+- Una pantalla de medición tiene que **verse viva** aunque la cifra no cambie (gráfica que
+  avanza, contador, latido); si no, parece congelada.
+- No suponer la instalación de nadie: nada de «(campo)» o «(casa)» en las etiquetas.
 - Nunca pedir algo que la interfaz no permite («recarga la pantalla» en una ventana sin botón de
   recargar): poner el botón o hacerlo automático.
