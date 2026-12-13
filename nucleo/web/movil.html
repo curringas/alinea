@@ -14,6 +14,23 @@
  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
  button{font-size:calc(4.6*var(--u));padding:12px 18px;border:0;border-radius:14px;background:#2a2a2a;color:#fff;font-weight:600}
  button.on{background:#0a84ff}
+ #vivo{display:flex;align-items:center;gap:8px;font-size:calc(3.8*var(--u));opacity:.8;font-weight:600}
+ #vivo .dot{width:calc(2.4*var(--u));height:calc(2.4*var(--u));border-radius:50%;background:#9aa7bd}
+ .latido{animation:latido .6s ease-out}
+ @keyframes latido{0%{transform:scale(1.9)}100%{transform:scale(1)}}
+ .pulso{animation:pulso .35s ease-out}
+ @keyframes pulso{0%{transform:scale(1.04)}100%{transform:scale(1)}}
+ .graf{width:min(92vw,560px)}
+ .graf canvas{width:100%;height:calc(24*var(--u));display:block;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid #2a2a2a}
+ .graf .pie{display:flex;justify-content:space-between;font-size:calc(3.2*var(--u));opacity:.55;margin-top:4px}
+ .buscando{display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--u))}
+ .radar{position:relative;width:calc(18*var(--u));height:calc(18*var(--u))}
+ .radar i{position:absolute;inset:0;border-radius:50%;border:3px solid #ff453a;opacity:0;animation:onda 2s ease-out infinite}
+ .radar i:nth-child(2){animation-delay:.66s}.radar i:nth-child(3){animation-delay:1.33s}
+ .radar b{position:absolute;left:50%;top:50%;width:calc(3.4*var(--u));height:calc(3.4*var(--u));transform:translate(-50%,-50%);border-radius:50%;background:#ff453a}
+ @keyframes onda{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
+ .buscando .bt{font-size:calc(6*var(--u));font-weight:700;color:#fff}
+ .buscando .bn{font-size:calc(3.8*var(--u));font-weight:500;opacity:.65;font-variant-numeric:tabular-nums}
  #start{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;
    align-items:center;gap:20px;z-index:9;font-size:calc(7*var(--u))}
  #start button{font-size:calc(7*var(--u));background:#0a84ff}
@@ -24,8 +41,10 @@
   <div style="font-size:calc(3.4*var(--u));opacity:.55;padding:0 10%">Consejo: pon <b>Bloqueo automático → Nunca</b>
   (Ajustes › Pantalla y brillo) para que la pantalla no se apague al alinear.</div></div>
 <div id=wrap>
+ <div id=vivo><span class=dot id=dot></span><span id=vivotxt>Conectando…</span></div>
  <div id=q>—</div><div id=dbm>--</div><div id=u>dBm</div>
  <div id=best>mejor: --</div>
+ <div class=graf><canvas id=graf></canvas><div class=pie><span>hace 60 s</span><span>una lectura cada segundo</span><span>ahora</span></div></div>
  <div id=con></div>
  <div id=hint style="display:none;font-size:calc(3.4*var(--u));color:#ffd60a;opacity:.85;padding:0 8%;line-height:1.4"></div>
  <div class=row><button onclick="rst()">Reiniciar</button>
@@ -48,8 +67,39 @@ function go(){document.getElementById('start').style.display='none'; keepAwake()
 function tg(){sound=!sound;document.getElementById('mute').textContent=sound?'Silenciar':'Sonido';}
 function tv(){voz=!voz;var b=document.getElementById('voz');b.className=voz?'on':'';
   if(!voz&&window.speechSynthesis)speechSynthesis.cancel(); else say('voz activada');}
-function rst(){ best=null; spokeV=null; document.getElementById('best').textContent='mejor: --';
-  document.getElementById('dbm').textContent='…'; document.getElementById('q').textContent='—'; }
+// Reiniciar: borra el mejor, la gráfica y el contador, y mide desde cero.
+function rst(){ best=null; spokeV=null; hist=[]; edadPrev=null; comprobaciones=0; marcaSin=0;
+  document.getElementById('best').textContent='mejor: --';
+  var de=document.getElementById('dbm'); de.textContent='…'; de.style.color='';
+  document.getElementById('q').textContent='—'; dibujar(); }
+// Gráfica de los últimos 60 s: avanza sola, así se ve que mide en directo.
+var hist=[], edadPrev=null, VENTANA=60000, marcaSin=0, comprobaciones=0;
+function nuevaLectura(d){ var e=d.edad_ms, n=e!=null&&(edadPrev===null||e<edadPrev); edadPrev=e; return n; }
+function latir(conCifra){ var el=document.getElementById('dot'); el.classList.remove('latido'); void el.offsetWidth; el.classList.add('latido');
+  if(conCifra){ var n=document.getElementById('dbm'); n.classList.remove('pulso'); void n.offsetWidth; n.classList.add('pulso'); } }
+function vivo(txt,col){ document.getElementById('vivotxt').textContent=txt; document.getElementById('dot').style.background=col; }
+function apuntar(v){ var now=Date.now(); hist.push({t:now,v:v}); while(hist.length&&now-hist[0].t>VENTANA+2000) hist.shift(); }
+function dibujar(){
+  var c=document.getElementById('graf'); if(!c) return; var r=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight;
+  if(!W||!H) return; if(c.width!==W*r||c.height!==H*r){ c.width=W*r; c.height=H*r; }
+  var g=c.getContext('2d'); g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,W,H);
+  var vals=hist.filter(function(p){return p.v!=null;}).map(function(p){return p.v;});
+  var lo=-85, hi=-50; if(vals.length){ lo=Math.min(lo,Math.min.apply(null,vals)-3); hi=Math.max(hi,Math.max.apply(null,vals)+3); }
+  var now=Date.now(), X=function(t){ return W-(now-t)/VENTANA*W; }, Y=function(v){ return H-6-(v-lo)/(hi-lo)*(H-12); };
+  g.strokeStyle='rgba(255,255,255,.07)'; g.lineWidth=1; for(var k=1;k<6;k++){ var x=W*k/6; g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); }
+  if(best!==null){ g.setLineDash([5,5]); g.strokeStyle='rgba(255,255,255,.4)'; g.beginPath(); g.moveTo(0,Y(best)); g.lineTo(W,Y(best)); g.stroke(); g.setLineDash([]);
+    g.fillStyle='rgba(255,255,255,.6)'; g.font='12px system-ui'; g.fillText('mejor '+best,6,Math.max(13,Y(best)-4)); }
+  g.lineWidth=3; g.lineJoin='round'; var prev=null;
+  hist.forEach(function(p){ if(p.v==null){ prev=null; return; } var x=X(p.t), y=Y(p.v);
+    if(prev){ g.strokeStyle=color(p.v); g.beginPath(); g.moveTo(prev[0],prev[1]); g.lineTo(x,y); g.stroke(); } prev=[x,y]; });
+  var sinSen=false; g.fillStyle='#ff453a';
+  hist.forEach(function(p){ if(p.v!=null) return; sinSen=true; g.beginPath(); g.arc(X(p.t),H-10,3.5,0,7); g.fill(); });
+  var ult=hist.length?hist[hist.length-1]:null;
+  if(sinSen&&ult&&ult.v==null){ g.fillStyle='rgba(255,69,58,.85)'; g.font='600 12px system-ui'; g.fillText('sin señal',8,H-20); }
+  var u=null; for(var i=hist.length-1;i>=0;i--){ if(hist[i].v!=null){ u=hist[i]; break; } }
+  if(u&&now-u.t<3000){ g.fillStyle=color(u.v); g.beginPath(); g.arc(X(u.t),Y(u.v),5,0,7); g.fill(); }
+}
+setInterval(dibujar,100); window.addEventListener('resize',dibujar);
 function beep(rate){ if(!sound||!ac)return;
   const o=ac.createOscillator(),g=ac.createGain();
   o.frequency.value=500+rate*900; o.connect(g); g.connect(ac.destination);
@@ -75,27 +125,34 @@ function setConn(ok){
    sin_respuesta:{t:'La antena no responde',d:'Comprueba que siga encendida y que el cable esté bien conectado.',v:'la antena no responde'}};
 var avisoDicho='', avisoTono=0;
 async function tick(){
- var v=null, ok=false, parado=false, aviso='';
+ var v=null, ok=false, parado=false, aviso='', d=null;
  try{
   const ctl=new AbortController(); const to=setTimeout(function(){ctl.abort();},1500);
   const r=await fetch('/signal',{cache:'no-store',signal:ctl.signal}); clearTimeout(to);
-  const d=await r.json(); v=d.dbm; parado=!!d.parado; aviso=d.aviso||''; ok=true;
+  d=await r.json(); v=d.dbm; parado=!!d.parado; aviso=d.aviso||''; ok=true;
  }catch(e){ ok=false; }
  if(ok){ fails=0; setConn(true);
-   if(parado){ document.getElementById('dbm').textContent='—'; document.getElementById('q').textContent='';
+   if(parado){ vivo('En pausa','#9aa7bd'); document.getElementById('u').style.visibility=''; document.getElementById('dbm').textContent='—'; document.getElementById('q').textContent='';
      var ce=document.getElementById('con'); ce.textContent='⏸ Medición parada en el ordenador'; ce.style.color='#ffd60a'; return; }
    if(document.getElementById('con').textContent.indexOf('parada')>=0) document.getElementById('con').textContent='';
    var ce2=document.getElementById('con');
    if(v===null && AVISOS[aviso]){ var a=AVISOS[aviso], now0=Date.now();
-     var da=document.getElementById('dbm'); da.textContent='—'; da.style.color='#5b6478';
+     var da=document.getElementById('dbm'); da.style.color=''; document.getElementById('u').style.visibility='hidden';
+     vivo('Comprobando cada segundo','#ff453a');
+     if(!da.querySelector('.buscando')){ comprobaciones=0; da.innerHTML='<div class=buscando><div class=radar><i></i><i></i><i></i><b></b></div>'+
+       '<div class=bt>Buscando a la otra antena…</div><div class=bn></div></div>'; }
+     if(now0-marcaSin>=1000){ marcaSin=now0; apuntar(null); latir(false); comprobaciones++;
+       var bn=da.querySelector('.bn'); if(bn) bn.textContent='Comprobación n.º '+comprobaciones+' · una cada segundo'; }
      var qa=document.getElementById('q'); qa.textContent=a.t; qa.style.color='#ff453a';
      ce2.textContent=a.d; ce2.style.color='#ff453a'; ce2.dataset.aviso='1';
      if(now0-avisoTono>3000){ avisoTono=now0; tone(200,.28); }
      if(voz && avisoDicho!==aviso){ avisoDicho=aviso; say(a.v); }
      return; }
-   avisoDicho=''; if(ce2.dataset.aviso){ ce2.textContent=''; delete ce2.dataset.aviso; }
+   avisoDicho=''; document.getElementById('u').style.visibility='';
+   if(ce2.dataset.aviso){ ce2.textContent=''; delete ce2.dataset.aviso; }
    if(v===null){ document.getElementById('dbm').textContent='…'; return; }
-   lastV=v;
+   lastV=v; vivo('Midiendo en directo · cada segundo',color(v));
+   if(nuevaLectura(d)){ apuntar(v); latir(true); }
    if(best===null||v>best)best=v;
    const c=color(v);
    const de=document.getElementById('dbm'); de.textContent=v; de.style.color=c;
@@ -108,7 +165,7 @@ async function tick(){
      lastSpoke=now; spokeV=v; say('menos '+Math.abs(v)); }
  } else {
    fails++;
-   if(fails>=3){ setConn(false);
+   if(fails>=3){ setConn(false); vivo('Sin conexión con el ordenador','#ff453a');
      const now=Date.now(); if(now-last>1500){ last=now; tone(200,.1); } }   // recordatorio grave
  }
 }
