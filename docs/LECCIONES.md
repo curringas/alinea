@@ -127,3 +127,8 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 - **Sin informe no hay diagnóstico.** La primera prueba real de una Ubiquiti no dejó rastro porque
   el informe solo se enviaba al pulsar el botón. Ahora la app los envía sola (con aviso y opción
   de desactivarlo) al fallar y al conectar.
+- **La actualización automática solo instala lo firmado.** `descargas/actualizacion.json` lleva la
+  huella SHA-256 de cada descarga y se firma con la clave del catálogo; la app comprueba la firma y
+  la huella antes de instalar. Un archivo cambiado en el servidor no se instala.
+- Para probar la actualización sin publicar: web local con `actualizacion.json` firmado y la app
+  abierta con `ALINEA_ACTUALIZACION_URL=http://127.0.0.1:PUERTO/descargas/version.json`.

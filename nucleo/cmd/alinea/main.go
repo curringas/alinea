@@ -39,6 +39,9 @@ func main() {
 	datos := flag.String("datos", "", "carpeta de datos (por defecto, la del usuario)")
 	urlVer := flag.String("actualizacion-url", actualizacion.URLPorDefecto, "dónde mirar si hay versión nueva (vacía = no mirar)")
 	flag.Parse()
+	if u := os.Getenv("ALINEA_ACTUALIZACION_URL"); u != "" && *urlVer == actualizacion.URLPorDefecto {
+		*urlVer = u // para probar la actualización contra una web local
+	}
 
 	carpeta := *datos
 	if carpeta == "" {
@@ -75,6 +78,7 @@ func main() {
 	srv, err = servidor.Nuevo(servidor.Config{
 		Puerto: *puerto, Version: Version, ArchivoSSID: *ssid, Catalogo: cat, Sistema: sis,
 		Reiniciar: reinicio, Actualizacion: act, Carpeta: carpeta,
+		Instalador: actualizacion.NuevoInstalador(actualizacion.URLDesdeVersion(*urlVer), Version, catalogo.ClavePublica),
 	})
 	if err != nil {
 		log.Fatalf("servidor: %v", err)

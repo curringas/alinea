@@ -38,10 +38,17 @@ if [ $DESCARGAS = 1 ]; then
   T="$(mktemp -d)"; cp "$RAIZ/build/windows/alinea.exe" "$T/Alinea.exe"
   ( cd "$T" && zip -q -X "$STAGE/descargas/Alinea-Windows.zip" Alinea.exe ); rm -rf "$T"
   cp "$RAIZ/build/windows/Alinea-Instalador.exe" "$STAGE/descargas/Alinea-Instalador.exe"   # instalador (NSIS)
+  # Actualizar con un clic: versión y huella de cada descarga, firmado con la clave del catálogo.
+  huella() { shasum -a 256 "$1" | cut -d' ' -f1; }
+  tam() { stat -f%z "$1"; }
+  M="$STAGE/descargas/Alinea-Mac.zip"; W="$STAGE/descargas/Alinea-Instalador.exe"
+  printf '{"version":"%s","fecha":"%s","sistemas":{"darwin":{"archivo":"Alinea-Mac.zip","sha256":"%s","tam":%s},"windows":{"archivo":"Alinea-Instalador.exe","sha256":"%s","tam":%s}}}\n' \
+    "$VERSION" "$(date +%Y-%m-%d)" "$(huella "$M")" "$(tam "$M")" "$(huella "$W")" "$(tam "$W")" > "$STAGE/descargas/actualizacion.json"
+  ( cd "$RAIZ/nucleo" && go run ./cmd/alinea-catalogo firmar-archivo "$STAGE/descargas/actualizacion.json" >/dev/null )
   FALTAN='[]'
   RSYNC_DESC=()
 else
-  RSYNC_DESC=(--exclude 'descargas/Alinea-*')   # no borrar las ya publicadas
+  RSYNC_DESC=(--exclude 'descargas/Alinea-*' --exclude 'descargas/actualizacion.json*')   # no borrar las ya publicadas
 fi
 printf '{"version":"%s","fecha":"%s","faltan":%s}\n' "$VERSION" "$(date +%Y-%m-%d)" "$FALTAN" > "$STAGE/descargas/version.json"
 [ $DESCARGAS = 0 ] && ssh "${DESTINO%%:*}" "test -e ${DESTINO#*:}descargas/Alinea-Mac.zip" 2>/dev/null && \

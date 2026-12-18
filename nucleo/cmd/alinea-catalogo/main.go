@@ -3,6 +3,7 @@
 //	alinea-catalogo claves                 genera el par de claves (la privada, a un archivo 0600)
 //	alinea-catalogo validar <catalogo.json>
 //	alinea-catalogo firmar  <catalogo.json> escribe <catalogo.json>.sig
+//	alinea-catalogo firmar-archivo <archivo> firma cualquier archivo (p. ej. actualizacion.json)
 //
 // La clave privada se lee del archivo indicado en ALINEA_CATALOGO_CLAVE_ARCHIVO o, si no,
 // de ~/.config/alinea/catalogo-privada.key. Nunca va al repositorio.
@@ -49,14 +50,16 @@ func main() {
 		c := leer()
 		fmt.Printf("Válido: versión %d (%s), %d marcas\n", c.Version, c.Fecha, len(c.Marcas))
 	case "firmar":
-		firmar()
+		firmar(true)
+	case "firmar-archivo":
+		firmar(false)
 	default:
 		uso()
 	}
 }
 
 func uso() {
-	fmt.Fprintln(os.Stderr, "uso: alinea-catalogo claves | validar <catalogo.json> | firmar <catalogo.json>")
+	fmt.Fprintln(os.Stderr, "uso: alinea-catalogo claves | validar <catalogo.json> | firmar <catalogo.json> | firmar-archivo <archivo>")
 	os.Exit(2)
 }
 
@@ -105,10 +108,12 @@ func leer() *recetas.Catalogo {
 	return c
 }
 
-func firmar() {
+func firmar(esCatalogo bool) {
 	ruta, datos := leerArchivo()
-	if _, err := catalogo.Analizar(datos); err != nil {
-		fallo("Catálogo no válido: %v", err)
+	if esCatalogo {
+		if _, err := catalogo.Analizar(datos); err != nil {
+			fallo("Catálogo no válido: %v", err)
+		}
 	}
 	b, err := os.ReadFile(archivoClave())
 	if err != nil {

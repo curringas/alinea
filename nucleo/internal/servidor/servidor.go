@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"alinea/internal/actualizacion"
 	"alinea/internal/catalogo"
 	"alinea/internal/descubrimiento"
 	"alinea/internal/informe"
@@ -44,6 +45,15 @@ type Config struct {
 	Carpeta string
 	// Actualizacion dice si hay una versión nueva publicada ("" si no, o si no se sabe).
 	Actualizacion interface{ Nueva() string }
+	// Instalador actualiza la app con un clic (nil = no disponible).
+	Instalador Instalador
+}
+
+// Instalador: lo que el servidor necesita de actualizacion.Instalador.
+type Instalador interface {
+	Disponible() bool
+	Empezar() bool
+	Estado() actualizacion.Estado
 }
 
 // Servidor HTTP.
@@ -101,6 +111,8 @@ func (s *Servidor) Handler() http.Handler {
 	m.HandleFunc("GET /validate", s.validate)
 	m.HandleFunc("GET /netstatus", s.netstatus)
 	m.HandleFunc("GET /version", s.version)
+	m.HandleFunc("POST /actualizar", s.actualizar)
+	m.HandleFunc("GET /actualizar/estado", s.actualizarEstado)
 	m.HandleFunc("GET /medir", s.paginaMedir)
 	m.HandleFunc("GET /movil", s.archivo("movil.html", "text/html; charset=utf-8"))
 	m.HandleFunc("GET /meter", s.archivo("movil.html", "text/html; charset=utf-8"))
@@ -231,8 +243,28 @@ func (s *Servidor) version(w http.ResponseWriter, _ *http.Request) {
 			nueva = v
 		}
 	}
+	actualizable := nueva != nil && s.cfg.Instalador != nil && s.cfg.Instalador.Disponible()
 	s.ok(w, map[string]any{"nucleo": s.cfg.Version, "catalogo": s.cfg.Catalogo.Estado(),
-		"sistema": s.cfg.Sistema.Nombre(), "nueva": nueva, "web": "https://alinea.palabrea.com/"})
+		"sistema": s.cfg.Sistema.Nombre(), "nueva": nueva, "actualizable": actualizable,
+		"web": "https://alinea.palabrea.com/"})
+}
+
+// actualizar empieza a descargar e instalar la versión nueva; el progreso, en /actualizar/estado.
+func (s *Servidor) actualizar(w http.ResponseWriter, _ *http.Request) {
+	if s.cfg.Instalador == nil || !s.cfg.Instalador.Disponible() {
+		s.ok(w, map[string]any{"ok": false, "error": "En este ordenador no se puede actualizar con un clic: descárgala desde la web."})
+		return
+	}
+	s.cfg.Instalador.Empezar()
+	s.ok(w, map[string]any{"ok": true})
+}
+
+func (s *Servidor) actualizarEstado(w http.ResponseWriter, _ *http.Request) {
+	if s.cfg.Instalador == nil {
+		s.ok(w, actualizacion.Estado{})
+		return
+	}
+	s.ok(w, s.cfg.Instalador.Estado())
 }
 
 func (s *Servidor) openSharing(w http.ResponseWriter, _ *http.Request) {

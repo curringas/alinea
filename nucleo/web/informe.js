@@ -97,7 +97,7 @@
         '<div><h3 style="margin:0;font-size:20px">Alinea</h3><div style="color:#9aa7bd;font-size:13px">Versión '+esc(v.nucleo||'?')+' · beta<br>'+
         'Marcas: catálogo del '+esc(fechaBonita(cat.fecha))+(cat.origen==='embebido'?' (incluido en la app)':'')+'</div></div></div>'+
         '<p>Alinea tus antenas guiándote por el sonido. Proyecto <b>sin ánimo de lucro</b>, gratis y sin publicidad: hecho para ayudar. ¡Espero que te sea útil!</p>'+
-        (v.nueva?'<p class="inf-aviso">⬆️ Hay una versión nueva: <b>'+esc(v.nueva)+'</b>. <a href="javascript:void(0)" onclick="alineaWeb(\'#descargas\')" style="color:#38bdf8">Descargar</a></p>':'')+
+        (v.nueva?'<p class="inf-aviso">⬆️ Hay una versión nueva: <b>'+esc(v.nueva)+'</b>. '+(v.actualizable?'<a href="javascript:void(0)" onclick="alineaActualizar()" style="color:#38bdf8;font-weight:700">Actualizar ahora</a>':'<a href="javascript:void(0)" onclick="alineaWeb(\'#descargas\')" style="color:#38bdf8">Descargar</a>')+'</p>':'')+
         '<div class="inf-botones"><button onclick="alineaWeb(\'\')">🌐 Web de Alinea</button><button onclick="alineaWeb(\'#ayuda\')">✉️ Contacta</button></div>'+
         '<div class="inf-botones" style="margin-top:10px"><button class="sec" onclick="alineaInforme({pantalla:\'Acerca de\'})">📝 Enviar informe</button><button class="sec" onclick="alineaCerrarInforme()">Cerrar</button></div>');
     });
@@ -108,7 +108,9 @@
       if(!v.nueva || document.getElementById('avisoversion')) return;
       var d=document.createElement('div'); d.id='avisoversion';
       d.style.cssText='margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.35);font-size:14px;max-width:540px;width:100%';
-      d.innerHTML='⬆️ Hay una versión nueva de Alinea (<b>'+esc(v.nueva)+'</b>). <a href="javascript:void(0)" onclick="alineaWeb(\'#descargas\')" style="color:#38bdf8;font-weight:700">Descargar</a>';
+      d.innerHTML='⬆️ Hay una versión nueva de Alinea (<b>'+esc(v.nueva)+'</b>). '+(v.actualizable
+        ?'<button onclick="alineaActualizar()" style="margin-left:6px;padding:6px 14px;border:0;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(145deg,#0a84ff,#0040d0)">Actualizar ahora</button>'
+        :'<a href="javascript:void(0)" onclick="alineaWeb(\'#descargas\')" style="color:#38bdf8;font-weight:700">Descargar</a>');
       var c=document.getElementById('card'); if(c&&c.parentNode) c.parentNode.insertBefore(d,c);
     }).catch(function(){});
   };
@@ -127,5 +129,35 @@
   };
   function iniciarAuto(){ window.alineaInformesAuto(); }
   if(document.readyState!=='loading') iniciarAuto(); else document.addEventListener('DOMContentLoaded',iniciarAuto);
+  // ---- Actualizar con un clic: descarga comprobada (firma y huella) e instalación.
+  var sondeoAct=null;
+  window.alineaActualizar=function(){
+    fetch('/version',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){ return {}; }).then(function(v){
+      var win=(v.sistema==='windows');
+      abrir('<h3>Actualizar Alinea'+(v.nueva?' a la versión '+esc(v.nueva):'')+'</h3>'+
+        '<p id="actmsg">Descargando la versión nueva…</p>'+
+        '<div style="height:10px;border-radius:6px;background:#0b1220;border:1px solid #24324d;overflow:hidden"><div id="actbarra" style="height:100%;width:0;background:linear-gradient(90deg,#0a84ff,#38bdf8);transition:width .3s"></div></div>'+
+        '<p style="font-size:13px;color:#9aa7bd;margin-top:12px">Alinea se cerrará y se volverá a abrir sola con la versión nueva. Tus contraseñas guardadas se conservan.'+
+        (win?' <b>Windows te preguntará si permites que la app haga cambios: pulsa Sí.</b>':'')+'</p>'+
+        '<div class="inf-botones" id="actbotones"></div>');
+      post('/actualizar',{}).then(function(r){
+        if(!r.ok){ fallo(r.error); return; }
+        sondeoAct=setInterval(function(){
+          fetch('/actualizar/estado',{cache:'no-store'}).then(function(x){return x.json();}).then(function(e){
+            var b=document.getElementById('actbarra'), m=document.getElementById('actmsg'); if(!b||!m) return;
+            if(e.fase==='descargando'){ b.style.width=(e.progreso||0)+'%'; m.textContent='Descargando la versión nueva… '+(e.progreso||0)+' %'; }
+            else if(e.fase==='instalando'){ b.style.width='100%'; m.innerHTML='<b>Instalando…</b> '+(win?'Si Windows pregunta, pulsa <b>Sí</b>. ':'')+'Alinea se cerrará y se abrirá sola en unos segundos.'; }
+            else if(e.fase==='error'){ fallo(e.error); }
+          }).catch(function(){ /* la app se está cerrando para actualizarse */ });
+        },700);
+      }).catch(function(){ fallo('No se pudo empezar la actualización.'); });
+    });
+    function fallo(msg){
+      if(sondeoAct){clearInterval(sondeoAct); sondeoAct=null;}
+      var m=document.getElementById('actmsg'); if(m){ m.className='inf-mal'; m.textContent=msg||'No se pudo actualizar.'; }
+      var b=document.getElementById('actbotones');
+      if(b) b.innerHTML='<button onclick="alineaActualizar()">Reintentar</button><button class="sec" onclick="alineaWeb(\'#descargas\')">Descargar desde la web</button><button class="sec" onclick="alineaCerrarInforme()">Cerrar</button>';
+    }
+  };
   window.alineaCancelarCaptura=function(){ post('/captura/cancelar',{}).catch(function(){}); cerrar(); };
 })();

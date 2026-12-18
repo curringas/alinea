@@ -418,4 +418,4 @@ function openSharing(){ if(inApp()) appMsg('sharing');
  // Cambiar de antena: deja de leer la antena y vuelve al inicio (el móvil verá «parada»).
  function cambiarAntena(){ clearInterval(reloj); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
    fetch('/parar',{method:'POST'}).catch(function(){}).then(function(){ location.href='/'; }); }
-</script><script src="/informe.js?v=4"></script></body></html>
+</script><script src="/informe.js?v=5"></script></body></html>

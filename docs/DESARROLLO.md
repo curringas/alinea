@@ -39,7 +39,10 @@ resueltos: no repetirlos).
   probar (p. ej. en Windows o dentro de la ventana de la app), decirlo.
 - **Versiones:** el número está en `VERSION` (lo usan la app, el `Info.plist` y `version.json` de la
   web). Para publicar una versión nueva: subir `VERSION` y `./scripts/publicar-web.sh --descargas`;
-  las apps instaladas avisan solas («Hay una versión nueva») cuando tienen internet.
+  las apps instaladas avisan solas («Hay una versión nueva») cuando tienen internet y, desde la
+  0.2.13, se actualizan con un clic («Actualizar ahora»). El script genera y firma
+  `descargas/actualizacion.json` (huella SHA-256 de cada descarga) con la clave del catálogo: sin
+  esa clave no se puede publicar una actualización.
 - Puerto de desarrollo **8101** (8102 para el proxy de captura); al matar procesos, solo esos.
 - Nunca versionar secretos: `secretos/`, `*.key` y `scripts/publicar.local.sh` están en
   `.gitignore`.

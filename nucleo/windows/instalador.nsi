@@ -61,6 +61,13 @@ Function AbrirSinPermisos
   Exec '"$WINDIR\explorer.exe" "$INSTDIR\Alinea.exe"'
 FunctionEnd
 
+; Actualización desde la propia app (instalador con /S, sin ventanas): al terminar, volver a abrir
+; Alinea, también a través del Explorador para que no tenga permisos de administrador.
+Function .onInstSuccess
+  IfSilent 0 +2
+    Exec '"$WINDIR\explorer.exe" "$INSTDIR\Alinea.exe"'
+FunctionEnd
+
 ; Las versiones 0.2.2 y 0.2.3 se instalaban solo para el usuario: si está, se quita para no dejar dos.
 Function QuitarInstalacionDeUsuario
   SetShellVarContext current
@@ -117,6 +124,11 @@ Section "Permitir que el móvil se conecte (recomendado)" SecCortafuegos
 SectionEnd
 
 Section "Acceso directo en el escritorio" SecEscritorio
+  ; Al actualizar desde la app (/S), no volver a poner el icono si el usuario lo había quitado.
+  IfSilent 0 crear
+  IfFileExists "$DESKTOP\Alinea.lnk" crear 0
+  Return
+  crear:
   CreateShortCut "$DESKTOP\Alinea.lnk" "$INSTDIR\Alinea.exe" "" "$INSTDIR\Alinea.exe" 0 SW_SHOWMINIMIZED "" "Alinea"
 SectionEnd
 
