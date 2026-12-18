@@ -13,8 +13,15 @@ desde este repositorio:
 - `Alinea-Instalador.exe`: el instalador NSIS ([`nucleo/windows/instalador.nsi`](../nucleo/windows/instalador.nsi)),
   generado con el `Alinea.exe` ya firmado.
 
-No se firma código de terceros: Alinea no incluye componentes propietarios. Las librerías de las
-que depende son de código abierto y se compilan dentro del mismo ejecutable.
+No se firma código de terceros por separado. Alinea no incluye componentes propietarios; sus
+dependencias son de código abierto y van dentro del mismo ejecutable:
+
+| Componente | Licencia | Cómo va |
+|---|---|---|
+| [go-webview2](https://github.com/jchv/go-webview2) (ventana de Windows) | MIT | compilado desde el código |
+| [go-winloader](https://github.com/jchv/go-winloader) | ISC | compilado desde el código |
+| [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) | BSD-3-Clause | compilado desde el código |
+| `WebView2Loader.dll` del SDK de WebView2 de Microsoft (incluido en go-webview2) | BSD-3-Clause | binario de Microsoft incrustado tal cual |
 
 ## Responsables
 
