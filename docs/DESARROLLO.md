@@ -16,7 +16,8 @@ resueltos: no repetirlos).
 - `mac/` — ventana Swift que lanza `alinea-nucleo`. Construir: `./mac/construir.sh` (genera también
   `alinea.exe` y el instalador de Windows `Alinea-Instalador.exe`, si está `makensis`:
   `brew install makensis`; script en `nucleo/windows/instalador.nsi`).
-- `web-publica/` — web y `api/` PHP de informes; publicar con `scripts/publicar-web.sh`.
+- `web-publica/` — web y `api/` PHP de informes y aviso de uso; publicar con `scripts/publicar-web.sh`.
+  Resumen de uso (instalaciones activas, sistemas, versiones): `scripts/uso.sh`.
 - `docs/` — especificación, competencia, lecciones, `FIRMWARES.md` (recetas por marca),
   `CATALOGO.md` (formato de recetas, firmar y publicar), `disenos/` (diseños).
 

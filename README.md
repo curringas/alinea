@@ -55,8 +55,9 @@ actualiza sola cuando tiene internet: ver [`docs/CATALOGO.md`](docs/CATALOGO.md)
   añadir tu antena»**. Abre el panel de tu antena a través de la app y graba cómo funciona
   (sin tus contraseñas ni IPs) para que podamos escribir su receta.
 - **Si algo falla:** botón **«Enviar informe»** en la app, o el formulario de la web. La app también
-  envía sola informes técnicos anónimos cuando algo falla o conecta (sin contraseñas ni IPs); se
-  pueden desactivar en el pie de la ventana.
+  envía sola informes técnicos anónimos cuando algo falla o conecta y, una vez al día, un aviso de
+  uso (un número al azar de la instalación, versión y sistema; sin contraseñas ni IPs). Se pueden
+  desactivar en el pie de la ventana.
 - **Si sabes programar:** las recetas están en
   [`nucleo/internal/catalogo/catalogo.json`](nucleo/internal/catalogo/catalogo.json), con un
   simulador por marca en las pruebas. Mira [`CONTRIBUTING.md`](CONTRIBUTING.md); las

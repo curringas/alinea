@@ -143,6 +143,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 - [x] «Enviar informe» desde la app en errores y en el pie: registro de las últimas peticiones a la antena, **limpio** (contraseñas y sus MD5/Base64/SHA, cookies, tokens, IPs y MAC → marcadores), vista previa antes de enviar.
 - [x] «Ayúdanos a añadir tu antena»: proxy local que graba el panel mientras el usuario entra; la contraseña tecleada solo sirve para reconocerla (`<CLAVE en claro>`, `<MD5(CLAVE)>`…). Probado con la Todaair real.
 - [x] **Informes automáticos** (activados con aviso visible y botón para desactivarlos; la elección se guarda en la carpeta de datos): al no encontrar antenas, al no reconocer la marca de una IP puesta a mano y al conectar (bien o mal). Un informe por motivo y marca, como mucho 3 por sesión (el receptor admite 5 al día por red). Llegan al correo como «Informe automático · <motivo>».
+- [x] **Aviso de uso anónimo** (mismo interruptor): como mucho uno al día con un identificador al azar de la instalación, versión, sistema y versión del catálogo; el servidor no guarda la IP (`api/uso.php` → `private/uso/AAAA-MM.jsonl`). Resumen: `scripts/uso.sh`.
 - [x] Formulario en la web con capturas; todo llega a `alinea@palabrea.com`. Sin guardar IPs; token con hora, trampa, pregunta, filtro de publicidad y límites.
 
 ### P1 — Importantes, poco después

@@ -79,6 +79,9 @@ func main() {
 	if err != nil {
 		log.Fatalf("servidor: %v", err)
 	}
+	if carpeta != "" {
+		go srv.VigilarUso(context.Background(), 6*time.Hour) // aviso de uso anónimo (desactivable)
+	}
 
 	ln, err := escuchar(fmt.Sprintf("0.0.0.0:%d", *puerto))
 	if err != nil {

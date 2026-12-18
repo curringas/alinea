@@ -118,8 +118,8 @@
     if(!e||!e.disponible){ el.style.display='none'; return; }
     el.style.display='';
     el.innerHTML=e.activo
-      ?'📨 Alinea envía informes automáticos, sin direcciones IP ni contraseñas, cuando algo falla o conecta, para mejorar la app. <a class=link href="javascript:void(0)" onclick="alineaInformesAuto(false)" style="margin:0">Desactivar</a>'
-      :'Los informes automáticos están desactivados. <a class=link href="javascript:void(0)" onclick="alineaInformesAuto(true)" style="margin:0">Activarlos</a> para ayudar a mejorar Alinea.';
+      ?'📨 Para mejorar la app, Alinea envía informes automáticos cuando algo falla o conecta y un aviso de uso anónimo, sin direcciones IP ni contraseñas. <a class=link href="javascript:void(0)" onclick="alineaInformesAuto(false)" style="margin:0">Desactivar</a>'
+      :'Los informes automáticos y el aviso de uso están desactivados. <a class=link href="javascript:void(0)" onclick="alineaInformesAuto(true)" style="margin:0">Activarlos</a> para ayudar a mejorar Alinea.';
   }
   window.alineaInformesAuto=function(activo){
     var p=(activo===undefined)?fetch('/informe/auto',{cache:'no-store'}).then(function(r){return r.json();}):post('/informe/auto',{activo:activo});

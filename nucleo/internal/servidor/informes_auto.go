@@ -14,6 +14,7 @@ import (
 // Informes automáticos: cuando la app no reconoce una antena, no consigue conectar o conecta
 // bien, manda sola un informe limpio (sin claves, cookies, IPs ni MACs), igual que el botón
 // «Enviar informe». Están activados salvo que el usuario los desactive; la pantalla lo avisa.
+// El mismo interruptor controla el aviso de uso anónimo (uso.go).
 
 const (
 	archivoInformesAuto = "informes-automaticos" // contiene «no» si el usuario los desactivó
