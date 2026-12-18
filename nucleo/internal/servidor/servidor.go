@@ -40,6 +40,8 @@ type Config struct {
 	IPLocal func() string
 	// Informes: URL base del receptor (vacía = la de Alinea).
 	URLInformes string
+	// Carpeta de datos del usuario (preferencias). Vacía = sin informes automáticos.
+	Carpeta string
 	// Actualizacion dice si hay una versión nueva publicada ("" si no, o si no se sabe).
 	Actualizacion interface{ Nueva() string }
 }
@@ -54,6 +56,7 @@ type Servidor struct {
 	movilVis time.Time // última vez que el móvil pidió la señal
 	captura  *informe.Captura
 	enviador *informe.Enviador
+	auto     informesAuto
 }
 
 // Nuevo crea el servidor.
@@ -130,6 +133,8 @@ func (s *Servidor) Handler() http.Handler {
 	m.HandleFunc("POST /catalogo/actualizar", s.actualizarCatalogo)
 	m.HandleFunc("POST /informe/preparar", s.informePreparar)
 	m.HandleFunc("POST /informe/enviar", s.informeEnviar)
+	m.HandleFunc("GET /informe/auto", s.informeAutoEstado)
+	m.HandleFunc("POST /informe/auto", s.informeAutoFijar)
 	m.HandleFunc("POST /captura/iniciar", s.capturaIniciar)
 	m.HandleFunc("GET /captura/estado", s.capturaEstado)
 	m.HandleFunc("POST /", func(w http.ResponseWriter, r *http.Request) {
@@ -297,6 +302,9 @@ func (s *Servidor) scan(w http.ResponseWriter, r *http.Request) {
 
 func (s *Servidor) analyze(w http.ResponseWriter, r *http.Request) {
 	found := s.escanear(r.Context())
+	if len(found) == 0 {
+		s.informeAuto("No encuentra antenas al buscar", peticionPreparar{})
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
 	s.ok(w, descubrimiento.Analizar(ctx, found, s.cfg.Catalogo.Receta, s.cfg.InfoRol))
@@ -315,6 +323,8 @@ func (s *Servidor) validate(w http.ResponseWriter, r *http.Request) {
 		defer cancel()
 		if rc := recetas.Huella(ctx, ip, s.cfg.Catalogo.Actual().Marcas); rc != nil {
 			res["firmware"], res["name"], res["verified"] = rc.ID, rc.Nombre, rc.Verificada
+		} else {
+			s.informeAuto("Marca no reconocida al poner la IP a mano", peticionPreparar{IP: ip})
 		}
 	}
 	s.ok(w, res)
@@ -342,8 +352,12 @@ func (s *Servidor) connect(w http.ResponseWriter, r *http.Request) {
 	panel := fmt.Sprintf("http://%s", p.IP)
 	ctx, cancel := context.WithTimeout(r.Context(), 40*time.Second)
 	defer cancel()
-
 	user, pw := "", ""
+	responder := func(res map[string]any) {
+		s.ok(w, res)
+		s.informeTrasConectar(rc.ID, p.IP, pw, res)
+	}
+
 	if p.User == nil && p.Pw == nil {
 		if c, err := s.cfg.Sistema.LeerCredencial(p.IP); err == nil && c != nil {
 			user, pw = c.User, c.Pw
@@ -357,11 +371,11 @@ func (s *Servidor) connect(w http.ResponseWriter, r *http.Request) {
 			res, err := s.conectar(ctx, rc, p.IP, rc.Fabrica.Usuario, rc.Fabrica.Clave, p.Force)
 			switch {
 			case errors.Is(err, recetas.ErrNoLista):
-				s.ok(w, map[string]any{"ok": false, "notready": true, "panel": panel})
+				responder(map[string]any{"ok": false, "notready": true, "panel": panel})
 			case err != nil:
-				s.ok(w, map[string]any{"ok": false, "needcreds": true})
+				responder(map[string]any{"ok": false, "needcreds": true})
 			default:
-				s.ok(w, res)
+				responder(res)
 			}
 			return
 		}
@@ -376,16 +390,16 @@ func (s *Servidor) connect(w http.ResponseWriter, r *http.Request) {
 	res, err := s.conectar(ctx, rc, p.IP, user, pw, p.Force)
 	switch {
 	case errors.Is(err, recetas.ErrNoLista):
-		s.ok(w, map[string]any{"ok": false, "notready": true, "panel": panel})
+		responder(map[string]any{"ok": false, "notready": true, "panel": panel})
 	case err != nil:
 		msg := "No pude conectar"
 		var ea *recetas.ErrAcceso
 		if errors.As(err, &ea) && ea.Mensaje != "" {
 			msg = ea.Mensaje
 		}
-		s.ok(w, map[string]any{"ok": false, "error": msg})
+		responder(map[string]any{"ok": false, "error": msg})
 	default:
-		s.ok(w, res)
+		responder(res)
 	}
 }
 

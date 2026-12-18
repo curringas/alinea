@@ -74,7 +74,7 @@ func main() {
 	}
 	srv, err = servidor.Nuevo(servidor.Config{
 		Puerto: *puerto, Version: Version, ArchivoSSID: *ssid, Catalogo: cat, Sistema: sis,
-		Reiniciar: reinicio, Actualizacion: act,
+		Reiniciar: reinicio, Actualizacion: act, Carpeta: carpeta,
 	})
 	if err != nil {
 		log.Fatalf("servidor: %v", err)

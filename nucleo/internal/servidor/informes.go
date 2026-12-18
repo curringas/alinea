@@ -26,10 +26,9 @@ func leerJSON(r *http.Request, v any) {
 	_ = json.Unmarshal(b, v)
 }
 
-// informePreparar monta el informe limpio, lo devuelve para enseñarlo y pide token.
-func (s *Servidor) informePreparar(w http.ResponseWriter, r *http.Request) {
-	var p peticionPreparar
-	leerJSON(r, &p)
+// montarInforme reúne el informe limpio (sin claves, cookies, IPs ni MACs) de lo último que
+// ha pasado con las antenas.
+func (s *Servidor) montarInforme(p peticionPreparar) (*informe.Preparado, int) {
 	secretos := map[string]string{}
 	if p.Clave != "" {
 		secretos["CLAVE"] = p.Clave
@@ -67,7 +66,15 @@ func (s *Servidor) informePreparar(w http.ResponseWriter, r *http.Request) {
 		"red":      map[string]any{"conexion": e.Kind, "comparte_wifi": e.Sharing},
 		"registro": informe.Limpiar(l, registro),
 	}
-	prep := &informe.Preparado{Tipo: tipo, Marca: l.Texto(marca), Datos: datos}
+	return &informe.Preparado{Tipo: tipo, Marca: l.Texto(marca), Datos: datos}, len(registro)
+}
+
+// informePreparar monta el informe limpio, lo devuelve para enseñarlo y pide token.
+func (s *Servidor) informePreparar(w http.ResponseWriter, r *http.Request) {
+	var p peticionPreparar
+	leerJSON(r, &p)
+	prep, n := s.montarInforme(p)
+	tipo, datos := prep.Tipo, prep.Datos
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 	err := s.enviador.Preparar(ctx, prep)
@@ -77,7 +84,7 @@ func (s *Servidor) informePreparar(w http.ResponseWriter, r *http.Request) {
 	enc.SetIndent("", "  ")
 	_ = enc.Encode(map[string]any{"tipo": tipo, "marca": prep.Marca, "datos": datos})
 	vista := buf.Bytes()
-	res := map[string]any{"ok": true, "id": prep.ID, "vista": string(vista), "peticiones": len(registro)}
+	res := map[string]any{"ok": true, "id": prep.ID, "vista": string(vista), "peticiones": n}
 	if err != nil {
 		res["aviso"] = err.Error()
 	}

@@ -42,8 +42,8 @@ publicidad ni recoge datos. Está hecho para ayudar; si te resulta útil, ¡geni
 
 | Estado | Marcas |
 |---|---|
-| Probada con equipo real | Todaair / Gargoyle |
-| Lee la señal (según documentación, sin probar con equipo real) | Ubiquiti airOS, MikroTik RouterOS, Cambium ePMP, TP‑Link Pharos, EnGenius (firmware 3.x), LigoWave, Mimosa (con API REST activada) |
+| Probada con equipo real | Todaair / Gargoyle, Ubiquiti airOS |
+| Lee la señal (según documentación, sin probar con equipo real) | MikroTik RouterOS, Cambium ePMP, TP‑Link Pharos, EnGenius (firmware 3.x), LigoWave, Mimosa (con API REST activada) |
 | Solo la detecta | Tenda outdoor |
 
 Las marcas se describen como **recetas** (datos, no código) en un catálogo firmado que la app
@@ -54,7 +54,9 @@ actualiza sola cuando tiene internet: ver [`docs/CATALOGO.md`](docs/CATALOGO.md)
 - **Si tu antena no lee la señal o no está en la lista:** dentro de la app, pulsa **«Ayúdanos a
   añadir tu antena»**. Abre el panel de tu antena a través de la app y graba cómo funciona
   (sin tus contraseñas ni IPs) para que podamos escribir su receta.
-- **Si algo falla:** botón **«Enviar informe»** en la app, o el formulario de la web.
+- **Si algo falla:** botón **«Enviar informe»** en la app, o el formulario de la web. La app también
+  envía sola informes técnicos anónimos cuando algo falla o conecta (sin contraseñas ni IPs); se
+  pueden desactivar en el pie de la ventana.
 - **Si sabes programar:** las recetas están en
   [`nucleo/internal/catalogo/catalogo.json`](nucleo/internal/catalogo/catalogo.json), con un
   simulador por marca en las pruebas. Mira [`CONTRIBUTING.md`](CONTRIBUTING.md); las

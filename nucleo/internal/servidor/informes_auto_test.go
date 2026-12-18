@@ -1,0 +1,122 @@
+package servidor
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"alinea/internal/catalogo"
+)
+
+// receptorFalso hace de alinea.palabrea.com/api y guarda los informes que le llegan.
+type receptorFalso struct {
+	mu        sync.Mutex
+	recibidos []map[string]any
+}
+
+func (rf *receptorFalso) servir(t *testing.T) *httptest.Server {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/token.php":
+			_, _ = w.Write([]byte(`{"token":"t"}`))
+		case "/informe.php":
+			var d map[string]any
+			b, _ := io.ReadAll(r.Body)
+			_ = json.Unmarshal(b, &d)
+			rf.mu.Lock()
+			rf.recibidos = append(rf.recibidos, d)
+			rf.mu.Unlock()
+			_, _ = w.Write([]byte(`{"ok":true,"id":"x"}`))
+		}
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func (rf *receptorFalso) cuantos() int {
+	rf.mu.Lock()
+	defer rf.mu.Unlock()
+	return len(rf.recibidos)
+}
+
+func nuevoConInformes(t *testing.T, url, carpeta string) *httptest.Server {
+	t.Helper()
+	cat, err := catalogo.Nuevo("", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := Nuevo(Config{Puerto: 8101, Version: "test", Catalogo: cat, Sistema: sisFalso{},
+		IPLocal: func() string { return "10.9.8.7" }, Hosts: func() []string { return nil },
+		URLInformes: url, Carpeta: carpeta})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(s.Handler())
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func esperar(t *testing.T, cond func() bool) bool {
+	t.Helper()
+	for fin := time.Now().Add(10 * time.Second); time.Now().Before(fin); time.Sleep(100 * time.Millisecond) {
+		if cond() {
+			return true
+		}
+	}
+	return false
+}
+
+func TestInformeAutomaticoAlNoEncontrarAntenas(t *testing.T) {
+	rf := &receptorFalso{}
+	app := nuevoConInformes(t, rf.servir(t).URL, t.TempDir())
+	get(t, app.URL+"/analyze")
+	if !esperar(t, func() bool { return rf.cuantos() == 1 }) {
+		t.Fatal("no ha llegado el informe automático")
+	}
+	d := rf.recibidos[0]
+	if d["tipo"] != "automatico" || !strings.HasPrefix(d["comentario"].(string), "Automático: No encuentra antenas") {
+		t.Fatalf("informe inesperado: tipo=%v comentario=%v", d["tipo"], d["comentario"])
+	}
+	// el mismo motivo no se repite en la misma sesión
+	get(t, app.URL+"/analyze")
+	time.Sleep(4500 * time.Millisecond)
+	if n := rf.cuantos(); n != 1 {
+		t.Fatalf("se ha repetido el informe: %d", n)
+	}
+}
+
+func TestInformeAutomaticoDesactivado(t *testing.T) {
+	rf := &receptorFalso{}
+	carpeta := t.TempDir()
+	app := nuevoConInformes(t, rf.servir(t).URL, carpeta)
+	if !strings.Contains(get(t, app.URL+"/informe/auto"), `"activo":true`) {
+		t.Fatal("deberían estar activados por defecto")
+	}
+	r, err := http.Post(app.URL+"/informe/auto", "application/json", strings.NewReader(`{"activo":false}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	// la elección se recuerda al volver a abrir la app
+	app2 := nuevoConInformes(t, rf.servir(t).URL, carpeta)
+	if !strings.Contains(get(t, app2.URL+"/informe/auto"), `"activo":false`) {
+		t.Fatal("no recuerda que se desactivaron")
+	}
+	get(t, app2.URL+"/analyze")
+	time.Sleep(4500 * time.Millisecond)
+	if n := rf.cuantos(); n != 0 {
+		t.Fatalf("ha enviado %d informes estando desactivados", n)
+	}
+}
+
+func TestSinCarpetaNoHayInformesAutomaticos(t *testing.T) {
+	srv := nuevo(t, "")
+	if !strings.Contains(get(t, srv.URL+"/informe/auto"), `"disponible":false`) {
+		t.Fatal("sin carpeta de datos no deberían estar disponibles")
+	}
+}

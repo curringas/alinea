@@ -44,7 +44,7 @@ $dir = carpeta('informes');
 $adjuntos = [];
 
 if ($esApp) {
-    $tipo = in_array($d['tipo'] ?? '', ['error', 'captura'], true) ? $d['tipo'] : 'error';
+    $tipo = in_array($d['tipo'] ?? '', ['error', 'captura', 'automatico'], true) ? $d['tipo'] : 'error';
     $datos = is_array($d['datos'] ?? null) ? $d['datos'] : [];
     $registro = ['id' => $id, 'fecha' => date('c'), 'origen' => 'app', 'tipo' => $tipo, 'marca' => $marca,
                  'email' => $email, 'comentario' => $comentario, 'datos' => $datos];
@@ -52,6 +52,9 @@ if ($esApp) {
     file_put_contents("$dir/$id.json", $json);
     $adjuntos[] = ["alinea-$id.json", 'application/json', $json];
     $titulo = $tipo === 'captura' ? 'Captura de antena' : 'Informe de error';
+    if ($tipo === 'automatico') {   // el comentario es «Automático: <motivo>»
+        $titulo = 'Informe automático' . ($comentario !== '' ? ' · ' . preg_replace('/^Automático:\s*/u', '', $comentario) : '');
+    }
     $resumen = $datos['resumen'] ?? '';
     $texto = "$titulo desde la app\n\nMarca: " . ($marca ?: '(sin detectar)') . "\nVersión: " . ($datos['version'] ?? '?')
         . " · sistema: " . ($datos['sistema'] ?? '?') . "\nResumen: " . (is_string($resumen) ? $resumen : '') . "\n\nComentario:\n"

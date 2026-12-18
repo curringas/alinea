@@ -5,6 +5,7 @@ import (
 	"context"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -62,5 +63,39 @@ func TestTransporteLeeCuerpoYCabeceras(t *testing.T) {
 	defer resp.Body.Close()
 	if resp.StatusCode != 302 || resp.Header.Get("Location") != "login.sh" {
 		t.Fatalf("estado=%d location=%q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+}
+
+// Como una airOS: «/» devuelve una redirección sin cuerpo a la página de entrada, que es la
+// que deja ver la marca.
+func TestHuellaSigueRedireccionEnElMismoEquipo(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" {
+			http.Redirect(w, r, "/login.cgi?uri=/", http.StatusFound)
+			return
+		}
+		_, _ = w.Write([]byte(`<html><title>Login</title><img src="/images/airos_logo.png"></html>`))
+	}))
+	defer srv.Close()
+	obj := strings.TrimPrefix(srv.URL, "http://")
+	marcas := []Receta{{ID: "airos", Nombre: "U", Huella: []ReglaHuella{{CuerpoContiene: []string{"airos"}}}}}
+	if r := Huella(context.Background(), obj, marcas); r == nil || r.ID != "airos" {
+		t.Fatal("no sigue la redirección hasta la página de entrada")
+	}
+}
+
+func TestHuellaNoSigueRedireccionAOtroEquipo(t *testing.T) {
+	otro := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("airos"))
+	}))
+	defer otro.Close()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, otro.URL+"/", http.StatusFound)
+	}))
+	defer srv.Close()
+	obj := strings.TrimPrefix(srv.URL, "http://")
+	marcas := []Receta{{ID: "airos", Nombre: "U", Huella: []ReglaHuella{{CuerpoContiene: []string{"airos"}}}}}
+	if r := Huella(context.Background(), obj, marcas); r != nil {
+		t.Fatal("ha seguido una redirección a otro equipo")
 	}
 }

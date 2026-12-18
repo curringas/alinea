@@ -123,7 +123,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 - [ ] Si no se conoce el modelo, se pide la ganancia de la antena (dBi) o se usa un valor por defecto prudente y se indica.
 
 **R4. Marcas verificadas con equipo real** (historia 8)
-- [ ] Ubiquiti airOS y MikroTik RouterOS verificados con antenas reales (además de Todaair).
+- [ ] Ubiquiti airOS ✅ (2026-12-16, Windows) y MikroTik RouterOS verificados con antenas reales (además de Todaair).
 - [ ] Cada adaptador de marca tiene **pruebas automáticas** contra un simulador del panel web/API (respuestas grabadas), para detectar roturas por cambios de firmware.
 - [ ] La tabla «estado por marca» de la app y de la documentación refleja si está verificada o no.
 
@@ -142,6 +142,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 **R13. Informes y colaboración (beta)** — diseño en `docs/disenos/2026-12-06-informes-y-colaboracion-design.md`
 - [x] «Enviar informe» desde la app en errores y en el pie: registro de las últimas peticiones a la antena, **limpio** (contraseñas y sus MD5/Base64/SHA, cookies, tokens, IPs y MAC → marcadores), vista previa antes de enviar.
 - [x] «Ayúdanos a añadir tu antena»: proxy local que graba el panel mientras el usuario entra; la contraseña tecleada solo sirve para reconocerla (`<CLAVE en claro>`, `<MD5(CLAVE)>`…). Probado con la Todaair real.
+- [x] **Informes automáticos** (activados con aviso visible y botón para desactivarlos; la elección se guarda en la carpeta de datos): al no encontrar antenas, al no reconocer la marca de una IP puesta a mano y al conectar (bien o mal). Un informe por motivo y marca, como mucho 3 por sesión (el receptor admite 5 al día por red). Llegan al correo como «Informe automático · <motivo>».
 - [x] Formulario en la web con capturas; todo llega a `alinea@palabrea.com`. Sin guardar IPs; token con hora, trampa, pregunta, filtro de publicidad y límites.
 
 ### P1 — Importantes, poco después

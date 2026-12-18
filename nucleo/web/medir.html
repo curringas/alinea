@@ -245,7 +245,7 @@
        <p class=nota>Con el instalador de Alinea esto se configura solo, si aceptas el permiso que pide Windows al instalar.</p></div>
    </div>
  </div>{{end}}
- <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar la app</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a></div><script>
+ <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar la app</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a></div><div class=foot id=infauto style="margin-top:6px;display:none"></div><script>
 function inApp(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app)||typeof window.alineaApp==='function'; }
 function appMsg(m){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app) window.webkit.messageHandlers.app.postMessage(m); else window.alineaApp(m); }
 function appRestart(){
@@ -418,4 +418,4 @@ function openSharing(){ if(inApp()) appMsg('sharing');
  // Cambiar de antena: deja de leer la antena y vuelve al inicio (el móvil verá «parada»).
  function cambiarAntena(){ clearInterval(reloj); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
    fetch('/parar',{method:'POST'}).catch(function(){}).then(function(){ location.href='/'; }); }
-</script><script src="/informe.js?v=2"></script></body></html>
+</script><script src="/informe.js?v=3"></script></body></html>

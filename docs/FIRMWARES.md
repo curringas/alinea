@@ -53,6 +53,9 @@ ENS500/EnStation5 no-AC → sin datos (capturar con DevTools).
   - **v8 (AC: LiteBeam/NanoBeam/PowerBeam/Rocket):** NO hay `wireless.signal`; usar
     `wireless.sta[0].signal` (dBm RX local) y `wireless.sta[0].remote.signal` (RX del otro extremo).
   - `wireless.mode`: `sta`/`sta-ptp` = estación (CPE); `ap-ptp`/`ap-ptmp` = AP.
+- **Prueba real (2026-12-16, en Windows):** lee la señal bien con la receta. Modelo y versión sin apuntar.
+  El escaneo no la reconoció (había que elegir la marca a mano): corregido en 0.2.11 siguiendo la
+  redirección de «/». Pendiente de confirmar con el informe automático de la próxima prueba.
 
 ## MikroTik RouterOS ✅ (REST viable)
 - Basic Auth, servicio `www`/`www-ssl`, usuario con políticas `rest-api`+`api`. HTTPS recomendado.

@@ -100,7 +100,7 @@
    <div>Escaneando tu red en busca de antenas…</div>
    <div style="color:var(--muted);font-size:13px;margin-top:6px">Un momento, reviso la red y compruebo el enlace.</div></div></div>
 
- <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar la app</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a></div><script>
+ <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="appRestart()" style="margin:0">↻ Reiniciar la app</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})" style="margin:0">Enviar informe</a> &nbsp;·&nbsp; <a class=link href="javascript:void(0)" onclick="alineaAcerca()" style="margin:0">Acerca de</a></div><div class=foot id=infauto style="margin-top:6px;display:none"></div><script>
 function inApp(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app)||typeof window.alineaApp==='function'; }
 function appMsg(m){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app) window.webkit.messageHandlers.app.postMessage(m); else window.alineaApp(m); }
 function appRestart(){
@@ -381,4 +381,4 @@ function showHelp(){
 }
 function hideHelp(){ document.getElementById('help').style.display='none'; }
 </script><div class=foot id=catinfo style="margin-top:4px"></div>
-<script>fetch('/version',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){var d=document.getElementById('catinfo');var f=(v.catalogo&&v.catalogo.fecha)||'';try{var p=f.split('-');f=new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});}catch(e){}d.textContent='Catálogo de marcas: '+f+(v.catalogo&&v.catalogo.origen=='embebido'?' (incluido en la app)':'')+' · versión '+v.nucleo;}).catch(function(){});</script><script src="/informe.js?v=2"></script><script>alineaAvisoVersion();</script></body></html>
+<script>fetch('/version',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){var d=document.getElementById('catinfo');var f=(v.catalogo&&v.catalogo.fecha)||'';try{var p=f.split('-');f=new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});}catch(e){}d.textContent='Catálogo de marcas: '+f+(v.catalogo&&v.catalogo.origen=='embebido'?' (incluido en la app)':'')+' · versión '+v.nucleo;}).catch(function(){});</script><script src="/informe.js?v=3"></script><script>alineaAvisoVersion();</script></body></html>

@@ -120,3 +120,10 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 - No suponer la instalación de nadie: nada de «(campo)» o «(casa)» en las etiquetas.
 - Nunca pedir algo que la interfaz no permite («recarga la pantalla» en una ventana sin botón de
   recargar): poner el botón o hacerlo automático.
+- **Una respuesta no reconocida no es el final de la huella.** Muchas antenas (Ubiquiti airOS)
+  contestan en «/» con una redirección vacía a la página de entrada o a `https`. La huella se
+  rendía con esa primera respuesta y había que elegir la marca a mano. Ahora sigue las
+  redirecciones dentro del mismo equipo y prueba el otro esquema.
+- **Sin informe no hay diagnóstico.** La primera prueba real de una Ubiquiti no dejó rastro porque
+  el informe solo se enviaba al pulsar el botón. Ahora la app los envía sola (con aviso y opción
+  de desactivarlo) al fallar y al conectar.

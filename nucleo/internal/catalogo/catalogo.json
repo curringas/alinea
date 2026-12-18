@@ -1,7 +1,7 @@
 {
   "formato": 1,
-  "version": 2,
-  "fecha": "2026-12-06",
+  "version": 3,
+  "fecha": "2026-12-18",
   "marcas": [
     {
       "id": "gargoyle",
@@ -106,7 +106,7 @@
     {
       "id": "airos",
       "nombre": "Ubiquiti airOS / airMAX",
-      "verificada": false,
+      "verificada": true,
       "modelos": "NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet, airFiber",
       "fabrica": {
         "usuario": "ubnt",
@@ -130,6 +130,10 @@
           "cuerpo_contiene": [
             "ubiquiti"
           ]
+        },
+        {
+          "cabecera": "Set-Cookie",
+          "cabecera_contiene": "airos"
         }
       ],
       "esquemas": [

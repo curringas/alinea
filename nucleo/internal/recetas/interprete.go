@@ -37,7 +37,8 @@ const (
 	maxCuerpo       = 512 * 1024 // máximo leído de cada respuesta
 	tiempoPeticion  = 6 * time.Second
 	tiempoHuella    = 2 * time.Second
-	maxCuerpoHuella = 4000
+	maxCuerpoHuella = 32 * 1024
+	maxSaltosHuella = 3
 )
 
 // Sesion es el estado tras entrar en una antena.
@@ -167,25 +168,50 @@ func hacer(ctx context.Context, cl *http.Client, esquema, objetivo string, p Pet
 // ----------------------------------------------------------------------------- huella
 
 // Huella devuelve la receta que reconoce el panel web del objetivo, o nil.
-// Como el prototipo: prueba http y luego https; con la primera que responda decide.
+// Prueba http y luego https. Si la respuesta no basta para reconocer la marca (muchas antenas
+// contestan en «/» con una redirección vacía a la página de entrada o a https), sigue las
+// redirecciones dentro del mismo equipo y prueba también el otro esquema.
 func Huella(ctx context.Context, objetivo string, marcas []Receta) *Receta {
 	cl := nuevoCliente(objetivo, tiempoHuella)
 	cl.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	vistas := map[string]bool{}
 	for _, esq := range []string{"http", "https"} {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, esq+"://"+objetivo+"/", nil)
-		if err != nil {
-			return nil
+		dir := esq + "://" + objetivo + "/"
+		for salto := 0; salto <= maxSaltosHuella && dir != "" && !vistas[dir]; salto++ {
+			vistas[dir] = true
+			req, err := http.NewRequestWithContext(ctx, http.MethodGet, dir, nil)
+			if err != nil {
+				break
+			}
+			resp, err := cl.Do(req)
+			if err != nil {
+				break
+			}
+			b, _ := io.ReadAll(io.LimitReader(resp.Body, maxCuerpoHuella))
+			resp.Body.Close()
+			registrar(objetivo, req, "", &respuesta{estado: resp.StatusCode, cabeceras: resp.Header, cuerpo: string(b)}, nil)
+			if r := ReconocerPanel(resp.Header, string(b), marcas); r != nil {
+				return r
+			}
+			dir = redireccionMismoEquipo(req.URL, resp, objetivo)
 		}
-		resp, err := cl.Do(req)
-		if err != nil {
-			continue
-		}
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, maxCuerpoHuella))
-		resp.Body.Close()
-		registrar(objetivo, req, "", &respuesta{estado: resp.StatusCode, cabeceras: resp.Header, cuerpo: string(b)}, nil)
-		return ReconocerPanel(resp.Header, string(b), marcas)
 	}
 	return nil
+}
+
+// redireccionMismoEquipo devuelve el destino de una redirección si es al mismo equipo, o "".
+func redireccionMismoEquipo(base *url.URL, resp *http.Response, objetivo string) string {
+	if resp.StatusCode < 300 || resp.StatusCode > 399 {
+		return ""
+	}
+	loc, err := base.Parse(resp.Header.Get("Location"))
+	if err != nil || resp.Header.Get("Location") == "" || loc.Host != objetivo {
+		return ""
+	}
+	if loc.Scheme != "http" && loc.Scheme != "https" {
+		return ""
+	}
+	return loc.String()
 }
 
 // ReconocerPanel aplica las reglas de huella a una respuesta ya obtenida.
