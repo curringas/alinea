@@ -1,0 +1,13 @@
+{
+  "StringFileInfo": {
+    "CompanyName": "Alinea",
+    "FileDescription": "Alinea",
+    "InternalName": "Alinea",
+    "LegalCopyright": "GPL-3.0",
+    "OriginalFilename": "Alinea.exe",
+    "ProductName": "Alinea"
+  },
+  "VarFileInfo": {
+    "Translation": { "LangID": "0C0A", "CharsetID": "04B0" }
+  }
+}

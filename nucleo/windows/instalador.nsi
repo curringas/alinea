@@ -8,6 +8,8 @@ Unicode true
 SetCompressor /SOLID lzma
 RequestExecutionLevel admin
 !include "MUI2.nsh"
+!include "nsDialogs.nsh"
+!include "LogicLib.nsh"
 
 !ifndef VERSION
   !define VERSION "0.0.0"
@@ -39,13 +41,29 @@ VIAddVersionKey /LANG=1034 "LegalCopyright" "GPL-3.0"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
+Page custom PaginaPrivacidad PaginaPrivacidadSalir
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Spanish"
 
+Var CasillaInformes
+Var EstadoInformes   ; ${BST_CHECKED} = enviar informes automáticos y aviso de uso
+
 Function .onInit
+  ; Privacidad: por defecto activados, salvo que el usuario ya los hubiera desactivado en la app.
+  StrCpy $EstadoInformes ${BST_CHECKED}
+  SetShellVarContext current
+  ${If} ${FileExists} "$APPDATA\Alinea\informes-automaticos"
+    FileOpen $0 "$APPDATA\Alinea\informes-automaticos" r
+    FileRead $0 $1
+    FileClose $0
+    StrCpy $1 $1 2   ; sin el salto de línea
+    ${If} $1 == "no"
+      StrCpy $EstadoInformes ${BST_UNCHECKED}
+    ${EndIf}
+  ${EndIf}
   SetShellVarContext all   ; accesos del menú Inicio y escritorio para todos los usuarios
   SetRegView 64            ; la app es de 64 bits: registro de 64 bits
 FunctionEnd
@@ -59,6 +77,33 @@ FunctionEnd
 ; administrador del instalador.
 Function AbrirSinPermisos
   Exec '"$WINDIR\explorer.exe" "$INSTDIR\Alinea.exe"'
+FunctionEnd
+
+; Página de privacidad: qué envía la app y una casilla para desactivarlo (lo exige la firma de
+; código de SignPath Foundation). La política completa está en la web (#privacidad).
+Function PaginaPrivacidad
+  !insertmacro MUI_HEADER_TEXT "Privacidad" "Qué envía Alinea y cómo desactivarlo"
+  nsDialogs::Create 1018
+  Pop $0
+  ${NSD_CreateLabel} 0 0 100% 96u "Para mejorar la app, Alinea envía a alinea.palabrea.com:$\r$\n$\r$\n•  Informes técnicos cuando no encuentra o no reconoce una antena y al conectar con ella: las respuestas de la antena, sin contraseñas, cookies ni direcciones IP.$\r$\n$\r$\n•  Una vez al día, un aviso de uso: un número al azar de esta instalación, la versión de Alinea y el sistema.$\r$\n$\r$\nNo envía nada más. Puedes cambiarlo cuando quieras en el pie de la ventana de Alinea."
+  Pop $0
+  ${NSD_CreateCheckbox} 0 100u 100% 14u "Enviar informes automáticos y el aviso de uso (recomendado)"
+  Pop $CasillaInformes
+  ${If} $EstadoInformes == ${BST_CHECKED}
+    ${NSD_Check} $CasillaInformes
+  ${EndIf}
+  ${NSD_CreateLink} 0 122u 100% 12u "Política de privacidad completa"
+  Pop $0
+  ${NSD_OnClick} $0 AbrirPrivacidad
+  nsDialogs::Show
+FunctionEnd
+
+Function PaginaPrivacidadSalir
+  ${NSD_GetState} $CasillaInformes $EstadoInformes
+FunctionEnd
+
+Function AbrirPrivacidad
+  ExecShell "open" "https://alinea.palabrea.com/#privacidad"
 FunctionEnd
 
 ; Actualización desde la propia app (instalador con /S, sin ventanas): al terminar, volver a abrir
@@ -107,6 +152,19 @@ Section "Alinea (necesario)" SecApp
   WriteRegDWORD HKLM "${CLAVE_DESINST}" "NoModify" 1
   WriteRegDWORD HKLM "${CLAVE_DESINST}" "NoRepair" 1
   WriteRegDWORD HKLM "${CLAVE_DESINST}" "EstimatedSize" 11000
+  ; Elección de privacidad (la lee la app). Al actualizar sin ventanas (/S) no se toca.
+  ${IfNot} ${Silent}
+    SetShellVarContext current
+    CreateDirectory "$APPDATA\Alinea"
+    FileOpen $0 "$APPDATA\Alinea\informes-automaticos" w
+    ${If} $EstadoInformes == ${BST_CHECKED}
+      FileWrite $0 "si"
+    ${Else}
+      FileWrite $0 "no"
+    ${EndIf}
+    FileClose $0
+    SetShellVarContext all
+  ${EndIf}
 SectionEnd
 
 ; Regla del cortafuegos: deja que el móvil se conecte a Alinea, solo desde la red local, en redes

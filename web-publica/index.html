@@ -55,6 +55,8 @@ h2{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
   display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);margin-bottom:12px}
 .card h3{margin:0 0 6px;font-size:17px}
 .card p{margin:0;color:var(--muted);font-size:15px}
+.card p+p,.card ul+p{margin-top:10px}.card ul{color:var(--muted);font-size:15px;padding-left:20px;margin:10px 0}.card ul li{margin:6px 0}
+h2 small{font-size:.55em;color:var(--muted);font-weight:500}footer a{color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600;font-size:13px}
@@ -165,7 +167,8 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
           <li>Windows preguntará si permites que <b>Alinea-Instalador.exe</b> haga cambios: pulsa <b>Sí</b>. Es el permiso normal de cualquier instalador, y sirve también para que el móvil pueda conectarse.</li>
           <li>Sigue el instalador. Alinea queda en el <b>menú Inicio</b> y, si quieres, en el escritorio. Se desinstala desde <b>Configuración › Aplicaciones</b>.</li>
           <li>Si el cortafuegos pregunta, pulsa <b>Permitir</b> (redes privadas): así el móvil puede conectarse.</li>
-          <li>Se abre en su propia ventana. Para cerrarla, cierra la ventana. Para actualizarla, ejecuta el instalador de la versión nueva.</li>
+          <li>Se abre en su propia ventana. Para cerrarla, cierra la ventana.</li>
+          <li>Cuando haya una versión nueva, la app te avisa: pulsa <b>Actualizar ahora</b> y, cuando Windows pregunte, <b>Sí</b>. Se cierra y se vuelve a abrir sola, ya actualizada.</li>
         </ol></div>
       <div class="card"><h3>Mac</h3>
         <ol>
@@ -173,6 +176,7 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
           <li>Ábrela. Si macOS dice que no puede comprobar el desarrollador, pulsa <b>Aceptar</b>.</li>
           <li>Ve a <b>Ajustes del Sistema › Privacidad y seguridad</b>, baja y pulsa <b>Abrir igualmente</b>.</li>
           <li>Cuando pregunte por la <b>red local</b>, pulsa <b>Permitir</b>: sin eso no puede ver tus antenas.</li>
+          <li>Cuando haya una versión nueva, la app te avisa: pulsa <b>Actualizar ahora</b>. Se cierra y se vuelve a abrir sola, ya actualizada.</li>
         </ol></div>
     </div>
   </section>
@@ -209,9 +213,55 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
     </form>
   </section>
 
+  <section id="privacidad">
+    <h2>Privacidad</h2>
+    <p class="sub">Alinea no configura tus antenas: solo lee la señal. Las contraseñas que escribes se
+      quedan en tu ordenador (en el llavero del Mac o en el Administrador de credenciales de Windows).</p>
+    <div class="card">
+      <p>Para mejorar la app, Alinea envía a este servidor (alinea.palabrea.com):</p>
+      <ul>
+        <li><b>Informes técnicos</b> cuando no encuentra antenas, cuando no reconoce la marca de una
+          antena y al conectar con ella: la versión de la app y del sistema, el tipo de conexión y las
+          respuestas de la antena. Antes de enviarlos se quitan las <b>contraseñas, cookies, direcciones
+          IP y MAC</b>. Se envía uno por motivo, como mucho tres cada vez que abres la app.</li>
+        <li><b>Un aviso de uso</b>, como mucho una vez al día: un número al azar de tu instalación, la
+          versión de Alinea, el sistema (Windows o Mac) y la versión de la lista de marcas. Sirve para
+          saber cuánta gente usa Alinea.</li>
+        <li>Los informes que envías tú con el botón <b>Enviar informe</b> o el formulario de esta web,
+          con el comentario y el correo que quieras añadir.</li>
+      </ul>
+      <p>El servidor <b>no guarda tu dirección IP</b>. Los informes llegan por correo al autor y se
+        guardan en el servidor solo para arreglar fallos; no se comparten con nadie ni se usan para
+        publicidad. Para que se borre un informe tuyo, escríbenos desde el
+        <a href="#ayuda">formulario de contacto</a>.</p>
+      <p><b>Cómo desactivarlo:</b> al instalar en Windows, desmarca la casilla de la página
+        «Privacidad»; y en cualquier momento, en el pie de la ventana de Alinea, pulsa
+        <b>Desactivar</b>. Además, la app consulta esta web para avisarte de versiones nuevas y
+        actualizar la lista de marcas.</p>
+    </div>
+  </section>
+
+  <section id="firma">
+    <h2>Política de firma de código <small>(Code signing policy)</small></h2>
+    <div class="card">
+      <p>Los programas de Windows (<b>Alinea.exe</b> y <b>Alinea-Instalador.exe</b>) se compilan en
+        GitHub Actions directamente desde el <a href="https://github.com/curringas/alinea">código
+        público</a>, sin cambios a mano. Hemos solicitado la firma gratuita para proyectos de código
+        abierto: <i>Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>,
+        certificate by <a href="https://signpath.org/">SignPath Foundation</a></i> (pendiente de aprobación).</p>
+      <p><b>Responsables:</b> autor, revisor y aprobador de cada versión firmada:
+        <a href="https://github.com/curringas">curringas</a>. Los cambios de otras personas se revisan
+        antes de entrar, y cada firma se aprueba a mano.</p>
+      <p><b>Privacidad:</b> ver <a href="#privacidad">Privacidad</a>. La política completa de firma está en
+        <a href="https://github.com/curringas/alinea/blob/main/docs/FIRMA.md">docs/FIRMA.md</a>.</p>
+    </div>
+  </section>
+
   <footer>
     Alinea · proyecto personal, gratuito y sin ánimo de lucro. No configura tus antenas: solo lee la señal.
-    Las contraseñas que escribes se quedan en tu ordenador.
+    Las contraseñas que escribes se quedan en tu ordenador.<br>
+    <a href="#privacidad">Privacidad</a> · <a href="#firma">Política de firma de código</a> ·
+    <a href="https://github.com/curringas/alinea">Código fuente</a>
   </footer>
 </div>
 <script>

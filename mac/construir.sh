@@ -12,6 +12,7 @@ LDFLAGS="-s -w -X main.Version=$VERSION"
 
 # 1) Núcleo Go: universal (Apple Silicon + Intel) y Windows
 mkdir -p "$OUT/nucleo" "$OUT/windows"
+"$RAIZ/nucleo/windows/generar-recursos.sh" >/dev/null   # icono, manifiesto y versión del .exe
 ( cd "$RAIZ/nucleo"
   GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "$LDFLAGS" -o "$OUT/nucleo/alinea-arm64" ./cmd/alinea
   GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "$LDFLAGS" -o "$OUT/nucleo/alinea-amd64" ./cmd/alinea

@@ -3,6 +3,9 @@
 #
 #   ./scripts/publicar-web.sh                 landing + catálogo (valida, prueba y firma)
 #   ./scripts/publicar-web.sh --descargas     además sube la app de Mac (zip) y Windows (exe)
+#   ./scripts/publicar-web.sh --descargas --windows-github
+#                                             Windows compilado (y firmado) en GitHub Actions
+#                                             (.github/workflows/windows.yml) para este commit
 #
 # Destino: variable ALINEA_WEB_DESTINO (usuario@host:/ruta/web/), o scripts/publicar.local.sh
 # (no versionado) que la define.
@@ -12,7 +15,14 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 [ -z "$ALINEA_WEB_DESTINO" ] && [ -f "$RAIZ/scripts/publicar.local.sh" ] && source "$RAIZ/scripts/publicar.local.sh"
 DESTINO="${ALINEA_WEB_DESTINO:?Define ALINEA_WEB_DESTINO o crea scripts/publicar.local.sh}"
 STAGE="$RAIZ/build/web-publica"
-DESCARGAS=0; [ "$1" = "--descargas" ] && DESCARGAS=1
+DESCARGAS=0; WINDOWS_GH=0
+for a in "$@"; do
+  case "$a" in
+    --descargas) DESCARGAS=1 ;;
+    --windows-github) WINDOWS_GH=1 ;;
+    *) echo "Opción desconocida: $a"; exit 2 ;;
+  esac
+done
 
 echo "1) Pruebas del núcleo y del catálogo"
 "$RAIZ/nucleo/probar.sh" >/dev/null
@@ -32,6 +42,16 @@ fi
 FALTAN='["Alinea-Mac.zip","Alinea-Windows.zip","Alinea-Instalador.exe"]'
 if [ $DESCARGAS = 1 ]; then
   "$RAIZ/mac/construir.sh" >/dev/null
+  if [ $WINDOWS_GH = 1 ]; then   # sustituir los de Windows por los de GitHub (firmados si hay SignPath)
+    SHA="$(git -C "$RAIZ" rev-parse HEAD)"
+    RUN="$(gh run list --workflow windows.yml --commit "$SHA" --status success --json databaseId -q '.[0].databaseId')"
+    [ -n "$RUN" ] || { echo "No hay compilación de Windows terminada en GitHub para $SHA (¿falta aprobar la firma?)"; exit 1; }
+    T="$(mktemp -d)"; gh run download "$RUN" -n alinea-windows -D "$T"
+    cp "$T/exe/Alinea.exe" "$RAIZ/build/windows/alinea.exe"
+    cp "$T/instalador/Alinea-Instalador.exe" "$RAIZ/build/windows/Alinea-Instalador.exe"
+    rm -rf "$T"
+    echo "  Windows: compilación de GitHub $RUN"
+  fi
   ( cd "$RAIZ/build" && rm -f "$STAGE/descargas/Alinea-Mac.zip" &&
     ditto -c -k --norsrc --noextattr --noqtn --keepParent "Alinea.app" "$STAGE/descargas/Alinea-Mac.zip" )
   # Windows en .zip (los navegadores insisten menos que con un .exe suelto); dentro, Alinea.exe

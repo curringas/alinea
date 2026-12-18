@@ -1,0 +1,97 @@
+name: Windows
+
+# Compila Alinea para Windows desde el código del repositorio y, cuando SignPath Foundation
+# esté configurado (secreto SIGNPATH_API_TOKEN y variables SIGNPATH_*), lo firma:
+#   1) se firma Alinea.exe, 2) se genera el instalador con ese .exe firmado, 3) se firma el
+#   instalador. Cada firma necesita la aprobación manual de un responsable en SignPath.
+# Sin SignPath, deja los mismos archivos sin firmar. scripts/publicar-web.sh --windows-github
+# los descarga para publicarlos. Política de firma: docs/FIRMA.md.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    env:
+      FIRMAR: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: nucleo/go.mod
+      - name: NSIS
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+
+      - name: Compilar Alinea.exe
+        run: |
+          VERSION="$(tr -d ' \n' < VERSION)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          ./nucleo/windows/generar-recursos.sh
+          mkdir -p salida/exe
+          cd nucleo
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
+            -ldflags "-s -w -X main.Version=$VERSION" -o ../salida/exe/Alinea.exe ./cmd/alinea
+
+      - name: Subir Alinea.exe (para firmar)
+        id: exe
+        if: env.FIRMAR == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: alinea-exe-sin-firmar
+          path: salida/exe/Alinea.exe
+      - name: Firmar Alinea.exe (SignPath)
+        if: env.FIRMAR == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: exe
+          github-artifact-id: ${{ steps.exe.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: salida/exe
+
+      - name: Instalador
+        run: |
+          mkdir -p salida/instalador
+          cd nucleo/windows
+          makensis -V2 -DVERSION="$VERSION" -DEXE="$GITHUB_WORKSPACE/salida/exe/Alinea.exe" \
+            -DSALIDA="$GITHUB_WORKSPACE/salida/instalador/Alinea-Instalador.exe" instalador.nsi
+
+      - name: Subir el instalador (para firmar)
+        id: instalador
+        if: env.FIRMAR == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: alinea-instalador-sin-firmar
+          path: salida/instalador/Alinea-Instalador.exe
+      - name: Firmar el instalador (SignPath)
+        if: env.FIRMAR == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: instalador
+          github-artifact-id: ${{ steps.instalador.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: salida/instalador
+
+      - name: Archivos para publicar
+        uses: actions/upload-artifact@v4
+        with:
+          name: alinea-windows
+          path: |
+            salida/exe/Alinea.exe
+            salida/instalador/Alinea-Instalador.exe

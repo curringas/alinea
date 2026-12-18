@@ -94,6 +94,12 @@ El catálogo de la app se acepta solo si está firmado con la clave del proyecto
 - [Catálogo de recetas](docs/CATALOGO.md)
 - [Guía de desarrollo](docs/DESARROLLO.md)
 
+## Privacidad y firma de código
+
+- [Privacidad](https://alinea.palabrea.com/#privacidad): qué envía la app y cómo desactivarlo.
+- [Política de firma de código (Code signing policy)](docs/FIRMA.md): los programas de Windows se
+  compilan en GitHub Actions desde este repositorio; firma gratuita de SignPath Foundation solicitada.
+
 ## Licencia
 
 [GPL‑3.0](LICENSE): puedes usarla, estudiarla, modificarla y compartirla; si distribuyes una

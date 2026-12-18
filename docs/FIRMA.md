@@ -1,0 +1,43 @@
+# Política de firma de código (Code signing policy)
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/). *(Solicitado; pendiente de aprobación.)*
+
+## Qué se firma
+
+Solo los programas de Windows de este proyecto, construidos por
+[`.github/workflows/windows.yml`](../.github/workflows/windows.yml) en GitHub Actions directamente
+desde este repositorio:
+
+- `Alinea.exe`: la app (nombre de producto «Alinea» y versión del archivo `VERSION`).
+- `Alinea-Instalador.exe`: el instalador NSIS ([`nucleo/windows/instalador.nsi`](../nucleo/windows/instalador.nsi)),
+  generado con el `Alinea.exe` ya firmado.
+
+No se firma código de terceros: Alinea no incluye componentes propietarios. Las librerías de las
+que depende son de código abierto y se compilan dentro del mismo ejecutable.
+
+## Responsables
+
+| Papel | Quién |
+|---|---|
+| Autores (pueden subir cambios sin más revisión) | [curringas](https://github.com/curringas) |
+| Revisores (revisan los cambios de cualquier otra persona antes de aceptarlos) | [curringas](https://github.com/curringas) |
+| Aprobadores (aprueban a mano cada solicitud de firma) | [curringas](https://github.com/curringas) |
+
+Todos los responsables usan verificación en dos pasos en GitHub y en SignPath.
+
+## Privacidad
+
+Alinea envía informes técnicos automáticos (sin contraseñas, cookies, direcciones IP ni MAC) y un
+aviso de uso anónimo al día a `alinea.palabrea.com`, para mejorar la app. El instalador lo explica
+en su página «Privacidad» y deja desactivarlo; también se puede desactivar en cualquier momento en el
+pie de la ventana de la app. Política completa: <https://alinea.palabrea.com/#privacidad>.
+
+La app también consulta `alinea.palabrea.com` para avisar de versiones nuevas, actualizarse cuando
+el usuario lo pide (comprobando la firma ed25519 y la huella SHA-256 de la descarga) y actualizar la
+lista de marcas (también firmada).
+
+## Desinstalación
+
+El instalador crea su desinstalador, accesible desde **Configuración › Aplicaciones**. Al
+desinstalar pregunta si borrar también los datos (contraseñas guardadas y ajustes).
