@@ -3,9 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alinea (beta) · Alinea tus antenas guiándote por el sonido</title>
-<meta name="description" content="App gratuita para alinear enlaces inalámbricos punto a punto de cualquier marca con el móvil y unos auriculares: pita más rápido cuanto mejor es la señal.">
+<title>Alinea: app gratis para alinear antenas punto a punto por el sonido</title>
+<meta name="description" content="Alinea antenas WiFi punto a punto (Ubiquiti, MikroTik, TP-Link, Cambium…) con el móvil y unos auriculares: pita más rápido cuanto mejor es la señal en dBm. Gratis, para Windows y Mac.">
+<link rel="canonical" href="https://alinea.palabrea.com/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b1220">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="https://alinea.palabrea.com/llms.txt" title="Resumen para agentes de IA">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alinea">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://alinea.palabrea.com/">
+<meta property="og:title" content="Alinea: alinea tus antenas punto a punto por el sonido">
+<meta property="og:description" content="App gratuita y de código abierto para alinear enlaces inalámbricos punto a punto de cualquier marca: el móvil pita más rápido cuanto mejor es la señal.">
+<meta property="og:image" content="https://alinea.palabrea.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alinea: un móvil muestra -58 dBm, señal excelente">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://alinea.palabrea.com/#app",
+      "name": "Alinea",
+      "alternateName": "Alinea, alineador de antenas por sonido",
+      "description": "App gratuita y de código abierto para alinear enlaces inalámbricos punto a punto de cualquier marca guiándose por el sonido: encuentra las antenas en la red local, lee la señal (dBm) y el móvil pita más rápido cuanto mejor es.",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "Alineación de antenas inalámbricas",
+      "operatingSystem": "Windows 10, Windows 11, macOS 11 o posterior",
+      "softwareVersion": "__VERSION__",
+      "dateModified": "__FECHA__",
+      "inLanguage": "es",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "url": "https://alinea.palabrea.com/",
+      "downloadUrl": "https://alinea.palabrea.com/#descargas",
+      "installUrl": "https://alinea.palabrea.com/#primera",
+      "codeRepository": "https://github.com/curringas/alinea",
+      "image": "https://alinea.palabrea.com/og.png",
+      "featureList": [
+        "Encuentra las antenas en la red local y reconoce la marca",
+        "Lee la señal en dBm de la antena que mide",
+        "El móvil pita más rápido y más agudo cuanto mejor es la señal",
+        "Recuerda el mejor valor y avisa si se pierde el enlace",
+        "Varias marcas: Ubiquiti airOS, MikroTik RouterOS, TP-Link Pharos, Cambium ePMP, EnGenius, LigoWave, Mimosa, Todaair",
+        "Funciona sin internet, junto a la antena"
+      ],
+      "keywords": "alinear antenas, enlace punto a punto, antena wifi exterior, apuntar antena, señal dBm, Ubiquiti, NanoStation, LiteBeam, MikroTik, TP-Link CPE, WISP"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://alinea.palabrea.com/#web",
+      "name": "Alinea",
+      "url": "https://alinea.palabrea.com/",
+      "inLanguage": "es"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://alinea.palabrea.com/#preguntas",
+      "mainEntity": [
+        { "@type": "Question", "name": "¿Cómo se alinea una antena punto a punto con Alinea?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Abre Alinea en un ordenador conectado a la red de las antenas: las encuentra y te dice cuál mide la señal. Escanea el código QR con el móvil y ponte unos auriculares. Afloja el soporte de la antena y gírala despacio de lado a lado y luego arriba y abajo: el móvil pita más rápido y más agudo cuanto mejor es la señal, y la app recuerda el mejor valor. Deja la antena donde más pita y aprieta el soporte." } },
+        { "@type": "Question", "name": "¿Qué señal es buena en un enlace punto a punto?",
+          "acceptedAnswer": { "@type": "Answer", "text": "La señal se mide en dBm y es negativa: cuanto más cerca de 0, mejor. Alinea usa esta escala: -63 dBm o más, excelente; de -64 a -68, buena; de -69 a -72, justa; por debajo de -72, floja." } },
+        { "@type": "Question", "name": "¿Con qué antenas funciona Alinea?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Con Ubiquiti airOS (NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet) y Todaair, probadas con antenas reales, y con MikroTik RouterOS, TP-Link Pharos (CPE210, CPE510…), Cambium ePMP, EnGenius, LigoWave y Mimosa, integradas según la documentación del fabricante. La lista se actualiza sola en la app." } },
+        { "@type": "Question", "name": "¿Necesito internet para usar Alinea?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Solo hace falta que el ordenador y el móvil estén en la misma red que las antenas. Si junto a la antena no hay Wi-Fi, el ordenador puede crear una. Internet solo se usa para descargarla y actualizarla." } },
+        { "@type": "Question", "name": "¿Alinea es gratis?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sí. Es gratuita, sin publicidad y de código abierto (licencia GPL-3.0). Es un proyecto sin ánimo de lucro." } },
+        { "@type": "Question", "name": "¿Alinea cambia la configuración de mi antena?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Solo entra en el panel de la antena con tu usuario y contraseña para leer la señal. Las contraseñas se quedan en tu ordenador." } },
+        { "@type": "Question", "name": "¿En qué se diferencia de las apps de los fabricantes?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Las apps de los fabricantes solo sirven para su marca. Alinea es una sola app para varias marcas, pensada para quien alinea un enlace por primera vez: te guía paso a paso y te deja alinear escuchando, sin mirar la pantalla." } }
+      ]
+    }
+  ]
+}
+</script>
 <style>
 :root{--bg:#0b1220;--card:#131c2e;--card2:#1b2740;--line:#24324d;--accent:#38bdf8;
   --text:#eef2f8;--muted:#9aa7bd;--ok:#30d158;--warn:#ffd60a;--blue:#0a84ff}
@@ -55,6 +134,8 @@ h2{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
   display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);margin-bottom:12px}
 .card h3{margin:0 0 6px;font-size:17px}
 .card p{margin:0;color:var(--muted);font-size:15px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 10px}
+.faq summary{cursor:pointer;font-weight:700;font-size:16px}.faq details p{margin:10px 0 0;color:var(--muted);font-size:15px}
 .card p+p,.card ul+p{margin-top:10px}.card ul{color:var(--muted);font-size:15px;padding-left:20px;margin:10px 0}.card ul li{margin:6px 0}
 h2 small{font-size:.55em;color:var(--muted);font-weight:500}footer a{color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -94,12 +175,13 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
   <header>
     <img src="icono.svg" alt="">
     <b>Alinea</b> <span class="beta">BETA</span>
-    <nav><a href="#como">Cómo funciona</a><a href="#marcas">Antenas compatibles</a><a href="#primera">Instalar</a><a href="#ayuda">Contacta</a></nav>
+    <nav><a href="#como">Cómo funciona</a><a href="#marcas">Antenas compatibles</a><a href="#primera">Instalar</a><a href="#preguntas">Preguntas</a><a href="#ayuda">Contacta</a></nav>
   </header>
 
+  <main>
   <div class="hero">
     <div>
-      <h1>Alinea tus antenas <span>guiándote por el sonido</span></h1>
+      <h1>Alinea tus antenas punto a punto <span>guiándote por el sonido</span></h1>
       <p class="aviso"><b>Versión beta.</b> Probada a fondo con antenas Todaair y con Ubiquiti
         en Windows; el resto de marcas está integrado según su documentación y aún sin probar con
         equipo real. Si algo falla,
@@ -123,7 +205,7 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
         <a href="https://signpath.org/">SignPath Foundation</a></i> (solicitada) ·
         <a href="#firma">Política de firma de código</a> · <a href="#privacidad">Privacidad</a></p>
       <p class="note">Gratis y sin publicidad. Funciona sin internet: se usa junto a la antena.
-        <span id="version"></span></p>
+        <span id="version">Versión __VERSION__.</span></p>
     </div>
     <div class="phone" aria-hidden="true">
       <div class="waves"><i></i><i></i><i></i><i></i></div>
@@ -151,7 +233,7 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
       dentro de la app, podemos añadirla.</p>
     <div class="tbl"><table>
       <thead><tr><th>Marca</th><th>Modelos</th><th>Estado</th></tr></thead>
-      <tbody id="tabla"><tr><td colspan="3"><small>Cargando…</small></td></tr></tbody>
+      <tbody id="tabla"><!--MARCAS--></tbody>
     </table></div>
     <p class="note"><span class="tag t-ok">probada</span> verificada con antenas reales ·
       <span class="tag t-lee">lee la señal</span> integrada según la documentación del fabricante, aún sin probar con equipo real ·
@@ -182,6 +264,41 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
           <li>Cuando pregunte por la <b>red local</b>, pulsa <b>Permitir</b>: sin eso no puede ver tus antenas.</li>
           <li>Cuando haya una versión nueva, la app te avisa: pulsa <b>Actualizar ahora</b>. Se cierra y se vuelve a abrir sola, ya actualizada.</li>
         </ol></div>
+    </div>
+  </section>
+
+  <section id="preguntas">
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq">
+      <details open><summary>¿Cómo se alinea una antena punto a punto con Alinea?</summary>
+        <p>Abre Alinea en un ordenador conectado a la red de las antenas: las encuentra y te dice cuál mide
+          la señal. Escanea el código QR con el móvil y ponte unos auriculares. Afloja el soporte de la
+          antena y gírala despacio de lado a lado y luego arriba y abajo: el móvil pita más rápido y más
+          agudo cuanto mejor es la señal, y la app recuerda el mejor valor. Deja la antena donde más pita y
+          aprieta el soporte.</p></details>
+      <details><summary>¿Qué señal es buena en un enlace punto a punto?</summary>
+        <p>La señal se mide en <b>dBm</b> y es negativa: cuanto más cerca de 0, mejor. Alinea usa esta
+          escala: <b>−63 dBm o más, excelente</b>; de −64 a −68, buena; de −69 a −72, justa; por debajo de
+          −72, floja.</p></details>
+      <details><summary>¿Con qué antenas funciona Alinea?</summary>
+        <p>Con <b>Ubiquiti airOS</b> (NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet) y
+          <b>Todaair</b>, probadas con antenas reales, y con MikroTik RouterOS, TP-Link Pharos (CPE210,
+          CPE510…), Cambium ePMP, EnGenius, LigoWave y Mimosa, integradas según la documentación del
+          fabricante. La <a href="#marcas">lista completa</a> se actualiza sola en la app.</p></details>
+      <details><summary>¿Necesito internet para usar Alinea?</summary>
+        <p>No. Solo hace falta que el ordenador y el móvil estén en la misma red que las antenas. Si junto a
+          la antena no hay Wi‑Fi, el ordenador puede crear una. Internet solo se usa para descargarla y
+          actualizarla.</p></details>
+      <details><summary>¿Alinea es gratis?</summary>
+        <p>Sí. Es gratuita, sin publicidad y de <a href="https://github.com/curringas/alinea">código
+          abierto</a> (licencia GPL‑3.0). Es un proyecto sin ánimo de lucro.</p></details>
+      <details><summary>¿Alinea cambia la configuración de mi antena?</summary>
+        <p>No. Solo entra en el panel de la antena con tu usuario y contraseña para leer la señal. Las
+          contraseñas se quedan en tu ordenador.</p></details>
+      <details><summary>¿En qué se diferencia de las apps de los fabricantes?</summary>
+        <p>Las apps de los fabricantes solo sirven para su marca. Alinea es una sola app para varias marcas,
+          pensada para quien alinea un enlace por primera vez: te guía paso a paso y te deja alinear
+          escuchando, sin mirar la pantalla.</p></details>
     </div>
   </section>
 
@@ -262,6 +379,8 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
     </div>
   </section>
 
+  </main>
+
   <footer>
     Alinea · proyecto personal, gratuito y sin ánimo de lucro. No configura tus antenas: solo lee la señal.
     Las contraseñas que escribes se quedan en tu ordenador.<br>
@@ -272,15 +391,6 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
 <script>
 (function(){
   function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
-  fetch('catalogo/catalogo.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(c){
-    var h='';
-    (c.marcas||[]).forEach(function(m){
-      var lee=!!(m.leer&&m.entrar&&m.entrar.length);
-      var tag=m.verificada?'<span class="tag t-ok">probada</span>':lee?'<span class="tag t-lee">lee la señal</span>':'<span class="tag t-det">solo detecta</span>';
-      h+='<tr><td><b>'+esc(m.nombre)+'</b></td><td><small>'+esc(m.modelos||'')+'</small></td><td>'+tag+'</td></tr>';
-    });
-    document.getElementById('tabla').innerHTML=h||'<tr><td colspan="3"><small>Sin datos</small></td></tr>';
-  }).catch(function(){ document.getElementById('tabla').innerHTML='<tr><td colspan="3"><small>No se pudo cargar la lista.</small></td></tr>'; });
   fetch('descargas/version.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
     if(v.version) document.getElementById('version').textContent='Versión '+v.version+(v.fecha?' · '+v.fecha:'')+'.';
     (v.faltan||[]).forEach(function(f){ var a=document.querySelector('[data-archivo="'+f+'"]'); if(a){ a.removeAttribute('href'); a.classList.add('off'); var sm=a.querySelector('small'); if(sm) sm.textContent='Próximamente'; } });

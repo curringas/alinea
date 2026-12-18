@@ -1,0 +1,34 @@
+# Alinea
+
+> Alinea es una app gratuita y de código abierto (GPL-3.0) para alinear enlaces inalámbricos punto a punto de cualquier marca guiándose por el sonido. Encuentra las antenas en la red local, lee la señal en dBm de la antena que mide y el móvil pita más rápido y más agudo cuanto mejor es la señal. Para Windows 10/11 y macOS 11 o posterior. Interfaz en español. Versión __VERSION__ (beta), actualizada el __FECHA__.
+
+## Datos clave
+
+- Para qué sirve: alinear (apuntar) dos antenas WiFi exteriores que forman un enlace punto a punto, por ejemplo para llevar internet a otra casa, una nave o una casa de campo.
+- Para quién: personas que alinean un enlace por primera vez (sin conocimientos técnicos) y también instaladores.
+- Cómo funciona: 1) la app se abre en un ordenador conectado a la red de las antenas y las encuentra sola; 2) se escanea un código QR con el móvil, que hace de medidor; 3) se mueve la antena escuchando los pitidos (con auriculares, sin mirar la pantalla). Recuerda el mejor valor y avisa si se pierde el enlace.
+- Escala de señal que usa: -63 dBm o más, excelente; de -64 a -68, buena; de -69 a -72, justa; por debajo de -72, floja.
+- No necesita internet para medir: basta con que el ordenador y el móvil estén en la misma red que las antenas (el ordenador puede crear una Wi-Fi si no la hay).
+- No cambia la configuración de las antenas: solo lee la señal con el usuario y la contraseña que pone el usuario.
+- Precio: gratis, sin publicidad, sin ánimo de lucro.
+- Probada con antenas reales: __PROBADAS__.
+- Diferencia con las apps de los fabricantes (como UISP Mobile de Ubiquiti): esas solo sirven para su marca; Alinea es multimarca y está pensada para novatos.
+
+## Antenas compatibles
+
+__MARCAS__
+
+Si una antena no está en la lista, la app tiene «Ayúdanos a añadir tu antena», que graba cómo funciona su panel web (sin contraseñas) para añadirla.
+
+## Enlaces
+
+- [Web y descargas](https://alinea.palabrea.com/): instalador de Windows, app de Mac y versión portable de Windows.
+- [Cómo instalarla la primera vez](https://alinea.palabrea.com/#primera)
+- [Preguntas frecuentes](https://alinea.palabrea.com/#preguntas)
+- [Código fuente en GitHub](https://github.com/curringas/alinea)
+- [Privacidad](https://alinea.palabrea.com/#privacidad): envía informes técnicos anónimos y un aviso de uso diario, desactivables.
+- [Contacto y soporte](https://alinea.palabrea.com/#ayuda)
+
+## In English
+
+Alinea is a free, open-source (GPL-3.0) desktop app for Windows and macOS that helps beginners align point-to-point wireless links of any brand by sound: it discovers the antennas on the local network, reads the signal level (dBm) and a phone beeps faster as the signal improves. Supports Ubiquiti airOS, MikroTik RouterOS, TP-Link Pharos, Cambium ePMP, EnGenius, LigoWave, Mimosa and Todaair. The user interface is in Spanish.

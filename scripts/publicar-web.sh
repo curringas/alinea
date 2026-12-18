@@ -32,6 +32,8 @@ rm -rf "$STAGE"; mkdir -p "$STAGE/catalogo" "$STAGE/descargas"
 cp -R "$RAIZ/web-publica/." "$STAGE/"
 cp "$RAIZ/nucleo/internal/catalogo/catalogo.json" "$STAGE/catalogo/catalogo.json"
 ( cd "$RAIZ/nucleo" && go run ./cmd/alinea-catalogo firmar "$STAGE/catalogo/catalogo.json" >/dev/null )
+python3 "$RAIZ/scripts/preparar-web.py" "$STAGE" "$STAGE/catalogo/catalogo.json" \
+  "$(tr -d ' \n' < "$RAIZ/VERSION")" "$(date +%Y-%m-%d)"   # tabla de marcas, llms.txt, sitemap
 
 echo "3) Descargas"
 VERSION="$(tr -d ' \n' < "$RAIZ/VERSION")"   # la app compara este número para avisar de versión nueva
