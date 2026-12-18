@@ -43,6 +43,13 @@ resueltos: no repetirlos).
   0.2.13, se actualizan con un clic («Actualizar ahora»). El script genera y firma
   `descargas/actualizacion.json` (huella SHA-256 de cada descarga) con la clave del catálogo: sin
   esa clave no se puede publicar una actualización.
+- **Windows firmado (SignPath Foundation, [docs/FIRMA.md](FIRMA.md)):** subir `VERSION`, commit y
+  push; `gh workflow run windows.yml`; aprobar las dos firmas en SignPath (el `.exe` y el
+  instalador); y `./scripts/publicar-web.sh --descargas --windows-github`, que publica los archivos
+  de Windows de esa compilación. Sin `--windows-github` se publican los compilados en el Mac (sin
+  firma). En GitHub: secreto `SIGNPATH_API_TOKEN` y variables `SIGNPATH_ORGANIZATION_ID`,
+  `SIGNPATH_PROJECT_SLUG` y `SIGNPATH_SIGNING_POLICY_SLUG`; configuraciones de artefacto `exe` e
+  `instalador` en SignPath.
 - Puerto de desarrollo **8101** (8102 para el proxy de captura); al matar procesos, solo esos.
 - Nunca versionar secretos: `secretos/`, `*.key` y `scripts/publicar.local.sh` están en
   `.gitignore`.
