@@ -11,3 +11,7 @@
   </FilesMatch>
 </IfModule>
 Options -Indexes
+
+# Texto y XML en UTF-8 (llms.txt, robots.txt, sitemap.xml): que no se rompan las tildes.
+AddDefaultCharset utf-8
+AddCharset utf-8 .txt .xml .json
