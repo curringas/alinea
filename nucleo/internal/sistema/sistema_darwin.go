@@ -137,3 +137,6 @@ func (mac) AbrirNavegador(url string) error { return exec.Command("/usr/bin/open
 func (mac) SSID() string                          { return "" } // en Mac lo escribe la ventana Swift
 func (mac) Hotspot() (*Hotspot, error)            { return nil, ErrNoDisponible }
 func (mac) ActivarHotspot(bool) (*Hotspot, error) { return nil, ErrNoDisponible }
+
+// BorrarCredenciales solo hace falta en Windows (lo usa su desinstalador).
+func BorrarCredenciales() (int, error) { return 0, nil }

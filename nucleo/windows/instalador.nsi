@@ -144,13 +144,19 @@ LangString DESC_Cortafuegos ${LANG_SPANISH} "Configura el cortafuegos de Windows
 Section "Uninstall"
   nsExec::Exec 'taskkill /IM Alinea.exe /F'
   Sleep 500
+  ; Preguntar si se borran también los datos (contraseñas guardadas de las antenas, ajustes y el
+  ; número de instalación). Sin ventanas (/S) se conservan. Los borra la propia app, antes de
+  ; quitarla: Alinea.exe --borrar-datos.
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "¿Quieres borrar también tus datos de Alinea?$\r$\n$\r$\nSon las contraseñas de las antenas que guardó la app y sus ajustes.$\r$\n$\r$\nSi piensas volver a instalarla, pulsa No: los conservará y seguirá funcionando igual." /SD IDNO IDNO conservar
+    DetailPrint "Borrando las contraseñas guardadas y los ajustes de Alinea..."
+    nsExec::Exec '"$INSTDIR\Alinea.exe" --borrar-datos'
+  conservar:
   Delete "$INSTDIR\Alinea.exe"
   Delete "$INSTDIR\Desinstalar Alinea.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Alinea.lnk"
   Delete "$DESKTOP\Alinea.lnk"
-  ; Caché de la ventana (WebView2). Las contraseñas guardadas y el catálogo descargado se conservan
-  ; por si se vuelve a instalar.
+  ; Caché de la ventana (WebView2). Los datos solo se han borrado si se ha dicho que sí arriba.
   RMDir /r "$LOCALAPPDATA\Alinea\WebView2"
   RMDir "$LOCALAPPDATA\Alinea"
   nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name=all program="$INSTDIR\Alinea.exe"'

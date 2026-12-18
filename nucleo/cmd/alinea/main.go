@@ -38,6 +38,7 @@ func main() {
 	urlCat := flag.String("catalogo-url", catalogo.URLPorDefecto, "URL del catálogo de recetas (vacía = no descargar)")
 	datos := flag.String("datos", "", "carpeta de datos (por defecto, la del usuario)")
 	urlVer := flag.String("actualizacion-url", actualizacion.URLPorDefecto, "dónde mirar si hay versión nueva (vacía = no mirar)")
+	borrarDatos := flag.Bool("borrar-datos", false, "borra las contraseñas guardadas y los ajustes de Alinea y sale (lo usa el desinstalador)")
 	flag.Parse()
 	if u := os.Getenv("ALINEA_ACTUALIZACION_URL"); u != "" && *urlVer == actualizacion.URLPorDefecto {
 		*urlVer = u // para probar la actualización contra una web local
@@ -48,6 +49,19 @@ func main() {
 		if d, err := os.UserConfigDir(); err == nil {
 			carpeta = filepath.Join(d, "Alinea")
 		}
+	}
+	if *borrarDatos {
+		n, err := sistema.BorrarCredenciales()
+		if err != nil {
+			log.Printf("contraseñas: %v", err)
+		}
+		if carpeta != "" {
+			if err := os.RemoveAll(carpeta); err != nil {
+				log.Printf("ajustes: %v", err)
+			}
+		}
+		log.Printf("Datos de Alinea borrados (%d contraseñas)", n)
+		return
 	}
 	cat, err := catalogo.Nuevo(carpeta, *urlCat)
 	if err != nil {

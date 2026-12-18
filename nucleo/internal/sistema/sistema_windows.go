@@ -60,6 +60,8 @@ var (
 	procCredWrite = advapi32.NewProc("CredWriteW")
 	procCredRead  = advapi32.NewProc("CredReadW")
 	procCredFree  = advapi32.NewProc("CredFree")
+	procCredEnum  = advapi32.NewProc("CredEnumerateW")
+	procCredDel   = advapi32.NewProc("CredDeleteW")
 )
 
 // destino: nombre con el que aparece en el Administrador de credenciales.
@@ -107,6 +109,32 @@ func (windows) LeerCredencial(ip string) (*Credencial, error) {
 		return nil, err
 	}
 	return &c, nil
+}
+
+// BorrarCredenciales borra todas las contraseñas de antenas que guardó Alinea (las «Alinea/…»
+// del Administrador de credenciales de este usuario). Lo usa el desinstalador si se le pide.
+func BorrarCredenciales() (int, error) {
+	filtro, _ := syscall.UTF16PtrFromString("Alinea/*")
+	var n uint32
+	var lista **credencialW
+	r, _, e := procCredEnum.Call(uintptr(unsafe.Pointer(filtro)), 0, uintptr(unsafe.Pointer(&n)), uintptr(unsafe.Pointer(&lista)))
+	if r == 0 {
+		if errors.Is(e, syscall.Errno(1168)) { // ERROR_NOT_FOUND: no hay ninguna
+			return 0, nil
+		}
+		return 0, e
+	}
+	defer procCredFree.Call(uintptr(unsafe.Pointer(lista)))
+	borradas := 0
+	for _, c := range unsafe.Slice(lista, n) {
+		if c == nil || c.TargetName == nil {
+			continue
+		}
+		if r, _, _ := procCredDel.Call(uintptr(unsafe.Pointer(c.TargetName)), uintptr(c.Type), 0); r != 0 {
+			borradas++
+		}
+	}
+	return borradas, nil
 }
 
 // ---- Adaptadores de red (GetAdaptersAddresses) ----

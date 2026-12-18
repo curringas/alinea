@@ -145,6 +145,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 - [x] **Informes automáticos** (activados con aviso visible y botón para desactivarlos; la elección se guarda en la carpeta de datos): al no encontrar antenas, al no reconocer la marca de una IP puesta a mano y al conectar (bien o mal). Un informe por motivo y marca, como mucho 3 por sesión (el receptor admite 5 al día por red). Llegan al correo como «Informe automático · <motivo>».
 - [x] **Aviso de uso anónimo** (mismo interruptor): como mucho uno al día con un identificador al azar de la instalación, versión, sistema y versión del catálogo; el servidor no guarda la IP (`api/uso.php` → `private/uso/AAAA-MM.jsonl`). Resumen: `scripts/uso.sh`.
 - [x] **Actualizar con un clic** (0.2.13): `descargas/actualizacion.json` firmado (ed25519, clave del catálogo) con la huella de cada descarga. Mac: descomprime, cierra, manda la anterior a la Papelera, pone la nueva y la abre (probado). Windows: instalador con `/S` (pide permiso una vez), que cierra, sustituye y vuelve a abrir la app (sin probar en Windows real).
+- [x] **Desinstalar en Windows** (0.2.14): desde Configuración › Aplicaciones o `Desinstalar Alinea.exe`; pregunta si borrar los datos (contraseñas del Administrador de credenciales `Alinea/…` y `%AppData%\Alinea`) con `Alinea.exe --borrar-datos`. Sin ventanas (`/S`) los conserva.
 - [x] Formulario en la web con capturas; todo llega a `alinea@palabrea.com`. Sin guardar IPs; token con hora, trampa, pregunta, filtro de publicidad y límites.
 
 ### P1 — Importantes, poco después
