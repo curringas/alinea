@@ -197,7 +197,7 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 | Qué | Dónde | Estado y notas |
 |---|---|---|
 | **Clave privada ed25519 del catálogo y las actualizaciones** | `~/.config/alinea/catalogo-privada.key` (0600) y copia en `secretos/` (ignorada por git) | **La más importante.** Firma `catalogo.json` y `actualizacion.json`. Si se pierde, las apps instaladas no aceptan catálogos ni actualizaciones nuevas: habría que generar otra (`alinea-catalogo claves`), cambiar `ClavePublica` y que todos instalen a mano. Guardar otra copia fuera del Mac. |
-| Firma de la app del Mac | — | Hoy **ad hoc** (sin certificado). Gatekeeper avisa la primera vez y macOS puede volver a pedir el permiso de Red local tras cada versión. `mac/crear-certificado.sh` crea un certificado propio gratuito «Alinea» que mantiene la identidad entre versiones (no quita el primer aviso). Sin aviso: Apple Developer Program (99 $/año) + notarización, pendiente de decidir. |
+| Firma de la app del Mac | Llavero de sesión del Mac del autor: certificado propio «Alinea» (creado el 2026-12-19 con `mac/crear-certificado.sh`, válido 10 años) | Desde la 0.2.16 las apps se firman con él: identidad estable entre versiones, para que macOS no vuelva a pedir permisos tras cada actualización (comprobar en la próxima). No quita el primer aviso de Gatekeeper. Solo existe en ese Mac: si se pierde, se crea otro y la identidad cambia una vez. Los certificados «Apple Development» del Llavero **no sirven** para distribuir. Sin aviso: certificado «Developer ID Application» de un equipo de pago de Apple Developer + notarización (pendiente de decidir). |
 | Firma de Windows | SignPath Foundation | **Solicitada el 2026-12-19.** Gratis para código abierto; editor «SignPath Foundation». Requisitos ya cumplidos: compilación en GitHub (`windows.yml`), privacidad en el instalador, políticas en la web (`#privacidad`, `#firma`) y `docs/FIRMA.md`, información de versión en el `.exe`, verificación en dos pasos. Alternativa: Certum Open Source (~69 €). Aun firmado, SmartScreen avisa hasta que la app gana reputación con las descargas. |
 | Secretos de SignPath en GitHub | Settings › Secrets and variables › Actions | Pendiente: secreto `SIGNPATH_API_TOKEN`; variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`; en SignPath, configuraciones de artefacto `exe` e `instalador`. |
 | Configuración del receptor de informes | servidor, `private/alinea-config.php` (fuera de la web) | `secreto` (firma de los tokens) y `destino` (correo que recibe los informes). |
@@ -269,8 +269,8 @@ Estado al 2026-12-19 (versión publicada: 0.2.15). Lo del producto (requisitos y
   par de semanas.
 
 **Decidir (Curro):**
-- **Mac:** crear el certificado propio (`mac/crear-certificado.sh`, gratis; evita que macOS vuelva a
-  pedir permisos tras cada versión) y si se paga Apple Developer (99 $/año) para notarizar.
+- **Mac:** si se firma con «Developer ID» de un equipo de pago de Apple Developer y se notariza (sin
+  ningún aviso al abrir). El certificado propio ya está creado (sección 7).
 - **Modelo comercial** (Q3 de las especificaciones): con la GPL, lo que se cobre tendría que ser un
   servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del programa; y
   la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.

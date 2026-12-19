@@ -152,3 +152,6 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 - **Lo que se promete en la web tiene que estar ya publicado:** la página de privacidad del
   instalador se anunció antes de sacar la versión que la llevaba. Una revisión independiente de
   documentos frente al código (agente revisor) lo encontró.
+- **`mac/crear-certificado.sh` con el `openssl` de Homebrew falla** («MAC verification failed» al
+  importar): OpenSSL 3/4 empaqueta el `.p12` con un cifrado que el Llavero no lee. Usar
+  `/usr/bin/openssl` (LibreSSL). Y en bash, `«$VAR»` lee la `»` como parte del nombre: `«${VAR}»`.
