@@ -18,6 +18,10 @@ resueltos: no repetirlos).
   `brew install makensis`; script en `nucleo/windows/instalador.nsi`).
 - `web-publica/` — web y `api/` PHP de informes y aviso de uso; publicar con `scripts/publicar-web.sh`.
   Resumen de uso (instalaciones activas, sistemas, versiones): `scripts/uso.sh`.
+  SEO: al publicar, `scripts/preparar-web.py` escribe en el HTML la tabla de marcas y la versión y
+  genera `llms.txt` y `sitemap.xml`; después se avisa a Bing con IndexNow. Web dada de alta en
+  Google Search Console y Bing Webmaster Tools (2026-12-19): no borrar
+  `web-publica/google2d6f2062d648b43a.html` (verificación de Google) ni el `.txt` de IndexNow.
 - `docs/` — especificación, competencia, lecciones, `FIRMWARES.md` (recetas por marca),
   `CATALOGO.md` (formato de recetas, firmar y publicar), `disenos/` (diseños).
 
