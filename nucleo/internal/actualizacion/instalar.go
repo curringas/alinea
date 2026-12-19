@@ -191,6 +191,7 @@ func (in *Instalador) descargar(ctx context.Context, a *Archivo, version string)
 	if err != nil {
 		return "", err
 	}
+	req.Header.Set("User-Agent", "Alinea/"+in.actual) // el servidor cuenta aparte las actualizaciones
 	resp, err := in.cliente.Do(req)
 	if err != nil {
 		return "", errors.New("sin conexión a internet")

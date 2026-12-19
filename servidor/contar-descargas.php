@@ -1,0 +1,73 @@
+<?php
+// Cuenta las descargas de Alinea a partir del registro de visitas del servidor web y las guarda
+// por día en private/descargas/AAAA-MM.json (sin IPs). Lo lanza el cron cada noche:
+//     php contar-descargas.php            → el registro de ayer (log/yesterday-access.log)
+//     php contar-descargas.php --todo     → todos los registros que guarda el hosting (~2 semanas)
+// Cada equipo cuenta una vez por archivo y día (la IP solo se usa en memoria para eso). Se quitan
+// rastreadores y herramientas. Las descargas que hace la propia app al actualizarse con un clic
+// (agente «Alinea/…»; antes de 0.2.16, «Go-http-client») se cuentan aparte como actualizaciones.
+declare(strict_types=1);
+
+$base = dirname(__DIR__, 2);                  // carpeta del sitio: web/, private/, log/
+$dirLog = "$base/log";
+$dirOut = "$base/private/descargas";
+if (!is_dir($dirOut)) { mkdir($dirOut, 0700, true); }
+
+$archivos = ['Alinea-Instalador.exe' => 'windows_instalador', 'Alinea-Windows.zip' => 'windows_portable',
+             'Alinea-Mac.zip' => 'mac'];
+$robots = '/bot|spider|crawl|slurp|curl|wget|python|httpclient|java\/|libwww|scrapy|headless|preview|'
+        . 'facebookexternalhit|whatsapp|telegram|discord|monitor|scan|check|fetch|feed/i';
+
+$registros = in_array('--todo', $argv, true)
+    ? array_merge(glob("$dirLog/*-access.log.gz") ?: [], ["$dirLog/yesterday-access.log"])
+    : ["$dirLog/yesterday-access.log"];
+
+$vistos = [];   // "día|archivo|ip|tipo" → true (solo en memoria)
+$cuentas = [];  // día → [clave → n]
+$meses = ['Jan'=>'01','Feb'=>'02','Mar'=>'03','Apr'=>'04','May'=>'05','Jun'=>'06','Jul'=>'07',
+          'Aug'=>'08','Sep'=>'09','Oct'=>'10','Nov'=>'11','Dec'=>'12'];
+$re = '/^(\S+) \S+ \S+ \[(\d{2})\/(\w{3})\/(\d{4}):[^\]]+\] "GET \/descargas\/(Alinea-[A-Za-z]+\.(?:exe|zip))[^"]*" (\d{3}) \S+ "[^"]*" "([^"]*)"/';
+
+foreach ($registros as $f) {
+    if (!is_file($f)) { continue; }
+    $h = substr($f, -3) === '.gz' ? gzopen($f, 'r') : fopen($f, 'r');
+    if (!$h) { continue; }
+    while (($l = (substr($f, -3) === '.gz' ? gzgets($h) : fgets($h))) !== false) {
+        if (strpos($l, '/descargas/Alinea-') === false || !preg_match($re, $l, $m)) { continue; }
+        [, $ip, $d, $mes, $anio, $archivo, $estado, $agente] = $m;
+        if (!isset($archivos[$archivo]) || !in_array($estado, ['200', '206'], true) || !isset($meses[$mes])) { continue; }
+        $dia = "$anio-{$meses[$mes]}-$d";
+        if (strpos($agente, 'Alinea/') === 0 || stripos($agente, 'Go-http-client') !== false) {
+            $tipo = 'actualizacion_' . ($archivo === 'Alinea-Mac.zip' ? 'mac' : 'windows');
+        } elseif (preg_match($robots, $agente) || $agente === '' || $agente === '-') {
+            continue;
+        } else {
+            $tipo = $archivos[$archivo];
+        }
+        $k = "$dia|$tipo|$ip";
+        if (isset($vistos[$k])) { continue; }
+        $vistos[$k] = true;
+        $cuentas[$dia][$tipo] = ($cuentas[$dia][$tipo] ?? 0) + 1;
+    }
+    substr($f, -3) === '.gz' ? gzclose($h) : fclose($h);
+}
+
+// En el uso diario, solo ayer: el registro de ayer puede traer unas líneas de anteayer (antes de
+// medianoche) y no deben sustituir el recuento completo de ese día.
+if (!in_array('--todo', $argv, true)) {
+    $ayer = date('Y-m-d', strtotime('-1 day'));
+    $cuentas = isset($cuentas[$ayer]) ? [$ayer => $cuentas[$ayer]] : [$ayer => []];
+}
+
+// Guardar por mes; los días leídos sustituyen a lo que hubiera (se puede repetir sin duplicar).
+$porMes = [];
+foreach ($cuentas as $dia => $c) { $porMes[substr($dia, 0, 7)][$dia] = $c; }
+foreach ($porMes as $mes => $dias) {
+    $out = "$dirOut/$mes.json";
+    $prev = is_file($out) ? (json_decode((string)file_get_contents($out), true) ?: []) : [];
+    foreach ($dias as $dia => $c) { $prev[$dia] = $c; }
+    ksort($prev);
+    file_put_contents($out, json_encode($prev, JSON_PRETTY_PRINT) . "\n", LOCK_EX);
+    @chmod($out, 0600);
+}
+echo 'Días contados: ' . count($cuentas) . "\n";

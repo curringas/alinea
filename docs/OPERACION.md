@@ -32,7 +32,10 @@ descarga del catálogo sin esperar un día (ninguna pantalla lo usa; sirve para 
   por red y 60 por hora en total).
 - Mismo contenido que el botón «Enviar informe»: versión, sistema, catálogo, tipo de conexión y las
   últimas 60 peticiones a las antenas, **limpias** (contraseñas y sus derivados, cookies, tokens,
-  IPs y MACs cambiados por marcadores `<ip-1>`, `<token-1>`…).
+  IPv4 e IPv6 —también abreviadas, `fe80::1`—, MACs con `:`, `-`, puntos o seguidas si mezclan
+  cifras y letras, y desde 0.2.16 el nombre de la Wi-Fi del ordenador cuando la app lo conoce,
+  cambiados por marcadores `<ip-1>`, `<token-1>`, `<WIFI en claro>`…). Puede quedar el nombre que
+  tenga la antena en su panel.
 - Tipo `automatico`: el correo llega como **«[Alinea] Informe automático · <motivo> · <marca>»**.
 - Se activan por defecto y la app lo dice en el pie de la ventana, con **Desactivar**. El
   instalador de Windows tiene además, desde 0.2.15, una página «Privacidad» con una casilla.
@@ -142,7 +145,8 @@ Así se probó en el Mac la 0.2.13 (de 0.2.12 a 0.2.13, sustitución y reapertur
   escritorio, y vuelve a abrir la app al terminar.
 - **Desinstalar:** desde **Configuración › Aplicaciones** o `Desinstalar Alinea.exe`. Quita la app,
   los accesos, la regla del cortafuegos, la entrada de Configuración y la caché de la ventana, y
-  **pregunta si borrar también los datos** (botón marcado: No). Con `/S` los conserva. Ojo: el
+  **pregunta si borrar también los datos** (botón marcado: No); si se dice Sí, borra también la
+  elección de privacidad común (`%ProgramData%\Alinea`). Con `/S` los conserva. Ojo: el
   desinstalador corre como administrador; si quien da el permiso es **otra cuenta**, los datos que
   borra (y la caché) son los de esa cuenta, no los del usuario. La caché se borra desde 0.2.15
   (antes apuntaba a la carpeta común).
