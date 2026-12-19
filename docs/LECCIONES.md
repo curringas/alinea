@@ -159,3 +159,10 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   macOS): la app de la 0.2.15 y anteriores solo abría en Apple Silicon con macOS 27.2. Compilar la
   ventana para `arm64` y `x86_64` con `-target …-apple-macos13` (el mínimo del núcleo Go), unirlas
   con `lipo` y comprobar con `lipo -archs` y `otool -l … | grep minos` antes de publicar.
+- **Las descargas del registro de visitas engañan:** rastreadores, pruebas con `curl` y, sobre todo,
+  analizadores de enlaces que bajan las tres versiones a la vez identificándose como un Chrome
+  normal. En diciembre, de 14 «descargas», 10 eran eso. Contar por equipo distinto y descartar a quien
+  baja las tres versiones el mismo día (`servidor/contar-descargas.php`).
+- **Para saber cuántas personas usan la app, mejor el aviso de uso que las descargas:** cada
+  instalación tiene su número al azar; una IP no es una persona (móviles que cambian, oficinas que
+  comparten).

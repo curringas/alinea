@@ -26,7 +26,7 @@ Si una antena no está en la lista, la app tiene «Ayúdanos a añadir tu antena
 - [Cómo instalarla la primera vez](https://alinea.palabrea.com/#primera)
 - [Preguntas frecuentes](https://alinea.palabrea.com/#preguntas)
 - [Código fuente en GitHub](https://github.com/curringas/alinea)
-- [Privacidad](https://alinea.palabrea.com/#privacidad): envía informes técnicos anónimos y un aviso de uso diario, desactivables.
+- [Privacidad](https://alinea.palabrea.com/#privacidad): envía informes técnicos (sin contraseñas ni direcciones IP) y un aviso de uso anónimo al día, desactivables.
 - [Contacto y soporte](https://alinea.palabrea.com/#ayuda)
 
 ## In English
