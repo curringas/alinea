@@ -323,6 +323,10 @@ Estado al 2026-12-19 (versión publicada: 0.2.16). Lo del producto (requisitos y
   servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del programa; y
   la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.
 - **Página en inglés:** cuando la app esté traducida (R11).
+- **App móvil sin ordenador** (viable, ver `disenos/2026-12-19-app-movil-viabilidad.md`): decidir
+  si empezar por la prueba de concepto Android; cuenta de Google Play (personal, 25 $, 12 testers 14
+  días) o solo APK + F‑Droid al principio; móviles de prueba; permiso adicional de la GPL para
+  tiendas; y la publicación en iOS con la cuenta del colaborador.
 
 **Mejoras conocidas, sin hacer:**
 - La app no dice si la marca de una antena está verificada con equipo real (la web sí).

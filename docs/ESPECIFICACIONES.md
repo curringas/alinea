@@ -161,7 +161,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 
 ### P2 — Futuro (diseñar sin cerrarles la puerta)
 
-- **App móvil nativa** (Android primero) que hable directamente con la antena, sin ordenador; sonido con pantalla bloqueada.
+- **App móvil nativa** (Android primero) que hable directamente con la antena, sin ordenador; sonido con pantalla bloqueada. **Viabilidad estudiada (2026-12-19): viable** reutilizando el núcleo Go (`gomobile`) y la interfaz web en una WebView; el móvil debe llegar a las antenas por Wi‑Fi o adaptador USB‑Ethernet; Google Play pide 12 testers durante 14 días; iOS con la cuenta de Apple Developer de un colaborador y un permiso adicional de la GPL para tiendas. Detalle y plan: `docs/disenos/2026-12-19-app-movil-viabilidad.md`.
 - **Ayuda a apuntar**: rumbo e inclinación con GPS + brújula del móvil hacia el otro extremo.
 - **Informe PDF** de instalación (historia 10).
 - **Más marcas**: Cambium ePMP, Mimosa, LigoWave, EnGenius, TP‑Link Pharos verificada.
