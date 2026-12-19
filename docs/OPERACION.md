@@ -265,14 +265,17 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 12. Pendiente
 
-Estado al 2026-12-19 (versión publicada: 0.2.15). Lo del producto (requisitos y fases) está en
+Estado al 2026-12-19 (versión publicada: 0.2.16). Lo del producto (requisitos y fases) está en
 `ESPECIFICACIONES.md`; aquí, lo operativo.
 
 **Probar (lo tiene que hacer alguien con el equipo):**
-- **Windows real**, con la 0.2.14 instalada: que salga «Actualizar ahora» y pase sola a la 0.2.15
-  (primera prueba real de la actualización con un clic en Windows); después, en un Windows limpio,
-  la página Privacidad del instalador; y desinstalar diciendo Sí a borrar los datos (contraseñas y
-  caché borradas).
+- **Windows real**, con la 0.2.14 o 0.2.15 instalada: que salga «Actualizar ahora» y pase sola a
+  la 0.2.16 (primera prueba real de la actualización con un clic en Windows); la página Privacidad
+  del instalador; la versión portable ofrece «Descargar»; y desinstalar diciendo Sí a borrar los
+  datos (contraseñas, caché y `%ProgramData%\Alinea` borrados).
+- **Mac Intel o con macOS 13–26:** que la 0.2.16 abra (hasta la 0.2.15 solo abría en Apple Silicon
+  con macOS 27.2). Y en este Mac, que la próxima actualización no vuelva a pedir el permiso de Red
+  local (firma propia desde la 0.2.16).
 - **Ubiquiti:** que con la 0.2.11 o posterior salga sola al buscar (llegará un informe automático
   «Conecta bien · airos» con la huella).
 - **Aviso de uso por POST:** que los avisos de la 0.2.15 lleguen (`./scripts/uso.sh` a partir del
