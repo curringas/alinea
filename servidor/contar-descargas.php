@@ -4,7 +4,7 @@
 //     php contar-descargas.php            → el registro de ayer (log/yesterday-access.log)
 //     php contar-descargas.php --todo     → todos los registros que guarda el hosting (~2 semanas)
 // Cada equipo cuenta una vez por archivo y día (la IP solo se usa en memoria para eso). Se quitan
-// rastreadores y herramientas. Las descargas que hace la propia app al actualizarse con un clic
+// rastreadores, herramientas y analizadores de enlaces (un equipo que baja las tres versiones). Las descargas que hace la propia app al actualizarse con un clic
 // (agente «Alinea/…»; antes de 0.2.16, «Go-http-client») se cuentan aparte como actualizaciones.
 declare(strict_types=1);
 
@@ -22,7 +22,7 @@ $registros = in_array('--todo', $argv, true)
     ? array_merge(glob("$dirLog/*-access.log.gz") ?: [], ["$dirLog/yesterday-access.log"])
     : ["$dirLog/yesterday-access.log"];
 
-$vistos = [];   // "día|archivo|ip|tipo" → true (solo en memoria)
+$porIp = [];    // día → ip → tipo → true (solo en memoria; no se guarda)
 $cuentas = [];  // día → [clave → n]
 $meses = ['Jan'=>'01','Feb'=>'02','Mar'=>'03','Apr'=>'04','May'=>'05','Jun'=>'06','Jul'=>'07',
           'Aug'=>'08','Sep'=>'09','Oct'=>'10','Nov'=>'11','Dec'=>'12'];
@@ -44,12 +44,23 @@ foreach ($registros as $f) {
         } else {
             $tipo = $archivos[$archivo];
         }
-        $k = "$dia|$tipo|$ip";
-        if (isset($vistos[$k])) { continue; }
-        $vistos[$k] = true;
-        $cuentas[$dia][$tipo] = ($cuentas[$dia][$tipo] ?? 0) + 1;
+        $porIp[$dia][$ip][$tipo] = true;
     }
     substr($f, -3) === '.gz' ? gzclose($h) : fclose($h);
+}
+
+// Un mismo equipo que baja las tres versiones (instalador, portable y Mac) el mismo día no es una
+// persona: son analizadores de enlaces que se identifican como un navegador normal. Se cuentan
+// aparte como «analisis» y no suman descargas.
+foreach ($porIp ?? [] as $dia => $ips) {
+    foreach ($ips as $tipos) {
+        $web = array_intersect_key($tipos, array_flip(array_values($archivos)));
+        if (count($web) >= 3) {
+            $cuentas[$dia]['analisis'] = ($cuentas[$dia]['analisis'] ?? 0) + 1;
+            $tipos = array_diff_key($tipos, $web);
+        }
+        foreach ($tipos as $tipo => $_) { $cuentas[$dia][$tipo] = ($cuentas[$dia][$tipo] ?? 0) + 1; }
+    }
 }
 
 // En el uso diario, solo ayer: el registro de ayer puede traer unas líneas de anteayer (antes de

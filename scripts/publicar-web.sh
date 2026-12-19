@@ -86,6 +86,15 @@ echo "4) Subir a $DESTINO"
 PROTEGER=(--filter 'P error/' --filter 'P stats/' --filter 'P favicon.ico' --filter 'P robots.txt' --filter 'P standard_index.html' --filter 'P .well-known/')
 rsync -rlvz --delete "${PROTEGER[@]}" "${RSYNC_DESC[@]}" "$STAGE/" "$DESTINO"
 echo "Publicado: https://alinea.palabrea.com/"
+
+# Tareas del servidor (fuera de la web): recuento diario de descargas e informe mensual de uso por
+# correo. Se suben a private/scripts/ y se deja el crontab con sus dos líneas (marcadas «# alinea»).
+HOST="${DESTINO%%:*}"; SITIO="$(dirname "${DESTINO#*:}")"
+rsync -rlz "$RAIZ/servidor/" "$HOST:$SITIO/private/scripts/"
+ssh "$HOST" "chmod 700 $SITIO/private/scripts && chmod 600 $SITIO/private/scripts/*; { crontab -l 2>/dev/null | grep -v '# alinea'; \
+  echo '30 0 * * * php $SITIO/private/scripts/contar-descargas.php >/dev/null 2>&1 # alinea'; \
+  echo '0 8 1 * * php $SITIO/private/scripts/informe-mensual.php >/dev/null 2>&1 # alinea'; } | crontab -"
+echo "  Tareas del servidor al día (descargas diarias, informe mensual)"
 # Avisar a los buscadores con IndexNow (Bing, Yandex…). La clave es pública: es el archivo web-publica/05510a9b9c4869a4404ef6cafa26e5b8.txt.
 curl -s -o /dev/null -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
   -d '{"host":"alinea.palabrea.com","key":"05510a9b9c4869a4404ef6cafa26e5b8","urlList":["https://alinea.palabrea.com/","https://alinea.palabrea.com/llms.txt"]}' \
