@@ -269,8 +269,9 @@ Estado al 2026-12-19 (versión publicada: 0.2.15). Lo del producto (requisitos y
   par de semanas.
 
 **Decidir (Curro):**
-- **Mac:** si se firma con «Developer ID» de un equipo de pago de Apple Developer y se notariza (sin
-  ningún aviso al abrir). El certificado propio ya está creado (sección 7).
+- **Mac:** por ahora, certificado propio (sección 7). Si los datos de uso lo justifican (muchas
+  instalaciones en Mac o abandonos por el aviso), cuenta personal de Apple Developer (99 $/año) para
+  firmar con «Developer ID» y notarizar, sin ningún aviso al abrir.
 - **Modelo comercial** (Q3 de las especificaciones): con la GPL, lo que se cobre tendría que ser un
   servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del programa; y
   la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.
