@@ -139,9 +139,11 @@ datos quedan en la carpeta de datos y el Llavero).
 
 ## 6. Publicar una versión
 
-Antes: cambios hechos, `./nucleo/probar.sh` en «Todo correcto» y probado lo que se pueda.
+Antes: cambios hechos, `./nucleo/probar.sh` en «Todo correcto», probado lo que se pueda y la
+documentación al día (lo cambiado reflejado en estos documentos, y §12 Pendiente revisado).
 
-1. Subir `VERSION` y escribir `docs/versiones/vX.Y.Z.md`.
+1. Subir `VERSION` y escribir `docs/versiones/vX.Y.Z.md` (sin ese archivo, `publicar-web.sh
+   --descargas` se niega a publicar).
 2. Commit y push a `main` (sin mención a herramientas de IA; correo noreply de GitHub).
 3. **Mientras no haya firma de Windows:** `./scripts/publicar-web.sh --descargas`.
    **Con SignPath activo:** `gh workflow run windows.yml`, aprobar en SignPath las dos firmas (el

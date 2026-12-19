@@ -23,6 +23,10 @@ for a in "$@"; do
     *) echo "Opción desconocida: $a"; exit 2 ;;
   esac
 done
+V="$(tr -d ' \n' < "$RAIZ/VERSION")"
+if [ $DESCARGAS = 1 ] && [ ! -f "$RAIZ/docs/versiones/v$V.md" ]; then
+  echo "Faltan las notas de la versión: escribe docs/versiones/v$V.md antes de publicarla."; exit 1
+fi
 
 echo "1) Pruebas del núcleo y del catálogo"
 "$RAIZ/nucleo/probar.sh" >/dev/null
