@@ -65,6 +65,16 @@ function descargasDelMes(string $privado, string $mes): array {
 }
 $dl = descargasDelMes($privado, $mes);
 $dlAnt = descargasDelMes($privado, $mesAnt);
+// Equipos distintos que descargaron en el mes (huellas de contar-descargas.php)
+function equiposDelMes(string $privado, string $mes): ?array {
+    $f = "$privado/descargas/equipos-$mes.json";
+    if (!is_file($f)) { return null; }
+    $e = json_decode((string)file_get_contents($f), true) ?: [];
+    $w = $e['windows'] ?? []; $m = $e['mac'] ?? [];
+    return ['web' => count($w + $m), 'windows' => count($w), 'mac' => count($m),
+            'actualizacion' => count($e['actualizacion'] ?? []), 'analisis' => count($e['analisis'] ?? [])];
+}
+$eq = equiposDelMes($privado, $mes);
 $web = fn(array $t): int => ($t['windows_instalador'] ?? 0) + ($t['windows_portable'] ?? 0) + ($t['mac'] ?? 0);
 $act = fn(array $t): int => ($t['actualizacion_windows'] ?? 0) + ($t['actualizacion_mac'] ?? 0);
 
@@ -109,12 +119,19 @@ $v = trim((string)@file_get_contents(dirname($privado) . '/web/descargas/version
 $publicada = json_decode($v, true)['version'] ?? '?';
 
 $t  = "Alinea · uso de $titulo\n" . str_repeat('=', 40) . "\n\n";
-$t .= "INSTALACIONES (aviso de uso diario, versión 0.2.12 o posterior)\n";
-$t .= "  Activas en el mes: {$u['activas']}" . dif($u['activas'], $uAnt['activas']) . "\n";
-$t .= "  Nuevas en el mes: {$u['nuevas']}" . dif($u['nuevas'], $uAnt['nuevas']) . "\n";
+$t .= "EQUIPOS QUE USAN LA APP (cada instalación tiene su número al azar; desde la versión 0.2.12)\n";
+$t .= "  Equipos distintos que la usaron en el mes: {$u['activas']}" . dif($u['activas'], $uAnt['activas']) . "\n";
+$t .= "  De ellos, nuevos este mes: {$u['nuevas']}" . dif($u['nuevas'], $uAnt['nuevas']) . "\n";
+$t .= "  Equipos distintos desde el principio: " . count($primero) . "\n";
 $t .= "  Máximo en un día: {$u['max_dia']}\n";
 $t .= "  Por sistema:\n" . lista($u['sistemas']);
 $t .= "  Por versión (la última de cada instalación; publicada: $publicada):\n" . lista($u['versiones']);
+if ($eq !== null) {
+    $t .= "\nEQUIPOS DISTINTOS QUE DESCARGARON EN EL MES (por IP; aproximado: un móvil cambia de IP, una oficina comparte una)\n";
+    $t .= "  Desde la web: {$eq['web']} (Windows {$eq['windows']}, Mac {$eq['mac']})\n";
+    $t .= "  Se actualizaron con un clic desde la app: {$eq['actualizacion']}\n";
+    $t .= "  Analizadores automáticos descartados: {$eq['analisis']}\n";
+}
 $t .= "\nDESCARGAS DESDE LA WEB (un equipo cuenta una vez por archivo y día; sin rastreadores)\n";
 $t .= "  Total: " . $web($dl['total']) . dif($web($dl['total']), $web($dlAnt['total'])) . "\n";
 $t .= "  · Windows, instalador: " . ($dl['total']['windows_instalador'] ?? 0) . "\n";
@@ -135,4 +152,9 @@ $t .= "\nDetalle: ./scripts/uso.sh en el Mac, y los informes en el correo o en p
 if ($ver) { echo $t; exit(0); }
 $ok = enviar_correo("[Alinea] Uso de $titulo", $t, []);
 echo $ok ? "Enviado: uso de $titulo\n" : "No se pudo enviar el correo\n";
+// Enviado el resumen de un mes ya terminado, se borran sus huellas de IP y su clave.
+if ($ok && $mes < date('Y-m')) {
+    @unlink("$privado/descargas/equipos-$mes.json");
+    @unlink("$privado/descargas/clave-$mes");
+}
 exit($ok ? 0 : 1);

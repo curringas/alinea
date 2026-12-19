@@ -228,6 +228,10 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
   - `private/informes/`: un `.json` por informe (y las imágenes del formulario), 0600.
   - `private/uso/AAAA-MM.jsonl`: avisos de uso.
   - `private/descargas/AAAA-MM.json`: descargas por día y tipo (sin IPs), de `contar-descargas.php`.
+  - `private/descargas/equipos-AAAA-MM.json` y `clave-AAAA-MM`: huellas de IP del mes (HMAC-SHA256
+    con una clave al azar de ese mes, 20 caracteres) para contar **equipos distintos** que
+    descargan; `informe-mensual.php` las borra, con su clave, al enviar el resumen del mes. La web
+    lo dice en «Privacidad».
   - `private/scripts/`: las tareas del servidor (de `servidor/` del repositorio; las sube
     `publicar-web.sh`).
   - `private/limite/`, `private/usados/`: límites de envío (huella de IP con sal diaria, se borra con el
@@ -244,7 +248,8 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
     `Alinea/…`, antes `Go-http-client`) se cuentan aparte. Con `--todo` recuenta todo el registro
     disponible (unas dos semanas).
   - **08:00 el día 1 de cada mes**, `informe-mensual.php`: correo «[Alinea] Uso de <mes>» al mismo
-    destino que los informes, con instalaciones activas y nuevas, sistemas, versiones, descargas,
+    destino que los informes, con **equipos distintos** que usan la app (instalaciones; nuevos y
+    total desde el principio) y que la descargan (por IP, aproximado), sistemas, versiones, descargas,
     actualizaciones, análisis descartados, total de GitHub e informes recibidos por tipo, motivo y
     marca, comparado con el mes anterior. A mano: `php informe-mensual.php AAAA-MM` (envía) o con
     `--ver` (solo en pantalla).
@@ -301,7 +306,8 @@ Estado al 2026-12-19 (versión publicada: 0.2.16). Lo del producto (requisitos y
 - **Aviso de uso por POST:** que los avisos de la 0.2.15 o posterior lleguen (`./scripts/uso.sh` a
   partir del 2026-12-20).
 - **Tareas del servidor:** que `private/descargas/2026-12.json` tenga el día 19 el 20 de diciembre
-  (recuento nocturno) y que el 1 de enero llegue el correo «Uso de diciembre».
+  (recuento nocturno) y que el 1 de enero llegue solo el correo «Uso de diciembre» (el de prueba,
+  enviado a mano el 2026-12-19, llegó bien).
 
 **Esperando a terceros:**
 - **SignPath:** respuesta a la solicitud del 2026-12-19. Si aprueban, configurarlo (secciones 7 y 9);

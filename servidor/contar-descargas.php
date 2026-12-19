@@ -70,6 +70,40 @@ if (!in_array('--todo', $argv, true)) {
     $cuentas = isset($cuentas[$ayer]) ? [$ayer => $cuentas[$ayer]] : [$ayer => []];
 }
 
+// Equipos distintos en el mes: una huella irreversible de la IP (HMAC con una clave al azar propia
+// de cada mes). informe-mensual.php borra huellas y clave al enviar el resumen del mes.
+$huella = function (string $mes, string $ip) use ($dirOut): string {
+    static $claves = [];
+    if (!isset($claves[$mes])) {
+        $f = "$dirOut/clave-$mes";
+        if (!is_file($f)) { file_put_contents($f, bin2hex(random_bytes(32)), LOCK_EX); @chmod($f, 0600); }
+        $claves[$mes] = (string)file_get_contents($f);
+    }
+    return substr(hash_hmac('sha256', $ip, $claves[$mes]), 0, 20);
+};
+$ayer = date('Y-m-d', strtotime('-1 day'));
+$equipos = [];   // mes → grupo → huella → 1
+foreach ($porIp as $dia => $ips) {
+    if (!in_array('--todo', $argv, true) && $dia !== $ayer) { continue; }
+    $mes = substr($dia, 0, 7);
+    foreach ($ips as $ip => $tipos) {
+        $h = $huella($mes, (string)$ip);
+        $web = array_intersect_key($tipos, array_flip(array_values($archivos)));
+        if (count($web) >= 3) { $equipos[$mes]['analisis'][$h] = 1; continue; }
+        foreach ($tipos as $tipo => $_) {
+            $grupo = strpos($tipo, 'actualizacion_') === 0 ? 'actualizacion' : (strpos($tipo, 'windows') === 0 ? 'windows' : 'mac');
+            $equipos[$mes][$grupo][$h] = 1;
+        }
+    }
+}
+foreach ($equipos as $mes => $grupos) {
+    $f = "$dirOut/equipos-$mes.json";
+    $prev = is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
+    foreach ($grupos as $g => $hs) { $prev[$g] = ($prev[$g] ?? []) + $hs; }
+    file_put_contents($f, json_encode($prev) . "\n", LOCK_EX);
+    @chmod($f, 0600);
+}
+
 // Guardar por mes; los días leídos sustituyen a lo que hubiera (se puede repetir sin duplicar).
 $porMes = [];
 foreach ($cuentas as $dia => $c) { $porMes[substr($dia, 0, 7)][$dia] = $c; }
