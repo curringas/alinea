@@ -132,3 +132,17 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   la huella antes de instalar. Un archivo cambiado en el servidor no se instala.
 - Para probar la actualización sin publicar: web local con `actualizacion.json` firmado y la app
   abierta con `ALINEA_ACTUALIZACION_URL=http://127.0.0.1:PUERTO/descargas/version.json`.
+- **Las frases de privacidad tienen que ser ciertas al pie de la letra.** «El servidor no guarda tu
+  IP» era falso: los informes no la guardan, pero el registro de visitas del servidor web sí, unos
+  días. Antes de publicar una promesa, comprobar qué guarda cada pieza.
+- **En NSIS, nada de saltos relativos (`+5`) en código nuevo:** un salto mal contado desactivaba los
+  informes a quien no tenía el archivo de preferencias. Usar `LogicLib` (`${If}`) y recordar que
+  `FileRead` devuelve la línea con su salto de línea.
+- **Firma de código gratuita (SignPath Foundation) exige más que el código abierto:** compilar en
+  GitHub desde el repositorio, enseñar la privacidad en el instalador con opción de desactivar los
+  envíos, publicar la política de firma con sus responsables, información de versión en el `.exe`,
+  mencionarlo junto a las descargas y declarar binarios incrustados (aquí `WebView2Loader.dll`).
+- **Una prueba que no falla con el código viejo no prueba nada:** la de la huella de Ubiquiti se
+  comprobó primero contra el código anterior (fallaba) y luego contra el nuevo (pasaba).
+- **Lo que no ve JavaScript no lo ven los buscadores ni los agentes de IA:** la tabla de marcas se
+  cargaba con JavaScript y quedaba vacía para ellos; ahora se escribe en el HTML al publicar.

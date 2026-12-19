@@ -139,7 +139,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 - [ ] Las recetas no pueden ejecutar código ni hablar con otro equipo que no sea la antena elegida.
 - Detalle: `docs/disenos/2026-12-06-fase1-nucleo-go-design.md` y `docs/CATALOGO.md`.
 
-**R13. Informes y colaboración (beta)** — diseño en `docs/disenos/2026-12-06-informes-y-colaboracion-design.md`
+**R13. Informes y colaboración (beta)** — diseño en `docs/disenos/2026-12-06-informes-y-colaboracion-design.md` · funcionamiento y publicación en `docs/OPERACION.md`
 - [x] «Enviar informe» desde la app en errores y en el pie: registro de las últimas peticiones a la antena, **limpio** (contraseñas y sus MD5/Base64/SHA, cookies, tokens, IPs y MAC → marcadores), vista previa antes de enviar.
 - [x] «Ayúdanos a añadir tu antena»: proxy local que graba el panel mientras el usuario entra; la contraseña tecleada solo sirve para reconocerla (`<CLAVE en claro>`, `<MD5(CLAVE)>`…). Probado con la Todaair real.
 - [x] **Informes automáticos** (activados con aviso visible y botón para desactivarlos; la elección se guarda en la carpeta de datos): al no encontrar antenas, al no reconocer la marca de una IP puesta a mano y al conectar (bien o mal). Un informe por motivo y marca, como mucho 3 por sesión (el receptor admite 5 al día por red). Llegan al correo como «Informe automático · <motivo>».
@@ -187,7 +187,7 @@ lectura, balance de enlace) de **interfaz** (web/escritorio/móvil), con una API
 |---|---|---|---|
 | Q1 | ~~Tecnología del núcleo multiplataforma~~ **Decidido (2026-12-06): Go**, ejecutable único que sirve la interfaz web; en Mac lo lanza la ventana Swift. | Ingeniería | Resuelta |
 | Q2 | ~~¿Cuenta de Apple Developer y certificado de Windows?~~ **Decidido: no pagar.** Firma propia gratuita en Mac; avisos de la primera vez explicados (ver R2). | Autor | Resuelta |
-| Q3 | **Modelo de negocio**: gratis, pago único, versión gratuita + pro (informe, multi‑enlace)… | Autor | No |
+| Q3 | **Modelo de negocio**: gratis, pago único, versión gratuita + pro (informe, multi‑enlace)… Con la GPL, lo de pago tendría que ser un servicio del servidor (informe PDF, historial, soporte), no una parte del programa; la web dice hoy «sin ánimo de lucro». Decidir con los datos del aviso de uso (2026-12-19). | Autor | No |
 | Q4 | **Patentes** de alineación por audio (US9780892, US10367592): revisar alcance y vigencia antes de vender. | Legal | Sí para vender |
 | Q5 | ¿Acceso a antenas reales de Ubiquiti y MikroTik para verificar (compra, préstamo)? | Autor | Sí para R4 |
 | Q6 | ¿Distribución? Web propia, Mac App Store (sandbox complica el escaneo de red), Microsoft Store. | Autor + Ingeniería | No |

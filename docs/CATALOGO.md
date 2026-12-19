@@ -55,7 +55,11 @@ antena elegida, se bloquean redirecciones a otros equipos y nunca se ejecuta nad
 Se publica en **https://alinea.palabrea.com**. El destino de `rsync` se configura en
 `scripts/publicar.local.sh` (no versionado: `ALINEA_WEB_DESTINO="usuario@host:/ruta/web/"`). La app descarga
 `https://alinea.palabrea.com/catalogo/catalogo.json` y su `.sig` (`URLPorDefecto` en
-`nucleo/internal/catalogo/catalogo.go`). La landing lee el mismo catálogo para su tabla de marcas.
+`nucleo/internal/catalogo/catalogo.go`). La tabla de marcas de la web y la lista de `llms.txt` se
+generan desde el mismo catálogo al publicar (`scripts/preparar-web.py`).
+
+La misma clave firma también `descargas/actualizacion.json`, de la que dependen las
+actualizaciones con un clic (ver `docs/OPERACION.md`).
 
 La clave privada está en `~/.config/alinea/catalogo-privada.key` (0600; **no** va al repo; otra
 ruta con `ALINEA_CATALOGO_CLAVE_ARCHIVO`): el script firma en el Mac y solo sube la firma.

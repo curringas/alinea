@@ -28,8 +28,12 @@ mejor es la señal, en el ordenador o en el móvil, para alinear en lo alto del 
 Versión **beta**: la primera vez Windows y macOS avisan porque la app no lleva firma de pago;
 en la web se explica cómo abrirla.
 
-Es un proyecto personal, **sin ánimo de lucro** y de **código abierto** (GPL‑3.0): no lleva
-publicidad ni recoge datos. Está hecho para ayudar; si te resulta útil, ¡genial!
+Es un proyecto personal, **sin ánimo de lucro** y de **código abierto** (GPL‑3.0), sin
+publicidad. Para mejorarla envía informes técnicos anónimos y un aviso de uso diario, que se pueden
+desactivar ([privacidad](https://alinea.palabrea.com/#privacidad)). Está hecho para ayudar; si te
+resulta útil, ¡genial!
+
+Cuando hay una versión nueva, la app avisa y se actualiza con el botón **«Actualizar ahora»**.
 
 ## Cómo funciona
 
@@ -68,8 +72,10 @@ actualiza sola cuando tiene internet: ver [`docs/CATALOGO.md`](docs/CATALOGO.md)
 - `nucleo/` — núcleo en Go, sin dependencias (salvo WebView2 en Windows): descubrimiento de
   antenas, intérprete de recetas, lectura de la señal, informes, servidor web local e interfaz.
 - `mac/` — ventana nativa de macOS (Swift) que lanza el núcleo.
-- `web-publica/` — web de descarga y receptor de informes (PHP).
-- `docs/` — especificación, lecciones aprendidas, recetas por fabricante (`FIRMWARES.md`) y diseños.
+- `web-publica/` — web de descarga, receptor de informes y aviso de uso (PHP).
+- `scripts/` — publicar la web y las versiones, resumen de uso.
+- `docs/` — especificación, lecciones aprendidas, [funcionamiento y publicación](docs/OPERACION.md),
+  [política de firma de código](docs/FIRMA.md), recetas por fabricante (`FIRMWARES.md`) y diseños.
 
 ## Compilar
 
@@ -78,7 +84,7 @@ Windows, NSIS (`brew install makensis`).
 
 ```bash
 ./nucleo/probar.sh        # pruebas (y compilación para Mac y Windows)
-./mac/construir.sh        # build/Alinea.app y build/windows/alinea.exe
+./mac/construir.sh        # build/Alinea.app, build/windows/alinea.exe y el instalador
 cd nucleo && go run ./cmd/alinea --navegador   # núcleo solo, en el navegador (puerto 8101)
 ```
 
@@ -93,6 +99,8 @@ El catálogo de la app se acepta solo si está firmado con la clave del proyecto
 - [Recetas por marca de firmware](docs/FIRMWARES.md)
 - [Catálogo de recetas](docs/CATALOGO.md)
 - [Guía de desarrollo](docs/DESARROLLO.md)
+- [Funcionamiento, publicación, versiones y certificados](docs/OPERACION.md)
+- [Notas de cada versión](docs/versiones/)
 
 ## Privacidad y firma de código
 

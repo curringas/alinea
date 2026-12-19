@@ -3,7 +3,8 @@
 App para **alinear enlaces inalámbricos punto a punto guiándose por el sonido**, para
 **cualquier marca de antena** y para **usuarios novatos**. Lee primero
 **`docs/ESPECIFICACIONES.md`** (qué y por qué, fases) y **`docs/LECCIONES.md`** (errores ya
-resueltos: no repetirlos).
+resueltos: no repetirlos). Cómo funciona por fuera (informes, aviso de uso, actualizaciones),
+cómo se publica, versiones y certificados: **`docs/OPERACION.md`**.
 
 ## Estructura
 
@@ -11,19 +12,22 @@ resueltos: no repetirlos).
   `cmd/alinea-catalogo` (validar/firmar catálogo), `internal/` (`recetas` intérprete y transporte
   HTTP tolerante, `catalogo` embebido + actualización firmada, `descubrimiento`, `lectura`,
   `sistema` por plataforma, `servidor`, `informe` = informes limpios + proxy de captura en el
-  puerto 8102), `web/` (páginas embebidas), `windows/` (icono y manifiesto).
+  puerto 8102, `actualizacion` aviso de versión nueva y actualizar con un clic), `web/` (páginas
+  embebidas), `windows/` (icono, manifiesto, información de versión e instalador NSIS).
   Pruebas: `./nucleo/probar.sh`.
 - `mac/` — ventana Swift que lanza `alinea-nucleo`. Construir: `./mac/construir.sh` (genera también
   `alinea.exe` y el instalador de Windows `Alinea-Instalador.exe`, si está `makensis`:
   `brew install makensis`; script en `nucleo/windows/instalador.nsi`).
-- `web-publica/` — web y `api/` PHP de informes y aviso de uso; publicar con `scripts/publicar-web.sh`.
-  Resumen de uso (instalaciones activas, sistemas, versiones): `scripts/uso.sh`.
-  SEO: al publicar, `scripts/preparar-web.py` escribe en el HTML la tabla de marcas y la versión y
-  genera `llms.txt` y `sitemap.xml`; después se avisa a Bing con IndexNow. Web dada de alta en
-  Google Search Console y Bing Webmaster Tools (2026-12-19): no borrar
-  `web-publica/google2d6f2062d648b43a.html` (verificación de Google) ni el `.txt` de IndexNow.
-- `docs/` — especificación, competencia, lecciones, `FIRMWARES.md` (recetas por marca),
-  `CATALOGO.md` (formato de recetas, firmar y publicar), `disenos/` (diseños).
+- `web-publica/` — web (con `llms.txt`, `robots.txt`, `sitemap.xml`, `og.png`) y `api/` PHP de
+  informes y aviso de uso. No borrar `google2d6f2062d648b43a.html` (Search Console) ni el `.txt` de
+  IndexNow.
+- `scripts/` — `publicar-web.sh` (publicar web y versiones), `preparar-web.py` (lo usa el anterior),
+  `uso.sh` (resumen de uso); `publicar.local.sh` es privado.
+- `.github/workflows/` — `pruebas.yml` y `windows.yml` (Windows compilado y, con SignPath, firmado).
+- `docs/` — especificación, competencia, lecciones, `OPERACION.md` (funcionamiento, publicación,
+  versiones y certificados), `FIRMA.md` (política de firma de código), `FIRMWARES.md` (recetas por
+  marca), `CATALOGO.md` (formato de recetas, firmar y publicar), `versiones/` (notas de cada
+  versión), `disenos/` (diseños).
 
 ## Reglas de producto
 
@@ -41,19 +45,14 @@ resueltos: no repetirlos).
 - Responder y escribir commits en **español**.
 - Verificar antes de dar algo por hecho (compilar, probar, medir); si algo no se ha podido
   probar (p. ej. en Windows o dentro de la ventana de la app), decirlo.
-- **Versiones:** el número está en `VERSION` (lo usan la app, el `Info.plist` y `version.json` de la
-  web). Para publicar una versión nueva: subir `VERSION` y `./scripts/publicar-web.sh --descargas`;
-  las apps instaladas avisan solas («Hay una versión nueva») cuando tienen internet y, desde la
-  0.2.13, se actualizan con un clic («Actualizar ahora»). El script genera y firma
-  `descargas/actualizacion.json` (huella SHA-256 de cada descarga) con la clave del catálogo: sin
-  esa clave no se puede publicar una actualización.
-- **Windows firmado (SignPath Foundation, [docs/FIRMA.md](FIRMA.md)):** subir `VERSION`, commit y
-  push; `gh workflow run windows.yml`; aprobar las dos firmas en SignPath (el `.exe` y el
-  instalador); y `./scripts/publicar-web.sh --descargas --windows-github`, que publica los archivos
-  de Windows de esa compilación. Sin `--windows-github` se publican los compilados en el Mac (sin
-  firma). En GitHub: secreto `SIGNPATH_API_TOKEN` y variables `SIGNPATH_ORGANIZATION_ID`,
-  `SIGNPATH_PROJECT_SLUG` y `SIGNPATH_SIGNING_POLICY_SLUG`; configuraciones de artefacto `exe` e
-  `instalador` en SignPath.
+- **Versiones y publicación:** el número está en `VERSION` y cada versión lleva sus notas en
+  `docs/versiones/`. Publicar: `./scripts/publicar-web.sh --descargas` (o, con la firma de Windows
+  activa, `gh workflow run windows.yml`, aprobar en SignPath y `--descargas --windows-github`).
+  Paso a paso, qué hace el script y cómo probar una actualización sin publicar:
+  [`OPERACION.md`](OPERACION.md) (secciones 3, 5 y 6).
+- **Claves:** la clave privada del catálogo firma también las actualizaciones; sin ella no se puede
+  publicar ni catálogo ni versión que se instale con un clic ([`OPERACION.md`](OPERACION.md), sección 7).
+- La versión de Windows sin instalar se llama **«portable»**.
 - Puerto de desarrollo **8101** (8102 para el proxy de captura); al matar procesos, solo esos.
 - Nunca versionar secretos: `secretos/`, `*.key` y `scripts/publicar.local.sh` están en
   `.gitignore`.

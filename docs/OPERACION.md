@@ -1,0 +1,232 @@
+# Operación: funcionamiento, publicación, versiones y certificados
+
+Cómo funciona Alinea por fuera del núcleo (lo que habla con la web, los datos que guarda, cómo se
+actualiza) y cómo se publica una versión. Las normas de trabajo están en
+[`DESARROLLO.md`](DESARROLLO.md); el catálogo de marcas, en [`CATALOGO.md`](CATALOGO.md); la
+política de firma de Windows, en [`FIRMA.md`](FIRMA.md).
+
+## 1. Qué consulta la app en la web
+
+Todo en `https://alinea.palabrea.com`. **Nada de esto hace falta para escanear o medir**: sin
+internet, la app funciona igual.
+
+| Qué | Cuándo | Para qué | Código |
+|---|---|---|---|
+| `descargas/version.json` | al arrancar y cada 6 h | aviso «Hay una versión nueva» (todas las versiones desde la 0.2.1) | `internal/actualizacion/actualizacion.go` |
+| `descargas/actualizacion.json` + `.sig` | al pulsar «Actualizar ahora» | descarga comprobada (0.2.13 o posterior) | `internal/actualizacion/instalar*.go` |
+| `catalogo/catalogo.json` + `.sig` | como mucho una vez al día | marcas nuevas o corregidas sin sacar versión | `internal/catalogo/catalogo.go` |
+| `api/token.php` + `api/informe.php` | al enviar un informe (botón o automático) | informes de fallos y de conexión | `internal/informe/`, `internal/servidor/informes*.go` |
+| `api/uso.php` | al arrancar y como mucho una vez al día | aviso de uso anónimo | `internal/servidor/uso.go` |
+
+### Informes automáticos (desde 0.2.11)
+
+- Se envían solos: **al no encontrar antenas**, **al no reconocer la marca** de una IP puesta a
+  mano, y **al conectar** con una antena (bien, mal o marca sin lectura). No se envían al pedir la
+  contraseña ni al tocar el punto de acceso: son pasos normales.
+- Uno por motivo y marca, **como mucho 3 cada vez que se abre la app** (el receptor admite 5 al día
+  por red y 60 por hora en total).
+- Mismo contenido que el botón «Enviar informe»: versión, sistema, catálogo, tipo de conexión y las
+  últimas 60 peticiones a las antenas, **limpias** (contraseñas y sus derivados, cookies, tokens,
+  IPs y MACs cambiados por marcadores `<ip-1>`, `<token-1>`…).
+- Tipo `automatico`: el correo llega como **«[Alinea] Informe automático · <motivo> · <marca>»**.
+- Se activan por defecto y la app lo dice en el pie de la ventana, con **Desactivar**. El
+  instalador de Windows tiene además una página «Privacidad» con una casilla.
+
+### Aviso de uso (desde 0.2.12)
+
+- Un número al azar por instalación (`instalacion`, 16 hexadecimales), la versión, el sistema y la
+  versión del catálogo. Sin IP, red ni antenas. Como mucho uno al día.
+- Va con el **mismo interruptor** que los informes automáticos.
+- El servidor lo guarda **sin IP** en `private/uso/AAAA-MM.jsonl`, una línea por aviso.
+- Resumen: **`./scripts/uso.sh`** (instalaciones activas hoy, en 7 y en 30 días, por sistema y
+  versión, altas por semana, activas por día).
+
+### Sin carpeta de datos no se envía nada
+
+El servidor de la app solo envía informes automáticos y avisos de uso si tiene carpeta de datos
+(`Config.Carpeta`). Las pruebas no la tienen, así que **nunca envían nada al servidor real**.
+
+## 2. Datos que guarda la app en el ordenador
+
+| Dato | Mac | Windows |
+|---|---|---|
+| Carpeta de datos | `~/Library/Application Support/Alinea/` | `%AppData%\Alinea\` |
+| Contraseñas de las antenas | Llavero, servicio «Alinea» | Administrador de credenciales, `Alinea/<ip>` |
+| Caché de la ventana | (la de WKWebView) | `%LocalAppData%\Alinea\WebView2\` |
+
+Dentro de la carpeta de datos:
+
+| Archivo | Qué es |
+|---|---|
+| `catalogo.json`, `catalogo.json.sig` | último catálogo descargado y aceptado |
+| `ultima-comprobacion` | cuándo se miró el catálogo por última vez |
+| `informes-automaticos` | `no` si el usuario los desactivó (si no existe o dice `si`, activados) |
+| `instalacion` | número al azar de la instalación (aviso de uso) |
+| `ultimo-aviso` | fecha del último aviso de uso enviado |
+
+`Alinea.exe --borrar-datos` (lo usa el desinstalador de Windows) borra las contraseñas guardadas y
+esta carpeta.
+
+## 3. Actualizar con un clic (desde 0.2.13)
+
+1. La app ve en `version.json` que hay una versión más nueva y enseña **«Actualizar ahora»** (en el
+   aviso de la pantalla de inicio y en «Acerca de»), si en ese ordenador se puede.
+2. Al pulsarlo descarga `actualizacion.json` y su firma, y **comprueba la firma** (ed25519, misma
+   clave pública que el catálogo: `catalogo.ClavePublica`).
+3. Descarga el archivo de su sistema y **comprueba tamaño y huella SHA-256** contra los firmados. Si
+   no coinciden, no instala nada.
+4. Instala:
+   - **Mac:** descomprime el `.zip`, y un guion aparte cierra la ventana y el núcleo, manda la app
+     anterior a la Papelera («Alinea anterior <fecha>.app»), pone la nueva y la abre. Solo si la app
+     está abierta desde su icono y su carpeta (normalmente Aplicaciones) se puede escribir.
+   - **Windows:** ejecuta el instalador con `/S` (sin ventanas). Windows pide permiso una vez; el
+     instalador cierra Alinea, la sustituye, no toca la elección de privacidad ni vuelve a poner el
+     icono del escritorio si se había quitado, y abre la app de nuevo.
+5. Si algo falla: «Reintentar» o «Descargar desde la web».
+
+Las descargas que hace la propia app no llevan la marca de «descargado de internet», así que **al
+actualizar no salen los avisos de SmartScreen ni de Gatekeeper**; solo en la primera instalación.
+
+`actualizacion.json` (lo genera y firma `publicar-web.sh --descargas`):
+
+```json
+{"version":"0.2.14","fecha":"2026-12-19","sistemas":{
+  "darwin":{"archivo":"Alinea-Mac.zip","sha256":"…","tam":9795978},
+  "windows":{"archivo":"Alinea-Instalador.exe","sha256":"…","tam":3609419}}}
+```
+
+**Probar sin publicar:** servir en local una carpeta `descargas/` con `version.json`,
+`actualizacion.json` firmado (`go run ./cmd/alinea-catalogo firmar-archivo …`) y el `.zip` de una
+versión más nueva; y abrir una copia de la app con número menor así:
+`ALINEA_ACTUALIZACION_URL=http://127.0.0.1:PUERTO/descargas/version.json <copia>/Alinea.app/Contents/MacOS/Alinea`.
+Así se probó en el Mac la 0.2.13 (de 0.2.12 a 0.2.13, sustitución y reapertura correctas).
+
+## 4. Instalador de Windows
+
+`nucleo/windows/instalador.nsi` (NSIS 3). Lo genera `mac/construir.sh` y la compilación de GitHub.
+
+- Pide permiso de administrador una vez, instala en `C:\Program Files\Alinea` para todos los
+  usuarios, con acceso en el menú Inicio y, opcionalmente, en el escritorio.
+- Páginas: bienvenida, componentes (app; **regla del cortafuegos** para el móvil, solo red local;
+  icono del escritorio), **Privacidad** (qué envía y casilla para desactivarlo, la pide SignPath),
+  instalación y fin («Abrir Alinea ahora», sin permisos de administrador).
+- Con `/S` (actualización desde la app): sin ventanas, sin tocar la privacidad ni el icono del
+  escritorio, y vuelve a abrir la app al terminar.
+- **Desinstalar:** desde **Configuración › Aplicaciones** o `Desinstalar Alinea.exe`. Quita la app,
+  los accesos, la regla del cortafuegos, la entrada de Configuración y la caché de la ventana, y
+  **pregunta si borrar también los datos** (botón marcado: No). Con `/S` los conserva.
+- **Versión portable** (`Alinea-Windows.zip`): solo `Alinea.exe`, sin instalar; se quita borrándolo.
+- `Alinea.exe` lleva información de versión (producto «Alinea», versión de `VERSION`), generada por
+  `nucleo/windows/generar-recursos.sh` (goversioninfo) en cada compilación, con el manifiesto y el
+  icono (grupo de icono 2, el que usa la ventana).
+
+En el Mac no hay instalador: se arrastra la app a Aplicaciones y, para quitarla, a la Papelera (los
+datos quedan en la carpeta de datos y el Llavero).
+
+## 5. Versiones
+
+- El número está en **`VERSION`**. Lo usan la app (`-X main.Version`), el `Info.plist` del Mac, la
+  información de versión del `.exe`, el instalador, `version.json`, `actualizacion.json`, los datos
+  estructurados y `llms.txt` de la web.
+- Cada versión tiene sus notas en **`docs/versiones/vX.Y.Z.md`**, en lenguaje de usuario. Son las
+  notas de la Release de GitHub.
+- La etiqueta `vX.Y.Z` y la Release de GitHub (con el instalador, el `.zip` de Windows y el de Mac)
+  las crea `publicar-web.sh --descargas` si aún no existen.
+- El **catálogo tiene su propia versión** (`"version"` y `"fecha"` en `catalogo.json`); se sube al
+  cambiar una receta, aunque no cambie la app.
+- Si la web ya tiene ese número, el script avisa: hay que subir `VERSION` para que las apps
+  instaladas vean la versión nueva.
+
+## 6. Publicar una versión
+
+Antes: cambios hechos, `./nucleo/probar.sh` en «Todo correcto» y probado lo que se pueda.
+
+1. Subir `VERSION` y escribir `docs/versiones/vX.Y.Z.md`.
+2. Commit y push a `main` (sin mención a herramientas de IA; correo noreply de GitHub).
+3. **Mientras no haya firma de Windows:** `./scripts/publicar-web.sh --descargas`.
+   **Con SignPath activo:** `gh workflow run windows.yml`, aprobar en SignPath las dos firmas (el
+   `.exe` y el instalador) y `./scripts/publicar-web.sh --descargas --windows-github`.
+4. Reinstalar la app del Mac (`./mac/instalar.sh`) y reiniciarla.
+5. Comprobar: `curl -s https://alinea.palabrea.com/descargas/version.json` y que la firma de
+   `actualizacion.json` es válida (ver la sección 3).
+
+Qué hace `scripts/publicar-web.sh`:
+
+1. Pruebas del núcleo y del catálogo (`nucleo/probar.sh`).
+2. Copia `web-publica/` a `build/web-publica`, firma el catálogo y rellena la web
+   (`scripts/preparar-web.py`: tabla de marcas y versión en el HTML, `llms.txt`, `sitemap.xml`).
+3. Con `--descargas`: construye la app del Mac y Windows (`mac/construir.sh`), o toma Windows de
+   GitHub con `--windows-github`; empaqueta, genera y firma `actualizacion.json`, y `version.json`.
+   Sin `--descargas` deja en el servidor las descargas que ya había.
+4. Sube por `rsync` a `ALINEA_WEB_DESTINO` (en `scripts/publicar.local.sh`, privado), protegiendo
+   lo que crea el panel del hosting.
+5. Avisa a los buscadores con IndexNow.
+6. Con `--descargas`: etiqueta y Release en GitHub.
+
+Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opciones.
+
+## 7. Claves y certificados
+
+| Qué | Dónde | Estado y notas |
+|---|---|---|
+| **Clave privada ed25519 del catálogo y las actualizaciones** | `~/.config/alinea/catalogo-privada.key` (0600) y copia en `secretos/` (ignorada por git) | **La más importante.** Firma `catalogo.json` y `actualizacion.json`. Si se pierde, las apps instaladas no aceptan catálogos ni actualizaciones nuevas: habría que generar otra (`alinea-catalogo claves`), cambiar `ClavePublica` y que todos instalen a mano. Guardar otra copia fuera del Mac. |
+| Firma de la app del Mac | — | Hoy **ad hoc** (sin certificado). Gatekeeper avisa la primera vez y macOS puede volver a pedir el permiso de Red local tras cada versión. `mac/crear-certificado.sh` crea un certificado propio gratuito «Alinea» que mantiene la identidad entre versiones (no quita el primer aviso). Sin aviso: Apple Developer Program (99 $/año) + notarización, pendiente de decidir. |
+| Firma de Windows | SignPath Foundation | **Solicitada el 2026-12-19.** Gratis para código abierto; editor «SignPath Foundation». Requisitos ya cumplidos: compilación en GitHub (`windows.yml`), privacidad en el instalador, políticas en la web (`#privacidad`, `#firma`) y `docs/FIRMA.md`, información de versión en el `.exe`, verificación en dos pasos. Alternativa: Certum Open Source (~69 €). Aun firmado, SmartScreen avisa hasta que la app gana reputación con las descargas. |
+| Secretos de SignPath en GitHub | Settings › Secrets and variables › Actions | Pendiente: secreto `SIGNPATH_API_TOKEN`; variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`; en SignPath, configuraciones de artefacto `exe` e `instalador`. |
+| Configuración del receptor de informes | servidor, `private/alinea-config.php` (fuera de la web) | `secreto` (firma de los tokens) y `destino` (correo que recibe los informes). |
+| Verificación de Google Search Console | `web-publica/google2d6f2062d648b43a.html` | No borrar. |
+| Clave de IndexNow | `web-publica/<clave>.txt` | Pública por diseño; no borrar. |
+
+## 8. Servidor web
+
+- Hosting con PHP; la web pública es `web-publica/` y lo privado está en `private/`, un nivel por
+  encima, fuera de la web:
+  - `private/informes/`: un `.json` por informe (y las imágenes del formulario), 0600.
+  - `private/uso/AAAA-MM.jsonl`: avisos de uso.
+  - `private/limite/`, `private/usados/`: límites de envío (huella de IP con sal diaria, se borra cada
+    día) y tokens ya usados.
+- Cada informe llega también por correo, con el detalle adjunto.
+- El servidor web guarda su propio registro de visitas (con IP) unos días, como cualquier hosting; la
+  web lo dice en «Privacidad».
+- `.htaccess`: sin caché para HTML/JSON/firma, caché de un día para imágenes, texto en UTF-8.
+
+## 9. Compilación en GitHub
+
+- `.github/workflows/pruebas.yml`: `nucleo/probar.sh` en cada push y pull request.
+- `.github/workflows/windows.yml`: compila `Alinea.exe` y el instalador desde el repositorio (al
+  etiquetar `v*` o a mano con `gh workflow run windows.yml`). Si existe `SIGNPATH_API_TOKEN`, firma el
+  `.exe`, genera el instalador con ese `.exe` y firma el instalador; cada firma espera la aprobación
+  manual en SignPath. Deja el artefacto `alinea-windows` (`exe/Alinea.exe`,
+  `instalador/Alinea-Instalador.exe`).
+
+## 10. Buscadores y agentes de IA
+
+- Título y descripción con lo que se busca; `canonical`, Open Graph e imagen `og.png` (1200×630).
+- Datos estructurados JSON-LD: `SoftwareApplication`, `WebSite` y `FAQPage`. **Las preguntas del
+  JSON-LD tienen que coincidir con la sección visible «Preguntas frecuentes».**
+- La tabla de marcas y la versión se escriben en el HTML al publicar (sin depender de JavaScript).
+- `llms.txt`: resumen para agentes de IA (con la lista de marcas, generada). `robots.txt` deja pasar a
+  todos, incluidos los rastreadores de IA, y apunta a `sitemap.xml`.
+- Alta en **Google Search Console** y **Bing Webmaster Tools** (2026-12-19), con el mapa del sitio
+  enviado. IndexNow avisa a Bing en cada publicación.
+- Ficha de GitHub: descripción en español e inglés y temas (antenna, nanostation, dbm…).
+
+## 11. Métricas
+
+- **Uso:** `./scripts/uso.sh`.
+- **Informes:** en el correo y en `private/informes/` del servidor.
+- **Descargas:** registro de visitas del servidor (`log/`, comprimidos por día) y
+  `gh api repos/curringas/alinea/releases -q '[.[].assets[].download_count] | add'`.
+- **Búsquedas:** Search Console (Rendimiento, Páginas, Mejoras) y Bing Webmaster Tools.
+
+## 12. Pendiente
+
+- **Probar en Windows real:** «Actualizar ahora» (de 0.2.13 a una más nueva), la página de
+  Privacidad del instalador (llega en la próxima versión) y el borrado de datos al desinstalar.
+- **SignPath:** esperar la aprobación y configurarlo (sección 7).
+- **Mac:** crear el certificado propio (`mac/crear-certificado.sh`) y decidir si se paga Apple
+  Developer para notarizar.
+- **Ubiquiti:** confirmar con el informe automático que la huella nueva la reconoce al buscar.
+- **Modelo comercial** (pregunta Q3 de las especificaciones): con la GPL, lo que se cobre tendría que
+  ser un servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del
+  programa; y la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.
