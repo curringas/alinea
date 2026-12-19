@@ -34,7 +34,14 @@ func (s *Servidor) autoActivo() bool {
 	if !s.autoDisponible() {
 		return false
 	}
+	// 1) lo que el usuario eligió en la app; 2) si no eligió nada, lo que se marcó al instalar en
+	// Windows (carpeta común del equipo, para que valga aunque el permiso lo diera otra cuenta).
 	b, err := os.ReadFile(filepath.Join(s.cfg.Carpeta, archivoInformesAuto))
+	if err != nil {
+		if pd := os.Getenv("ProgramData"); pd != "" {
+			b, err = os.ReadFile(filepath.Join(pd, "Alinea", archivoInformesAuto))
+		}
+	}
 	return err != nil || strings.TrimSpace(string(b)) != "no"
 }
 

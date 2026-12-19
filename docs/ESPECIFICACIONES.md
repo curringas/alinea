@@ -110,7 +110,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 
 **R2. Firma y permisos estables, sin coste** (historia 1)
 - Proyecto personal: **sin pagar** cuenta de Apple Developer ni certificado de Windows (Q2).
-- [x] Mac firmada con un **certificado propio gratuito** (desde 2026-12-19) (`mac/crear-certificado.sh`); el aviso de la primera vez («desarrollador no identificado» → Ajustes › Privacidad y seguridad › «Abrir igualmente») se explica paso a paso.
+- [x] Mac firmada con un **certificado propio gratuito** (desde la 0.2.16) (`mac/crear-certificado.sh`); el aviso de la primera vez («desarrollador no identificado» → Ajustes › Privacidad y seguridad › «Abrir igualmente») se explica paso a paso.
 - [ ] Actualizar la app **no** vuelve a pedir el permiso de Red local (si es posible con la firma propia; comprobar).
 - [x] Windows sin firmar: el aviso de SmartScreen («Más información › Ejecutar de todas formas») se explica paso a paso.
 - La firma oficial se podrá añadir más adelante sin cambiar nada más.

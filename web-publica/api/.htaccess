@@ -1,4 +1,4 @@
-# Solo token.php e informe.php son accesibles; comun.php no se sirve.
+# Accesibles: token.php, informe.php y uso.php. comun.php (funciones y configuración) no se sirve.
 <Files "comun.php">
   Require all denied
 </Files>

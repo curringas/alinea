@@ -245,3 +245,16 @@ func (in *Instalador) descargar(ctx context.Context, a *Archivo, version string)
 	}
 	return ruta, nil
 }
+
+// dentroDe dice si la ruta está dentro de alguna de las carpetas (sin distinguir mayúsculas ni el
+// tipo de barra, como en Windows). Sirve para distinguir la instalación de la versión portable.
+func dentroDe(ruta string, carpetas ...string) bool {
+	norm := func(s string) string { return strings.TrimRight(strings.ToLower(strings.ReplaceAll(s, "/", `\`)), `\`) }
+	r := norm(ruta)
+	for _, c := range carpetas {
+		if c = norm(c); c != "" && strings.HasPrefix(r, c+`\`) {
+			return true
+		}
+	}
+	return false
+}

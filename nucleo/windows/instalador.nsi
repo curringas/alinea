@@ -52,11 +52,17 @@ Var CasillaInformes
 Var EstadoInformes   ; ${BST_CHECKED} = enviar informes automáticos y aviso de uso
 
 Function .onInit
-  ; Privacidad: por defecto activados, salvo que el usuario ya los hubiera desactivado en la app.
+  ; Privacidad: por defecto activados, salvo que ya estuvieran desactivados: primero lo elegido en
+  ; la app por este usuario y, si no, lo marcado en una instalación anterior (carpeta común).
   StrCpy $EstadoInformes ${BST_CHECKED}
   SetShellVarContext current
-  ${If} ${FileExists} "$APPDATA\Alinea\informes-automaticos"
-    FileOpen $0 "$APPDATA\Alinea\informes-automaticos" r
+  StrCpy $2 "$APPDATA\Alinea\informes-automaticos"
+  SetShellVarContext all
+  ${IfNot} ${FileExists} $2
+    StrCpy $2 "$APPDATA\Alinea\informes-automaticos"
+  ${EndIf}
+  ${If} ${FileExists} $2
+    FileOpen $0 $2 r
     FileRead $0 $1
     FileClose $0
     StrCpy $1 $1 2   ; sin el salto de línea
@@ -85,7 +91,7 @@ Function PaginaPrivacidad
   !insertmacro MUI_HEADER_TEXT "Privacidad" "Qué envía Alinea y cómo desactivarlo"
   nsDialogs::Create 1018
   Pop $0
-  ${NSD_CreateLabel} 0 0 100% 96u "Para mejorar la app, Alinea envía a alinea.palabrea.com:$\r$\n$\r$\n•  Informes técnicos cuando no encuentra o no reconoce una antena y al conectar con ella: versiones, tipo de conexión y respuestas de la antena, sin contraseñas, cookies, direcciones IP ni MAC.$\r$\n$\r$\n•  Una vez al día, un aviso de uso: un número al azar de esta instalación, la versión de Alinea, el sistema y la versión de la lista de marcas.$\r$\n$\r$\nAdemás consulta la web para avisar de versiones nuevas y actualizar la lista de marcas. Puedes cambiarlo cuando quieras en el pie de la ventana de Alinea."
+  ${NSD_CreateLabel} 0 0 100% 96u "Para mejorar la app, Alinea envía a alinea.palabrea.com:$\r$\n$\r$\n•  Informes técnicos cuando no encuentra o no reconoce una antena y al conectar con ella: versiones, tipo de conexión y respuestas de la antena, sin contraseñas, cookies, direcciones IP, MAC ni el nombre de tu Wi-Fi.$\r$\n$\r$\n•  Una vez al día, un aviso de uso: un número al azar de esta instalación, la versión de Alinea, el sistema y la versión de la lista de marcas.$\r$\n$\r$\nAdemás consulta la web para avisar de versiones nuevas y actualizar la lista de marcas. Puedes cambiarlo cuando quieras en el pie de la ventana de Alinea."
   Pop $0
   ${NSD_CreateCheckbox} 0 100u 100% 14u "Enviar informes automáticos y el aviso de uso (recomendado)"
   Pop $CasillaInformes
@@ -152,9 +158,11 @@ Section "Alinea (necesario)" SecApp
   WriteRegDWORD HKLM "${CLAVE_DESINST}" "NoModify" 1
   WriteRegDWORD HKLM "${CLAVE_DESINST}" "NoRepair" 1
   WriteRegDWORD HKLM "${CLAVE_DESINST}" "EstimatedSize" 11000
-  ; Elección de privacidad (la lee la app). Al actualizar sin ventanas (/S) no se toca.
+  ; Elección de privacidad, en la carpeta común del equipo (ProgramData\Alinea): así vale para el
+  ; usuario aunque el permiso de administrador lo diera otra cuenta. La app la usa mientras el
+  ; usuario no elija otra cosa en su pie. Al actualizar sin ventanas (/S) no se toca.
   ${IfNot} ${Silent}
-    SetShellVarContext current
+    SetShellVarContext all
     CreateDirectory "$APPDATA\Alinea"
     FileOpen $0 "$APPDATA\Alinea\informes-automaticos" w
     ${If} $EstadoInformes == ${BST_CHECKED}
@@ -208,6 +216,7 @@ Section "Uninstall"
   MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "¿Quieres borrar también tus datos de Alinea?$\r$\n$\r$\nSon las contraseñas de las antenas que guardó la app y sus ajustes.$\r$\n$\r$\nSi piensas volver a instalarla, pulsa No: los conservará y seguirá funcionando igual." /SD IDNO IDNO conservar
     DetailPrint "Borrando las contraseñas guardadas y los ajustes de Alinea..."
     nsExec::Exec '"$INSTDIR\Alinea.exe" --borrar-datos'
+    RMDir /r "$APPDATA\Alinea"   ; contexto «all»: la elección de privacidad común (ProgramData)
   conservar:
   Delete "$INSTDIR\Alinea.exe"
   Delete "$INSTDIR\Desinstalar Alinea.exe"

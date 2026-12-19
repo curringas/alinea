@@ -185,3 +185,22 @@ func TestLimpiadorNoRompeNombresNiTextoNormal(t *testing.T) {
 		t.Errorf("se ha colado la contraseña: %s", sal)
 	}
 }
+
+// Direcciones IPv6 abreviadas (con «::») y MAC sin separadores o con puntos también se quitan,
+// sin tocar horas, versiones ni texto normal.
+func TestLimpiadorIPv6AbreviadasYMACSinSeparadores(t *testing.T) {
+	l := NuevoLimpiador(nil)
+	ent := `gw 2a01:4f8::1 link fe80::1a2b:3c4d:5e6f:7a8b dns ::ffff:1 mac 001122AABBCC cisco 0011.22aa.bbcc ` +
+		`hora 12:30:45 version 8.7.4 uptime 3d 12:00 std::string`
+	sal := l.Texto(ent)
+	for _, no := range []string{"2a01", "fe80", "1a2b", "ffff:1", "001122AABBCC", "0011.22aa"} {
+		if strings.Contains(strings.ToLower(sal), strings.ToLower(no)) {
+			t.Errorf("se ha colado %q: %s", no, sal)
+		}
+	}
+	for _, si := range []string{"12:30:45", "8.7.4", "12:00", "std::string"} {
+		if !strings.Contains(sal, si) {
+			t.Errorf("ha roto %q: %s", si, sal)
+		}
+	}
+}

@@ -127,3 +127,19 @@ func TestURLDesdeVersion(t *testing.T) {
 		t.Fatal(u)
 	}
 }
+
+func TestDentroDeDistingueInstalacionYPortable(t *testing.T) {
+	pf := []string{`C:\Program Files`, `C:\Program Files (x86)`}
+	casos := map[string]bool{
+		`C:\Program Files\Alinea\Alinea.exe`:       true,
+		`c:\program files\alinea\Alinea.exe`:       true,
+		`C:\Users\ana\Downloads\Alinea\Alinea.exe`: false,
+		`C:\Program Files Extra\Alinea\Alinea.exe`: false,
+		`D:\Alinea.exe`: false,
+	}
+	for ruta, quiero := range casos {
+		if dentroDe(ruta, pf...) != quiero {
+			t.Errorf("dentroDe(%q) = %v, quiero %v", ruta, !quiero, quiero)
+		}
+	}
+}

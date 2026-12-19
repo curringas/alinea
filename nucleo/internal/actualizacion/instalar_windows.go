@@ -3,6 +3,7 @@ package actualizacion
 import (
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"syscall"
 	"unsafe"
@@ -12,7 +13,19 @@ import (
 // (es un instalador de administrador); el instalador cierra Alinea, la sustituye y la vuelve a
 // abrir (ver nucleo/windows/instalador.nsi, .onInstSuccess).
 
-func puedeInstalar() error { return nil }
+// puedeInstalar: solo la app instalada (en Archivos de programa) se actualiza con el instalador. La
+// versión portable (Alinea.exe suelto) no: el instalador la dejaría y crearía otra instalada; se
+// ofrece descargarla desde la web.
+func puedeInstalar() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if !dentroDe(exe, os.Getenv("ProgramFiles"), os.Getenv("ProgramW6432"), os.Getenv("ProgramFiles(x86)")) {
+		return errors.New("es la versión portable: descarga la nueva desde la web")
+	}
+	return nil
+}
 
 func instalarDescarga(exe string) error {
 	verbo, _ := syscall.UTF16PtrFromString("open")

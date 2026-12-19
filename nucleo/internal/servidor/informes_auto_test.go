@@ -5,6 +5,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -118,5 +120,31 @@ func TestSinCarpetaNoHayInformesAutomaticos(t *testing.T) {
 	srv := nuevo(t, "")
 	if !strings.Contains(get(t, srv.URL+"/informe/auto"), `"disponible":false`) {
 		t.Fatal("sin carpeta de datos no deberían estar disponibles")
+	}
+}
+
+// En Windows, la casilla del instalador se guarda en la carpeta común del equipo (ProgramData) y
+// vale mientras el usuario no elija otra cosa en la app.
+func TestEleccionDelInstaladorEnLaCarpetaComun(t *testing.T) {
+	comun := t.TempDir()
+	t.Setenv("ProgramData", comun)
+	if err := os.MkdirAll(filepath.Join(comun, "Alinea"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(comun, "Alinea", archivoInformesAuto), []byte("no"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rf := &receptorFalso{}
+	app := nuevoConInformes(t, rf.servir(t).URL, t.TempDir())
+	if !strings.Contains(get(t, app.URL+"/informe/auto"), `"activo":false`) {
+		t.Fatal("no respeta lo marcado al instalar")
+	}
+	r, err := http.Post(app.URL+"/informe/auto", "application/json", strings.NewReader(`{"activo":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	if !strings.Contains(get(t, app.URL+"/informe/auto"), `"activo":true`) {
+		t.Fatal("la elección en la app debería mandar sobre la del instalador")
 	}
 }

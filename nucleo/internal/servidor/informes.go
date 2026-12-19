@@ -46,6 +46,10 @@ func (s *Servidor) montarInforme(p peticionPreparar) (*informe.Preparado, int) {
 			secretos["CLAVE_FABRICA"] = rc.Fabrica.Clave
 		}
 	}
+	e := s.estadoRed()
+	if e.SSID != nil && len(*e.SSID) >= 3 {
+		secretos["WIFI"] = *e.SSID // el nombre de la Wi-Fi del usuario tampoco viaja
+	}
 	l := informe.NuevoLimpiador(secretos)
 
 	var registro []recetas.Intercambio
@@ -56,7 +60,6 @@ func (s *Servidor) montarInforme(p peticionPreparar) (*informe.Preparado, int) {
 	} else {
 		registro = s.registro.Copia()
 	}
-	e := s.estadoRed()
 	cat := s.cfg.Catalogo.Estado()
 	datos := map[string]any{
 		"version":  s.cfg.Version,

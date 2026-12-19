@@ -1,6 +1,6 @@
 # Alinea
 
-> Alinea es una app gratuita y de código abierto (GPL-3.0) para alinear enlaces inalámbricos punto a punto de cualquier marca guiándose por el sonido. Encuentra las antenas en la red local, lee la señal en dBm de la antena que mide y el móvil pita más rápido y más agudo cuanto mejor es la señal. Para Windows 10/11 y macOS 11 o posterior. Interfaz en español. Versión __VERSION__ (beta), actualizada el __FECHA__.
+> Alinea es una app gratuita y de código abierto (GPL-3.0) para alinear enlaces inalámbricos punto a punto de cualquier marca guiándose por el sonido. Encuentra las antenas en la red local, lee la señal en dBm de la antena que mide y el móvil pita más rápido y más agudo cuanto mejor es la señal. Para Windows 10/11 y macOS 13 o posterior. Interfaz en español. Versión __VERSION__ (beta), actualizada el __FECHA__.
 
 ## Datos clave
 

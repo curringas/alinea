@@ -58,7 +58,8 @@ Se publica en **https://alinea.palabrea.com**. El destino de `rsync` se configur
 `nucleo/internal/catalogo/catalogo.go`). La tabla de marcas de la web y la lista de `llms.txt` se
 generan desde el mismo catálogo al publicar (`scripts/preparar-web.py`).
 
-La misma clave firma también `descargas/actualizacion.json`, de la que dependen las
+Para comprobar una firma publicada: `go run ./cmd/alinea-catalogo verificar <archivo>` (desde
+`nucleo/`). La misma clave firma también `descargas/actualizacion.json`, de la que dependen las
 actualizaciones con un clic (ver `docs/OPERACION.md`).
 
 La clave privada está en `~/.config/alinea/catalogo-privada.key` (0600; **no** va al repo; otra

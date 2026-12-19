@@ -1,7 +1,7 @@
 #!/bin/bash
 # Construye "Alinea" en ../build/.
 # Uso: ./mac/construir.sh   ·   Abrir: open build/Alinea.app   ·   Instalar: ./mac/instalar.sh
-# Genera también build/windows/alinea.exe (Windows provisional: se abre en el navegador).
+# Genera también build/windows/alinea.exe y, con makensis, el instalador de Windows.
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 RAIZ="$DIR/.."
@@ -26,8 +26,13 @@ cp "$DIR/Info.plist" "$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $VERSION" "$APP/Contents/Info.plist"
 cp "$DIR/icono.svg" "$DIR/app.icns" "$DIR/icon_1024.png" "$APP/Contents/Resources/"
 cp "$OUT/nucleo/alinea-nucleo" "$APP/Contents/MacOS/alinea-nucleo"
-swiftc "$DIR/main.swift" -O -o "$APP/Contents/MacOS/Alinea" \
-  -framework Cocoa -framework WebKit -framework CoreLocation -framework CoreWLAN
+# Ventana universal (Apple Silicon e Intel) desde macOS 13, el mínimo del núcleo Go. Sin -target,
+# swiftc compila solo para este Mac y su versión de macOS, y la app no abre en Macs más antiguos.
+for ARQ in arm64 x86_64; do
+  swiftc "$DIR/main.swift" -O -target "$ARQ-apple-macos13" -o "$OUT/nucleo/Alinea-$ARQ" \
+    -framework Cocoa -framework WebKit -framework CoreLocation -framework CoreWLAN
+done
+lipo -create -output "$APP/Contents/MacOS/Alinea" "$OUT/nucleo/Alinea-arm64" "$OUT/nucleo/Alinea-x86_64"
 
 # 3) Firma: certificado propio gratuito «Alinea» si existe (mac/crear-certificado.sh);
 #    si no, ad-hoc (cada reconstrucción vuelve a pedir el permiso de Red local).

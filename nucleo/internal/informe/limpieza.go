@@ -64,9 +64,16 @@ func NuevoLimpiador(secretos map[string]string) *Limpiador {
 }
 
 var (
-	reIPv4    = regexp.MustCompile(`\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b`)
-	reIPv6    = regexp.MustCompile(`\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\b`)
-	reMAC     = regexp.MustCompile(`\b[0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5}\b`)
+	reIPv4 = regexp.MustCompile(`\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b`)
+	// IPv6 abreviada (con «::», p. ej. fe80::1 o ::ffff:1) o completa.
+	reIPv6 = regexp.MustCompile(`\b(?:[0-9a-fA-F]{1,4}:){1,7}:[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){0,6}\b` +
+		`|(?:^|[^0-9A-Za-z:])::[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){0,6}\b` +
+		`|\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\b`)
+	// MAC con «:» o «-», con puntos (0011.22aa.bbcc) o seguida (001122aabbcc, si mezcla cifras y letras).
+	reMAC = regexp.MustCompile(`\b[0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5}\b` +
+		`|\b[0-9a-fA-F]{4}\.[0-9a-fA-F]{4}\.[0-9a-fA-F]{4}\b|\b[0-9a-fA-F]{12}\b`)
+	reCifra   = regexp.MustCompile(`[0-9]`)
+	reLetraHx = regexp.MustCompile(`[a-fA-F]`)
 	reToken   = regexp.MustCompile(`\b[0-9a-fA-F]{24,}\b|\b[A-Za-z0-9+/_-]{32,}={0,2}`)
 	reCookie  = regexp.MustCompile(`([A-Za-z0-9_.-]+)=([^;\s|,]+)`)
 	reMarcado = regexp.MustCompile(`^<[^<>]+>$`)
@@ -114,14 +121,25 @@ func (l *Limpiador) Texto(s string) string {
 	for _, r := range l.reemplazos {
 		s = reemplazarValor(s, r[0], r[1])
 	}
-	s = reMAC.ReplaceAllStringFunc(s, func(v string) string { return l.marcador(l.macs, "mac", strings.ToLower(v)) })
+	s = reMAC.ReplaceAllStringFunc(s, func(v string) string {
+		if len(v) == 12 && !(reCifra.MatchString(v) && reLetraHx.MatchString(v)) {
+			return v // 12 cifras seguidas (fechas, contadores) o una palabra: no es una MAC
+		}
+		return l.marcador(l.macs, "mac", strings.ToLower(v))
+	})
 	s = reIPv4.ReplaceAllStringFunc(s, func(v string) string {
 		if strings.HasPrefix(v, "0.") || v == "255.255.255.0" || strings.HasPrefix(v, "255.") {
 			return v // máscaras y similares no identifican a nadie
 		}
 		return l.marcador(l.ips, "ip", v)
 	})
-	s = reIPv6.ReplaceAllStringFunc(s, func(v string) string { return l.marcador(l.ips, "ip", strings.ToLower(v)) })
+	s = reIPv6.ReplaceAllStringFunc(s, func(v string) string {
+		pre := ""
+		if i := strings.Index(v, "::"); i == 1 && !strings.ContainsAny(v[:1], "0123456789abcdefABCDEF") {
+			pre, v = v[:1], v[1:] // el carácter de delante que sirvió de límite se conserva
+		}
+		return pre + l.marcador(l.ips, "ip", strings.ToLower(v))
+	})
 	s = reToken.ReplaceAllStringFunc(s, func(v string) string {
 		if !strings.ContainsAny(v, "0123456789") || strings.Count(v, "-")+strings.Count(v, "/") > 3 {
 			return v // texto normal largo (p. ej. «application/x-www-form-urlencoded»), no un token

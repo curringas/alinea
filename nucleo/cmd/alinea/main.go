@@ -1,9 +1,10 @@
 // alinea: núcleo de Alinea. Sirve la interfaz web y la API local.
 //
-//	alinea [--puerto 8101] [--navegador] [--ssid-archivo RUTA] [--catalogo-url URL]
+//	alinea [--puerto 8101] [--navegador] [--datos DIR] [--catalogo-url URL] [--borrar-datos] …
 //
-// En Mac lo lanza la ventana nativa. En Windows (provisional) o para desarrollar, se
-// arranca solo con --navegador y abre la interfaz en el navegador.
+// En Mac lo lanza la ventana nativa (mac/main.swift). En Windows abre su propia ventana
+// (WebView2). Para desarrollar: --navegador abre la interfaz en el navegador. Todas las opciones:
+// docs/OPERACION.md.
 package main
 
 import (

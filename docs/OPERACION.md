@@ -18,6 +18,10 @@ internet, la app funciona igual.
 | `api/token.php` + `api/informe.php` | al enviar un informe (botón o automático) | informes de fallos y de conexión | `internal/informe/`, `internal/servidor/informes*.go` |
 | `api/uso.php` | al arrancar y como mucho una vez al día | aviso de uso anónimo | `internal/servidor/uso.go` |
 
+En `version.json`, el campo `faltan` lista descargas que aún no están subidas; si no está vacío, la
+app no avisa de la versión. La interfaz local tiene además `POST /catalogo/actualizar`, que fuerza la
+descarga del catálogo sin esperar un día (ninguna pantalla lo usa; sirve para pruebas).
+
 ### Informes automáticos (desde 0.2.11)
 
 - Se envían solos: **al no encontrar antenas**, **al no reconocer la marca** de una IP puesta a
@@ -60,7 +64,7 @@ El servidor de la app solo envía informes automáticos y avisos de uso si tiene
 | `--catalogo-url ""` | no descargar catálogos (solo el incluido en la app) |
 | `--actualizacion-url ""` | no mirar si hay versión nueva (ni actualizar) |
 | `--navegador` / `--ventana` | abrir la interfaz en el navegador / en ventana propia (Windows) |
-| `--ssid-archivo` | archivo con el nombre de la Wi-Fi (lo escribe la ventana del Mac) |
+| `--ssid-archivo` (o variable `MEDIDOR_SSID_FILE`) | archivo con el nombre de la Wi-Fi (lo escribe la ventana del Mac) |
 | `--borrar-datos` | borrar contraseñas guardadas y carpeta de datos, y salir (desinstalador) |
 | `ALINEA_ACTUALIZACION_URL` (variable) | otra web de versiones, para probar actualizaciones |
 
@@ -71,6 +75,8 @@ El servidor de la app solo envía informes automáticos y avisos de uso si tiene
 | Carpeta de datos | `~/Library/Application Support/Alinea/` | `%AppData%\Alinea\` |
 | Contraseñas de las antenas | Llavero, servicio «Alinea» | Administrador de credenciales, `Alinea/<ip>` |
 | Caché de la ventana | (la de WKWebView) | `%LocalAppData%\Alinea\WebView2\` |
+| Elección de privacidad del instalador | — | `%ProgramData%\Alinea\informes-automaticos` (común al equipo; desde 0.2.16) |
+| Nombre de la Wi-Fi (lo escribe la ventana) | `$TMPDIR/alinea_ssid.txt` | — |
 
 Dentro de la carpeta de datos:
 
@@ -78,7 +84,7 @@ Dentro de la carpeta de datos:
 |---|---|
 | `catalogo.json`, `catalogo.json.sig` | último catálogo descargado y aceptado |
 | `ultima-comprobacion` | cuándo se miró el catálogo por última vez |
-| `informes-automaticos` | `no` si el usuario los desactivó (si no existe o dice `si`, activados) |
+| `informes-automaticos` | `no` si el usuario los desactivó en la app (si no existe, vale lo marcado al instalar en Windows; si tampoco hay, activados) |
 | `instalacion` | número al azar de la instalación (aviso de uso) |
 | `ultimo-aviso` | fecha del último aviso de uso enviado |
 
@@ -88,7 +94,9 @@ esta carpeta.
 ## 3. Actualizar con un clic (desde 0.2.13)
 
 1. La app ve en `version.json` que hay una versión más nueva y enseña **«Actualizar ahora»** (en el
-   aviso de la pantalla de inicio y en «Acerca de»), si en ese ordenador se puede.
+   aviso de la pantalla de inicio y en «Acerca de»), si en ese ordenador se puede: en Windows, solo
+   la app instalada en Archivos de programa (desde 0.2.16; la **portable** ofrece «Descargar»); en el
+   Mac, abierta desde su icono y con permiso para escribir en su carpeta.
 2. Al pulsarlo descarga `actualizacion.json` y su firma, y **comprueba la firma** (ed25519, misma
    clave pública que el catálogo: `catalogo.ClavePublica`).
 3. Descarga el archivo de su sistema y **comprueba tamaño y huella SHA-256** contra los firmados. Si
@@ -127,7 +135,8 @@ Así se probó en el Mac la 0.2.13 (de 0.2.12 a 0.2.13, sustitución y reapertur
   usuarios, con acceso en el menú Inicio y, opcionalmente, en el escritorio.
 - Páginas: bienvenida, componentes (app; **regla del cortafuegos** para el móvil, solo red local;
   icono del escritorio), **Privacidad** (desde 0.2.15: qué envía y casilla para desactivarlo, la pide
-  SignPath),
+  SignPath; desde 0.2.16 la elección se guarda en `%ProgramData%\Alinea`, común al equipo, para
+  que valga aunque el permiso lo diera otra cuenta),
   instalación y fin («Abrir Alinea ahora», sin permisos de administrador).
 - Con `/S` (actualización desde la app): sin ventanas, sin tocar la privacidad ni el icono del
   escritorio, y vuelve a abrir la app al terminar.
@@ -138,6 +147,7 @@ Así se probó en el Mac la 0.2.13 (de 0.2.12 a 0.2.13, sustitución y reapertur
   borra (y la caché) son los de esa cuenta, no los del usuario. La caché se borra desde 0.2.15
   (antes apuntaba a la carpeta común).
 - **Versión portable** (`Alinea-Windows.zip`): solo `Alinea.exe`, sin instalar; se quita borrándolo.
+  No se actualiza con un clic (ofrece «Descargar»).
 - `Alinea.exe` lleva información de versión (producto «Alinea», versión de `VERSION`), generada por
   `nucleo/windows/generar-recursos.sh` (goversioninfo) en cada compilación, con el manifiesto y el
   icono (grupo de icono 2, el que usa la ventana).
@@ -174,8 +184,10 @@ documentación al día (lo cambiado reflejado en estos documentos, y §12 Pendie
    **Con SignPath activo:** `gh workflow run windows.yml`, aprobar en SignPath las dos firmas (el
    `.exe` y el instalador) y `./scripts/publicar-web.sh --descargas --windows-github`.
 4. Reinstalar la app del Mac (`./mac/instalar.sh`) y reiniciarla.
-5. Comprobar: `curl -s https://alinea.palabrea.com/descargas/version.json` y que la firma de
-   `actualizacion.json` es válida (ver la sección 3).
+5. Comprobar: `curl -s https://alinea.palabrea.com/descargas/version.json`, y descargar
+   `descargas/actualizacion.json` y su `.sig` y pasar
+   `cd nucleo && go run ./cmd/alinea-catalogo verificar <ruta>/actualizacion.json` (debe decir
+   «Firma válida»).
 
 Qué hace `scripts/publicar-web.sh`:
 
@@ -213,8 +225,8 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
   - `private/limite/`, `private/usados/`: límites de envío (huella de IP con sal diaria, se borra con el
     primer envío de cada día) y tokens ya usados.
 - Cada informe llega también por correo, con el detalle adjunto.
-- El servidor web guarda su propio registro de visitas (con IP) unos días, como cualquier hosting; la
-  web lo dice en «Privacidad».
+- El servidor web guarda su propio registro de visitas (con IP) unas dos semanas (`log/`, un archivo
+  por día), como cualquier hosting; la web lo dice en «Privacidad».
 - `.htaccess`: sin listado de carpetas (`Options -Indexes`), sin caché para HTML/JSON/firma y para
   las descargas (`.zip`, `.exe`), caché de un día para imágenes, texto en UTF-8.
 

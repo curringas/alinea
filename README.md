@@ -24,7 +24,7 @@ mejor es la señal, en el ordenador o en el móvil, para alinear en lo alto del 
 **[Web de Alinea](https://alinea.palabrea.com)** (con instrucciones paso a paso) o la
 **[última versión en GitHub](https://github.com/curringas/alinea/releases/latest)**:
 `Alinea-Instalador.exe` (Windows 10 y 11; también `Alinea-Windows.zip`, versión portable) y
-`Alinea-Mac.zip` (macOS, Apple Silicon e Intel).
+`Alinea-Mac.zip` (macOS 13 o posterior, Apple Silicon e Intel).
 Versión **beta**: la primera vez Windows y macOS avisan porque la app no lleva firma de pago;
 en la web se explica cómo abrirla.
 

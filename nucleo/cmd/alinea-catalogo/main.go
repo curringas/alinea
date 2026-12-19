@@ -4,6 +4,7 @@
 //	alinea-catalogo validar <catalogo.json>
 //	alinea-catalogo firmar  <catalogo.json> escribe <catalogo.json>.sig
 //	alinea-catalogo firmar-archivo <archivo> firma cualquier archivo (p. ej. actualizacion.json)
+//	alinea-catalogo verificar <archivo>      comprueba <archivo>.sig con la clave pública de la app
 //
 // La clave privada se lee del archivo indicado en ALINEA_CATALOGO_CLAVE_ARCHIVO o, si no,
 // de ~/.config/alinea/catalogo-privada.key. Nunca va al repositorio.
@@ -53,13 +54,15 @@ func main() {
 		firmar(true)
 	case "firmar-archivo":
 		firmar(false)
+	case "verificar":
+		verificar()
 	default:
 		uso()
 	}
 }
 
 func uso() {
-	fmt.Fprintln(os.Stderr, "uso: alinea-catalogo claves | validar <catalogo.json> | firmar <catalogo.json> | firmar-archivo <archivo>")
+	fmt.Fprintln(os.Stderr, "uso: alinea-catalogo claves | validar <catalogo.json> | firmar <catalogo.json> | firmar-archivo <archivo> | verificar <archivo>")
 	os.Exit(2)
 }
 
@@ -131,4 +134,20 @@ func firmar(esCatalogo bool) {
 		fallo("%v", err)
 	}
 	fmt.Println("Firmado:", ruta+".sig")
+}
+
+// verificar comprueba la firma de un archivo publicado (catálogo o actualizacion.json) con la
+// clave pública que llevan las apps.
+func verificar() {
+	ruta, datos := leerArchivo()
+	f, err := os.ReadFile(ruta + ".sig")
+	if err != nil {
+		fallo("No encuentro la firma %s.sig: %v", ruta, err)
+	}
+	pub, _ := base64.StdEncoding.DecodeString(catalogo.ClavePublica)
+	sig, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(f)))
+	if err != nil || !ed25519.Verify(ed25519.PublicKey(pub), datos, sig) {
+		fallo("Firma NO válida: %s", ruta)
+	}
+	fmt.Println("Firma válida:", ruta)
 }
