@@ -64,7 +64,7 @@ Java/Swift, que es lo que vigilan las tiendas.
 | | Android | iOS |
 |---|---|---|
 | Tienda | Google Play | App Store |
-| Cuenta | Personal nueva: **25 $ una vez**. Las cuentas personales creadas después del 13‑11‑2023 deben hacer una **prueba cerrada con 12 testers durante 14 días seguidos** antes de publicar. Una cuenta de organización no, pero pide D‑U‑N‑S (no hay empresa). | Cuenta de Apple Developer de un colaborador, ya pagada (99 $/año). Aparecerá **su nombre como vendedor**. Hay que darnos acceso en App Store Connect (rol Admin o App Manager). |
+| Cuenta | Probablemente la **cuenta de Google Play del mismo colaborador** (ya pagada; aparecería su nombre de desarrollador; hay que darnos acceso en Play Console). Si es **personal y se creó después del 13‑11‑2023**, exige una **prueba cerrada con 12 testers durante 14 días seguidos** antes de publicar; si es anterior o de organización, no. Alternativa: cuenta personal nueva (25 $ una vez, con los 12 testers). | Cuenta de Apple Developer de un colaborador, ya pagada (99 $/año). Aparecerá **su nombre como vendedor**. Hay que darnos acceso en App Store Connect (rol Admin o App Manager). |
 | Alternativas sin coste | **APK firmado en la web** (descarga directa) y **F‑Droid** (gratis, compila desde el código; encaja con la GPL). | Ninguna para el público general (TestFlight para pruebas). |
 | Revisión | Automática + manual; justificar tráfico en claro y servicio en primer plano. | Manual; justificar Red local, audio en segundo plano y que no es una herramienta de intrusión (solo lee la señal de antenas del usuario con sus credenciales). Etiquetas de privacidad: declarar informes técnicos y aviso de uso. |
 
@@ -99,8 +99,8 @@ Estimación de trabajo (orientativa): prueba de concepto con `gomobile` y WebVie
 4. **iOS** con la cuenta del colaborador: TestFlight y después App Store.
 5. Web y documentación: botones de Google Play / App Store, y «Con ordenador o solo con el móvil».
 
-**Decisiones pendientes:** cuenta de Google Play (personal nueva, 25 $, con 12 testers) o solo APK +
-F‑Droid al principio; quién aparece como vendedor en la App Store (el colaborador) y si eso encaja con
+**Decisiones pendientes:** confirmar el tipo y la fecha de alta de la cuenta de Google Play del
+colaborador (decide si hacen falta los 12 testers), o solo APK + F‑Droid al principio; quién aparece como vendedor en la App Store (el colaborador) y si eso encaja con
 cómo se presenta el proyecto; y conseguir los móviles de prueba.
 
 Fuentes: [Google Play, requisito de prueba cerrada](https://support.google.com/googleplay/android-developer/answer/14151465);
