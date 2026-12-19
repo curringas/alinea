@@ -37,7 +37,7 @@ Todos los responsables usan verificación en dos pasos en GitHub y en SignPath.
 
 Alinea envía informes técnicos automáticos (sin contraseñas, cookies, direcciones IP ni MAC) y un
 aviso de uso anónimo al día a `alinea.palabrea.com`, para mejorar la app. El instalador lo explica
-en su página «Privacidad» y deja desactivarlo; también se puede desactivar en cualquier momento en el
+en su página «Privacidad» (desde la versión 0.2.15) y deja desactivarlo; también se puede desactivar en cualquier momento en el
 pie de la ventana de la app. Política completa: <https://alinea.palabrea.com/#privacidad>.
 
 La app también consulta `alinea.palabrea.com` para avisar de versiones nuevas, actualizarse cuando

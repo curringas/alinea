@@ -85,7 +85,7 @@ Function PaginaPrivacidad
   !insertmacro MUI_HEADER_TEXT "Privacidad" "Qué envía Alinea y cómo desactivarlo"
   nsDialogs::Create 1018
   Pop $0
-  ${NSD_CreateLabel} 0 0 100% 96u "Para mejorar la app, Alinea envía a alinea.palabrea.com:$\r$\n$\r$\n•  Informes técnicos cuando no encuentra o no reconoce una antena y al conectar con ella: las respuestas de la antena, sin contraseñas, cookies ni direcciones IP.$\r$\n$\r$\n•  Una vez al día, un aviso de uso: un número al azar de esta instalación, la versión de Alinea y el sistema.$\r$\n$\r$\nNo envía nada más. Puedes cambiarlo cuando quieras en el pie de la ventana de Alinea."
+  ${NSD_CreateLabel} 0 0 100% 96u "Para mejorar la app, Alinea envía a alinea.palabrea.com:$\r$\n$\r$\n•  Informes técnicos cuando no encuentra o no reconoce una antena y al conectar con ella: versiones, tipo de conexión y respuestas de la antena, sin contraseñas, cookies, direcciones IP ni MAC.$\r$\n$\r$\n•  Una vez al día, un aviso de uso: un número al azar de esta instalación, la versión de Alinea, el sistema y la versión de la lista de marcas.$\r$\n$\r$\nAdemás consulta la web para avisar de versiones nuevas y actualizar la lista de marcas. Puedes cambiarlo cuando quieras en el pie de la ventana de Alinea."
   Pop $0
   ${NSD_CreateCheckbox} 0 100u 100% 14u "Enviar informes automáticos y el aviso de uso (recomendado)"
   Pop $CasillaInformes
@@ -214,9 +214,12 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Alinea.lnk"
   Delete "$DESKTOP\Alinea.lnk"
-  ; Caché de la ventana (WebView2). Los datos solo se han borrado si se ha dicho que sí arriba.
+  ; Caché de la ventana (WebView2), en la carpeta del usuario (no en la común). Los datos solo se
+  ; han borrado si se ha dicho que sí arriba.
+  SetShellVarContext current
   RMDir /r "$LOCALAPPDATA\Alinea\WebView2"
   RMDir "$LOCALAPPDATA\Alinea"
+  SetShellVarContext all
   nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name=all program="$INSTDIR\Alinea.exe"'
   DeleteRegKey HKLM "${CLAVE_DESINST}"
   DeleteRegKey HKLM "Software\Alinea"

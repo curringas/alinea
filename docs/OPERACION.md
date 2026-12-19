@@ -14,7 +14,7 @@ internet, la app funciona igual.
 |---|---|---|---|
 | `descargas/version.json` | al arrancar y cada 6 h | aviso «Hay una versión nueva» (todas las versiones desde la 0.2.1) | `internal/actualizacion/actualizacion.go` |
 | `descargas/actualizacion.json` + `.sig` | al pulsar «Actualizar ahora» | descarga comprobada (0.2.13 o posterior) | `internal/actualizacion/instalar*.go` |
-| `catalogo/catalogo.json` + `.sig` | como mucho una vez al día | marcas nuevas o corregidas sin sacar versión | `internal/catalogo/catalogo.go` |
+| `catalogo/catalogo.json` + `.sig` | al arrancar y cada 6 h, si ha pasado un día desde la última vez | marcas nuevas o corregidas sin sacar versión | `internal/catalogo/catalogo.go` |
 | `api/token.php` + `api/informe.php` | al enviar un informe (botón o automático) | informes de fallos y de conexión | `internal/informe/`, `internal/servidor/informes*.go` |
 | `api/uso.php` | al arrancar y como mucho una vez al día | aviso de uso anónimo | `internal/servidor/uso.go` |
 
@@ -23,28 +23,46 @@ internet, la app funciona igual.
 - Se envían solos: **al no encontrar antenas**, **al no reconocer la marca** de una IP puesta a
   mano, y **al conectar** con una antena (bien, mal o marca sin lectura). No se envían al pedir la
   contraseña ni al tocar el punto de acceso: son pasos normales.
-- Uno por motivo y marca, **como mucho 3 cada vez que se abre la app** (el receptor admite 5 al día
+- Uno por motivo y marca, **como mucho 3 cada vez que arranca el núcleo** (al abrir la app y, en el
+  Mac, también con ↻ Reiniciar; el receptor admite 5 al día
   por red y 60 por hora en total).
 - Mismo contenido que el botón «Enviar informe»: versión, sistema, catálogo, tipo de conexión y las
   últimas 60 peticiones a las antenas, **limpias** (contraseñas y sus derivados, cookies, tokens,
   IPs y MACs cambiados por marcadores `<ip-1>`, `<token-1>`…).
 - Tipo `automatico`: el correo llega como **«[Alinea] Informe automático · <motivo> · <marca>»**.
 - Se activan por defecto y la app lo dice en el pie de la ventana, con **Desactivar**. El
-  instalador de Windows tiene además una página «Privacidad» con una casilla.
+  instalador de Windows tiene además, desde 0.2.15, una página «Privacidad» con una casilla.
 
 ### Aviso de uso (desde 0.2.12)
 
 - Un número al azar por instalación (`instalacion`, 16 hexadecimales), la versión, el sistema y la
-  versión del catálogo. Sin IP, red ni antenas. Como mucho uno al día.
+  versión del catálogo. Sin red ni antenas. Como mucho uno al día. Desde 0.2.15 va por **POST**
+  (los datos en el cuerpo, no en la dirección); 0.2.12 a 0.2.14 lo mandan por GET y el receptor
+  acepta los dos.
 - Va con el **mismo interruptor** que los informes automáticos.
-- El servidor lo guarda **sin IP** en `private/uso/AAAA-MM.jsonl`, una línea por aviso.
+- El receptor lo guarda **sin IP** en `private/uso/AAAA-MM.jsonl`, una línea por aviso. El registro
+  de visitas del servidor sí anota la IP de cada petición (ver la sección 8).
 - Resumen: **`./scripts/uso.sh`** (instalaciones activas hoy, en 7 y en 30 días, por sistema y
   versión, altas por semana, activas por día).
 
 ### Sin carpeta de datos no se envía nada
 
 El servidor de la app solo envía informes automáticos y avisos de uso si tiene carpeta de datos
-(`Config.Carpeta`). Las pruebas no la tienen, así que **nunca envían nada al servidor real**.
+(`Config.Carpeta`). Las pruebas no la tienen o, si la tienen, envían a un receptor falso
+(`httptest`): **nunca envían nada al servidor real**.
+
+### Opciones del núcleo (`alinea` / `alinea-nucleo`)
+
+| Opción | Para qué |
+|---|---|
+| `--puerto 8101` | puerto de la interfaz local (el proxy de captura usa el siguiente) |
+| `--datos <carpeta>` | carpeta de datos distinta de la del usuario (pruebas) |
+| `--catalogo-url ""` | no descargar catálogos (solo el incluido en la app) |
+| `--actualizacion-url ""` | no mirar si hay versión nueva (ni actualizar) |
+| `--navegador` / `--ventana` | abrir la interfaz en el navegador / en ventana propia (Windows) |
+| `--ssid-archivo` | archivo con el nombre de la Wi-Fi (lo escribe la ventana del Mac) |
+| `--borrar-datos` | borrar contraseñas guardadas y carpeta de datos, y salir (desinstalador) |
+| `ALINEA_ACTUALIZACION_URL` (variable) | otra web de versiones, para probar actualizaciones |
 
 ## 2. Datos que guarda la app en el ordenador
 
@@ -108,13 +126,17 @@ Así se probó en el Mac la 0.2.13 (de 0.2.12 a 0.2.13, sustitución y reapertur
 - Pide permiso de administrador una vez, instala en `C:\Program Files\Alinea` para todos los
   usuarios, con acceso en el menú Inicio y, opcionalmente, en el escritorio.
 - Páginas: bienvenida, componentes (app; **regla del cortafuegos** para el móvil, solo red local;
-  icono del escritorio), **Privacidad** (qué envía y casilla para desactivarlo, la pide SignPath),
+  icono del escritorio), **Privacidad** (desde 0.2.15: qué envía y casilla para desactivarlo, la pide
+  SignPath),
   instalación y fin («Abrir Alinea ahora», sin permisos de administrador).
 - Con `/S` (actualización desde la app): sin ventanas, sin tocar la privacidad ni el icono del
   escritorio, y vuelve a abrir la app al terminar.
 - **Desinstalar:** desde **Configuración › Aplicaciones** o `Desinstalar Alinea.exe`. Quita la app,
   los accesos, la regla del cortafuegos, la entrada de Configuración y la caché de la ventana, y
-  **pregunta si borrar también los datos** (botón marcado: No). Con `/S` los conserva.
+  **pregunta si borrar también los datos** (botón marcado: No). Con `/S` los conserva. Ojo: el
+  desinstalador corre como administrador; si quien da el permiso es **otra cuenta**, los datos que
+  borra (y la caché) son los de esa cuenta, no los del usuario. La caché se borra desde 0.2.15
+  (antes apuntaba a la carpeta común).
 - **Versión portable** (`Alinea-Windows.zip`): solo `Alinea.exe`, sin instalar; se quita borrándolo.
 - `Alinea.exe` lleva información de versión (producto «Alinea», versión de `VERSION`), generada por
   `nucleo/windows/generar-recursos.sh` (goversioninfo) en cada compilación, con el manifiesto y el
@@ -144,7 +166,10 @@ documentación al día (lo cambiado reflejado en estos documentos, y §12 Pendie
 
 1. Subir `VERSION` y escribir `docs/versiones/vX.Y.Z.md` (sin ese archivo, `publicar-web.sh
    --descargas` se niega a publicar).
-2. Commit y push a `main` (sin mención a herramientas de IA; correo noreply de GitHub).
+2. Commit y push a `main` (con el correo noreply de GitHub).
+   No subas `VERSION` para publicar solo la web: sin `--descargas` el script no toca `descargas/`
+   (ni `version.json`), así que da igual, pero la versión de la web (datos estructurados,
+   `llms.txt`) mostraría un número aún no publicado.
 3. **Mientras no haya firma de Windows:** `./scripts/publicar-web.sh --descargas`.
    **Con SignPath activo:** `gh workflow run windows.yml`, aprobar en SignPath las dos firmas (el
    `.exe` y el instalador) y `./scripts/publicar-web.sh --descargas --windows-github`.
@@ -185,16 +210,17 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
   encima, fuera de la web:
   - `private/informes/`: un `.json` por informe (y las imágenes del formulario), 0600.
   - `private/uso/AAAA-MM.jsonl`: avisos de uso.
-  - `private/limite/`, `private/usados/`: límites de envío (huella de IP con sal diaria, se borra cada
-    día) y tokens ya usados.
+  - `private/limite/`, `private/usados/`: límites de envío (huella de IP con sal diaria, se borra con el
+    primer envío de cada día) y tokens ya usados.
 - Cada informe llega también por correo, con el detalle adjunto.
 - El servidor web guarda su propio registro de visitas (con IP) unos días, como cualquier hosting; la
   web lo dice en «Privacidad».
-- `.htaccess`: sin caché para HTML/JSON/firma, caché de un día para imágenes, texto en UTF-8.
+- `.htaccess`: sin listado de carpetas (`Options -Indexes`), sin caché para HTML/JSON/firma y para
+  las descargas (`.zip`, `.exe`), caché de un día para imágenes, texto en UTF-8.
 
 ## 9. Compilación en GitHub
 
-- `.github/workflows/pruebas.yml`: `nucleo/probar.sh` en cada push y pull request.
+- `.github/workflows/pruebas.yml`: `nucleo/probar.sh` en cada push a `main` y en cada pull request.
 - `.github/workflows/windows.yml`: compila `Alinea.exe` y el instalador desde el repositorio (al
   etiquetar `v*` o a mano con `gh workflow run windows.yml`). Si existe `SIGNPATH_API_TOKEN`, firma el
   `.exe`, genera el instalador con ese `.exe` y firma el instalador; cada firma espera la aprobación

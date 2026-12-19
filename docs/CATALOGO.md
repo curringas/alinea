@@ -68,5 +68,5 @@ herramienta la usa si falta la de `~/.config`.
 Si se pierde, se genera otra con `alinea-catalogo claves`, se pone la nueva clave pública en
 `catalogo.go` y hay que sacar versión de la app. **Guarda una copia en un sitio seguro.**
 
-La app comprueba como mucho una vez al día, en segundo plano; acepta el catálogo solo si la firma
+La app lo comprueba al arrancar y cada 6 h, en segundo plano, si ha pasado un día desde la última vez; acepta el catálogo solo si la firma
 es válida, el formato es compatible y la versión es mayor que la que tiene.

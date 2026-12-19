@@ -74,11 +74,11 @@ if [ $DESCARGAS = 1 ]; then
   FALTAN='[]'
   RSYNC_DESC=()
 else
-  RSYNC_DESC=(--exclude 'descargas/Alinea-*' --exclude 'descargas/actualizacion.json*')   # no borrar las ya publicadas
+  # Sin --descargas no se toca nada de descargas/: ni los archivos ni version.json (si no, las apps
+  # verían una versión nueva que aún no se puede descargar).
+  RSYNC_DESC=(--exclude 'descargas/Alinea-*' --exclude 'descargas/actualizacion.json*' --exclude 'descargas/version.json')
 fi
-printf '{"version":"%s","fecha":"%s","faltan":%s}\n' "$VERSION" "$(date +%Y-%m-%d)" "$FALTAN" > "$STAGE/descargas/version.json"
-[ $DESCARGAS = 0 ] && ssh "${DESTINO%%:*}" "test -e ${DESTINO#*:}descargas/Alinea-Mac.zip" 2>/dev/null && \
-  printf '{"version":"%s","fecha":"%s","faltan":[]}\n' "$VERSION" "$(date +%Y-%m-%d)" > "$STAGE/descargas/version.json"
+[ $DESCARGAS = 1 ] && printf '{"version":"%s","fecha":"%s","faltan":%s}\n' "$VERSION" "$(date +%Y-%m-%d)" "$FALTAN" > "$STAGE/descargas/version.json"
 
 chmod -R u=rwX,go=rX "$STAGE"
 echo "4) Subir a $DESTINO"

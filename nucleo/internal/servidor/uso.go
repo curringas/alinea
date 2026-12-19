@@ -69,10 +69,12 @@ func (s *Servidor) AvisarUso(ctx context.Context) bool {
 	q.Set("c", strconv.Itoa(s.cfg.Catalogo.Estado().Version))
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.cfg.URLInformes+"/uso.php?"+q.Encode(), nil)
+	// Por POST: los datos van en el cuerpo y no quedan en el registro de visitas del servidor.
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.cfg.URLInformes+"/uso.php", strings.NewReader(q.Encode()))
 	if err != nil {
 		return false
 	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("User-Agent", "Alinea/"+s.cfg.Version)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {

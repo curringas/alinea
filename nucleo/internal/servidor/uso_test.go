@@ -18,8 +18,10 @@ func servidorUso(t *testing.T, carpeta string) (*Servidor, *[]string) {
 	var mu sync.Mutex
 	var pedidas []string
 	rec := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
 		mu.Lock()
-		pedidas = append(pedidas, r.URL.RequestURI())
+		// método, ruta y datos del cuerpo (por POST; nada en la dirección)
+		pedidas = append(pedidas, r.Method+" "+r.URL.RequestURI()+"?"+r.PostForm.Encode())
 		mu.Unlock()
 		_, _ = w.Write([]byte(`{"ok":true}`))
 	}))
@@ -46,7 +48,7 @@ func TestAvisoDeUsoUnaVezAlDiaConElMismoIdentificador(t *testing.T) {
 		t.Fatalf("lo ha repetido el mismo día: %v", *pedidas)
 	}
 	p := (*pedidas)[0]
-	for _, q := range []string{"/uso.php?", "v=9.9.9", "s=windows", "c="} {
+	for _, q := range []string{"POST /uso.php?", "v=9.9.9", "s=windows", "c="} {
 		if !strings.Contains(p, q) {
 			t.Fatalf("falta %q en %s", q, p)
 		}

@@ -4,10 +4,12 @@
 // catálogo. No se guarda la IP ni nada de la red o las antenas del usuario.
 require __DIR__ . '/comun.php';
 
-$i = (string)($_GET['i'] ?? '');
-$v = (string)($_GET['v'] ?? '');
-$s = (string)($_GET['s'] ?? '');
-$c = (string)($_GET['c'] ?? '');
+// Desde 0.2.15 llega por POST (cuerpo); las versiones 0.2.12 a 0.2.14 lo mandan por GET.
+$p = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
+$i = (string)($p['i'] ?? '');
+$v = (string)($p['v'] ?? '');
+$s = (string)($p['s'] ?? '');
+$c = (string)($p['c'] ?? '');
 if (!preg_match('/^[0-9a-f]{16}$/', $i) || !preg_match('/^[0-9A-Za-z.+-]{1,24}$/', $v)
     || !in_array($s, ['mac', 'windows', 'linux'], true) || !preg_match('/^[0-9]{1,6}$/', $c)) {
     responder(['ok' => false], 400);

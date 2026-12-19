@@ -146,3 +146,9 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   comprobó primero contra el código anterior (fallaba) y luego contra el nuevo (pasaba).
 - **Lo que no ve JavaScript no lo ven los buscadores ni los agentes de IA:** la tabla de marcas se
   cargaba con JavaScript y quedaba vacía para ellos; ahora se escribe en el HTML al publicar.
+- **Publicar solo la web no debe anunciar versión:** `publicar-web.sh` sin `--descargas` reescribía
+  `version.json` con el número de `VERSION`; si estaba subido, las apps veían «Actualizar ahora» sin
+  nada que descargar. Ahora sin `--descargas` no toca nada de `descargas/`.
+- **Lo que se promete en la web tiene que estar ya publicado:** la página de privacidad del
+  instalador se anunció antes de sacar la versión que la llevaba. Una revisión independiente de
+  documentos frente al código (agente revisor) lo encontró.

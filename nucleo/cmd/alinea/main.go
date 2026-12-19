@@ -31,7 +31,7 @@ import (
 var Version = "0.0.0-dev"
 
 func main() {
-	puerto := flag.Int("puerto", 8101, "puerto HTTP (8101 en desarrollo; el prototipo instalado usa 8100)")
+	puerto := flag.Int("puerto", 8101, "puerto HTTP de la interfaz local")
 	ventana := flag.Bool("ventana", runtime.GOOS == "windows", "abrir la interfaz en una ventana propia (Windows: WebView2)")
 	navegador := flag.Bool("navegador", false, "abrir la interfaz en el navegador al arrancar")
 	ssid := flag.String("ssid-archivo", os.Getenv("MEDIDOR_SSID_FILE"), "archivo con el nombre de la Wi-Fi (lo escribe la ventana nativa)")
@@ -67,11 +67,14 @@ func main() {
 	if err != nil {
 		log.Fatalf("catálogo: %v", err)
 	}
-	go func() {
-		if nuevo, err := cat.ActualizarSiToca(context.Background(), false); err != nil {
-			log.Printf("actualización del catálogo: %v (sigo con el actual)", err)
-		} else if nuevo {
-			log.Printf("catálogo actualizado: %+v", cat.Estado())
+	go func() { // al arrancar y cada 6 h; ActualizarSiToca solo descarga si ha pasado un día
+		for {
+			if nuevo, err := cat.ActualizarSiToca(context.Background(), false); err != nil {
+				log.Printf("actualización del catálogo: %v (sigo con el actual)", err)
+			} else if nuevo {
+				log.Printf("catálogo actualizado: %+v", cat.Estado())
+			}
+			time.Sleep(6 * time.Hour)
 		}
 	}()
 

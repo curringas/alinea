@@ -71,9 +71,9 @@
         { "@type": "Question", "name": "¿Qué señal es buena en un enlace punto a punto?",
           "acceptedAnswer": { "@type": "Answer", "text": "La señal se mide en dBm y es negativa: cuanto más cerca de 0, mejor. Alinea usa esta escala: -63 dBm o más, excelente; de -64 a -68, buena; de -69 a -72, justa; por debajo de -72, floja." } },
         { "@type": "Question", "name": "¿Con qué antenas funciona Alinea?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Con Ubiquiti airOS (NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet) y Todaair, probadas con antenas reales, y con MikroTik RouterOS, TP-Link Pharos (CPE210, CPE510…), Cambium ePMP, EnGenius, LigoWave y Mimosa, integradas según la documentación del fabricante. La lista se actualiza sola en la app." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Con Ubiquiti airOS (NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet) y Todaair, probadas con antenas reales, y con MikroTik RouterOS, TP-Link Pharos (CPE210, CPE510…), Cambium ePMP, EnGenius, LigoWave y Mimosa, integradas según la documentación del fabricante. La lista completa se actualiza sola en la app." } },
         { "@type": "Question", "name": "¿Necesito internet para usar Alinea?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Solo hace falta que el ordenador y el móvil estén en la misma red que las antenas. Si junto a la antena no hay Wi-Fi, el ordenador puede crear una. Internet solo se usa para descargarla y actualizarla." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Solo hace falta que el ordenador y el móvil estén en la misma red que las antenas. Si junto a la antena no hay Wi-Fi, el ordenador puede crear una. Internet solo se usa para descargarla, actualizarla y, si no lo desactivas, enviar informes técnicos y el aviso de uso." } },
         { "@type": "Question", "name": "¿Alinea es gratis?",
           "acceptedAnswer": { "@type": "Answer", "text": "Sí. Es gratuita, sin publicidad y de código abierto (licencia GPL-3.0). Es un proyecto sin ánimo de lucro." } },
         { "@type": "Question", "name": "¿Alinea cambia la configuración de mi antena?",
@@ -287,8 +287,9 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
           fabricante. La <a href="#marcas">lista completa</a> se actualiza sola en la app.</p></details>
       <details><summary>¿Necesito internet para usar Alinea?</summary>
         <p>No. Solo hace falta que el ordenador y el móvil estén en la misma red que las antenas. Si junto a
-          la antena no hay Wi‑Fi, el ordenador puede crear una. Internet solo se usa para descargarla y
-          actualizarla.</p></details>
+          la antena no hay Wi‑Fi, el ordenador puede crear una. Internet solo se usa para descargarla,
+          actualizarla y, si no lo desactivas, enviar informes técnicos y el aviso de uso
+          (ver <a href="#privacidad">Privacidad</a>).</p></details>
       <details><summary>¿Alinea es gratis?</summary>
         <p>Sí. Es gratuita, sin publicidad y de <a href="https://github.com/curringas/alinea">código
           abierto</a> (licencia GPL‑3.0). Es un proyecto sin ánimo de lucro.</p></details>
@@ -344,7 +345,7 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
         <li><b>Informes técnicos</b> cuando no encuentra antenas, cuando no reconoce la marca de una
           antena y al conectar con ella: la versión de la app y del sistema, el tipo de conexión y las
           respuestas de la antena. Antes de enviarlos se quitan las <b>contraseñas, cookies, direcciones
-          IP y MAC</b>. Se envía uno por motivo, como mucho tres cada vez que abres la app.</li>
+          IP y MAC</b>. Se envía uno por motivo, como mucho tres cada vez que abres o reinicias la app.</li>
         <li><b>Un aviso de uso</b>, como mucho una vez al día: un número al azar de tu instalación, la
           versión de Alinea, el sistema (Windows o Mac) y la versión de la lista de marcas. Sirve para
           saber cuánta gente usa Alinea.</li>
@@ -352,7 +353,8 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
           con el comentario y el correo que quieras añadir.</li>
       </ul>
       <p>Los informes y el aviso de uso <b>no guardan tu dirección IP</b>. El servidor web, como
-        cualquier otro, sí la anota en su registro de visitas, que se borra a los pocos días. Los
+        cualquier otro, anota en su registro de visitas la IP de cada petición (también las de la
+        app), y ese registro se borra a los pocos días. Los
         informes llegan por correo al autor y se guardan en el servidor solo para arreglar fallos; no se comparten con nadie ni se usan para
         publicidad. Para que se borre un informe tuyo, escríbenos desde el
         <a href="#ayuda">formulario de contacto</a>.</p>
