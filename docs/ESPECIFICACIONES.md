@@ -112,7 +112,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 - Proyecto personal: **sin pagar** cuenta de Apple Developer ni certificado de Windows (Q2).
 - [ ] Mac firmada con un **certificado propio gratuito** (`mac/crear-certificado.sh`); el aviso de la primera vez («desarrollador no identificado» → Ajustes › Privacidad y seguridad › «Abrir igualmente») se explica paso a paso.
 - [ ] Actualizar la app **no** vuelve a pedir el permiso de Red local (si es posible con la firma propia; comprobar).
-- [ ] Windows sin firmar: el aviso de SmartScreen («Más información › Ejecutar de todas formas») se explica paso a paso.
+- [x] Windows sin firmar: el aviso de SmartScreen («Más información › Ejecutar de todas formas») se explica paso a paso.
 - La firma oficial se podrá añadir más adelante sin cambiar nada más.
 
 **R3. Valor objetivo** (historia 4)
@@ -125,7 +125,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 **R4. Marcas verificadas con equipo real** (historia 8)
 - [ ] Ubiquiti airOS ✅ (2026-12-16, Windows) y MikroTik RouterOS verificados con antenas reales (además de Todaair).
 - [ ] Cada adaptador de marca tiene **pruebas automáticas** contra un simulador del panel web/API (respuestas grabadas), para detectar roturas por cambios de firmware.
-- [ ] La tabla «estado por marca» de la app y de la documentación refleja si está verificada o no.
+- [ ] La tabla «estado por marca» de la app y de la documentación refleja si está verificada o no. (Web, README y `llms.txt` sí, generados del catálogo; la app todavía no lo muestra.)
 
 **R5. Lectura rápida** (historia 3)
 - [ ] Intervalo de lectura ≤1 s cuando la marca lo permite; sesión reutilizada (sin login en cada lectura).
@@ -133,10 +133,10 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 
 **R12. Catálogo de marcas actualizable** (historias 8 y 13)
 - Las marcas se describen como **recetas** (datos: cómo reconocer el panel, entrar, saber el rol y leer la señal) en un catálogo que **viaja dentro de la app**.
-- [ ] Funciona **sin internet** con el catálogo incluido o el último descargado.
-- [ ] Con internet, la app descarga un catálogo nuevo y **solo lo acepta si está firmado** (ed25519, clave privada fuera del repo); uno manipulado se rechaza.
-- [ ] Dar de alta modelos, credenciales de fábrica o corregir una marca **no requiere sacar versión** de la app.
-- [ ] Las recetas no pueden ejecutar código ni hablar con otro equipo que no sea la antena elegida.
+- [x] Funciona **sin internet** con el catálogo incluido o el último descargado.
+- [x] Con internet, la app descarga un catálogo nuevo y **solo lo acepta si está firmado** (ed25519, clave privada fuera del repo); uno manipulado se rechaza.
+- [x] Dar de alta modelos, credenciales de fábrica o corregir una marca **no requiere sacar versión** de la app.
+- [x] Las recetas no pueden ejecutar código ni hablar con otro equipo que no sea la antena elegida.
 - Detalle: `docs/disenos/2026-12-06-fase1-nucleo-go-design.md` y `docs/CATALOGO.md`.
 
 **R13. Informes y colaboración (beta)** — diseño en `docs/disenos/2026-12-06-informes-y-colaboracion-design.md` · funcionamiento y publicación en `docs/OPERACION.md`

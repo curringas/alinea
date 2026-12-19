@@ -249,12 +249,34 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 12. Pendiente
 
-- **Probar en Windows real:** «Actualizar ahora» (de 0.2.13 a una más nueva), la página de
-  Privacidad del instalador (llega en la próxima versión) y el borrado de datos al desinstalar.
-- **SignPath:** esperar la aprobación y configurarlo (sección 7).
-- **Mac:** crear el certificado propio (`mac/crear-certificado.sh`) y decidir si se paga Apple
-  Developer para notarizar.
-- **Ubiquiti:** confirmar con el informe automático que la huella nueva la reconoce al buscar.
-- **Modelo comercial** (pregunta Q3 de las especificaciones): con la GPL, lo que se cobre tendría que
-  ser un servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del
-  programa; y la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.
+Estado al 2026-12-19 (versión publicada: 0.2.15). Lo del producto (requisitos y fases) está en
+`ESPECIFICACIONES.md`; aquí, lo operativo.
+
+**Probar (lo tiene que hacer alguien con el equipo):**
+- **Windows real**, con la 0.2.14 instalada: que salga «Actualizar ahora» y pase sola a la 0.2.15
+  (primera prueba real de la actualización con un clic en Windows); después, en un Windows limpio,
+  la página Privacidad del instalador; y desinstalar diciendo Sí a borrar los datos (contraseñas y
+  caché borradas).
+- **Ubiquiti:** que con la 0.2.11 o posterior salga sola al buscar (llegará un informe automático
+  «Conecta bien · airos» con la huella).
+- **Aviso de uso por POST:** que los avisos de la 0.2.15 lleguen (`./scripts/uso.sh` a partir del
+  2026-12-20).
+
+**Esperando a terceros:**
+- **SignPath:** respuesta a la solicitud del 2026-12-19. Si aprueban, configurarlo (secciones 7 y 9);
+  si piden más datos, contestar; si rechazan, Certum o volver a pedirlo con más uso.
+- **Google y Bing:** que indexen la web; revisar Search Console (Páginas, Mejoras, Rendimiento) en un
+  par de semanas.
+
+**Decidir (Curro):**
+- **Mac:** crear el certificado propio (`mac/crear-certificado.sh`, gratis; evita que macOS vuelva a
+  pedir permisos tras cada versión) y si se paga Apple Developer (99 $/año) para notarizar.
+- **Modelo comercial** (Q3 de las especificaciones): con la GPL, lo que se cobre tendría que ser un
+  servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del programa; y
+  la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.
+- **Página en inglés:** cuando la app esté traducida (R11).
+
+**Mejoras conocidas, sin hacer:**
+- La app no dice si la marca de una antena está verificada con equipo real (la web sí).
+- Guardar una copia de la clave privada del catálogo fuera del Mac (sección 7).
+- Difusión: foros de WISP e instaladores, comunidades de Ubiquiti y MikroTik (enlaces hacia la web).
