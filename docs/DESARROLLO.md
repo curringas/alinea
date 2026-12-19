@@ -21,6 +21,8 @@ cómo se publica, versiones y certificados: **`docs/OPERACION.md`**.
 - `web-publica/` — web (con `llms.txt`, `robots.txt`, `sitemap.xml`, `og.png`) y `api/` PHP de
   informes y aviso de uso. No borrar `google2d6f2062d648b43a.html` (Search Console) ni el `.txt` de
   IndexNow.
+- `servidor/` — tareas del servidor web (recuento diario de descargas, informe mensual de uso por
+  correo); se suben a `private/scripts/` al publicar.
 - `scripts/` — `publicar-web.sh` (publicar web y versiones), `preparar-web.py` (lo usa el anterior),
   `uso.sh` (resumen de uso); `publicar.local.sh` es privado.
 - `.github/workflows/` — `pruebas.yml` y `windows.yml` (Windows compilado y, con SignPath, firmado).

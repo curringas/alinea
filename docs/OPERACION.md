@@ -203,8 +203,9 @@ Qué hace `scripts/publicar-web.sh`:
    Sin `--descargas` deja en el servidor las descargas que ya había.
 4. Sube por `rsync` a `ALINEA_WEB_DESTINO` (en `scripts/publicar.local.sh`, privado), protegiendo
    lo que crea el panel del hosting.
-5. Avisa a los buscadores con IndexNow.
-6. Con `--descargas`: etiqueta y Release en GitHub.
+5. Sube las tareas del servidor (`servidor/` → `private/scripts/`) y deja su `crontab`.
+6. Avisa a los buscadores con IndexNow.
+7. Con `--descargas`: etiqueta y Release en GitHub.
 
 Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opciones.
 
@@ -226,11 +227,27 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
   encima, fuera de la web:
   - `private/informes/`: un `.json` por informe (y las imágenes del formulario), 0600.
   - `private/uso/AAAA-MM.jsonl`: avisos de uso.
+  - `private/descargas/AAAA-MM.json`: descargas por día y tipo (sin IPs), de `contar-descargas.php`.
+  - `private/scripts/`: las tareas del servidor (de `servidor/` del repositorio; las sube
+    `publicar-web.sh`).
   - `private/limite/`, `private/usados/`: límites de envío (huella de IP con sal diaria, se borra con el
     primer envío de cada día) y tokens ya usados.
 - Cada informe llega también por correo, con el detalle adjunto.
 - El servidor web guarda su propio registro de visitas (con IP) unas dos semanas (`log/`, un archivo
   por día), como cualquier hosting; la web lo dice en «Privacidad».
+- **Tareas programadas** (`crontab` del usuario del sitio, líneas «# alinea», las deja
+  `publicar-web.sh` en cada publicación):
+  - **00:30 cada día**, `contar-descargas.php`: cuenta las descargas de ayer en el registro de
+    visitas. Un equipo cuenta una vez por archivo y día (la IP solo en memoria); fuera rastreadores,
+    herramientas y **analizadores de enlaces** (un mismo equipo que baja las tres versiones el mismo
+    día, que se cuentan aparte como «analisis»); las actualizaciones con un clic de la app (agente
+    `Alinea/…`, antes `Go-http-client`) se cuentan aparte. Con `--todo` recuenta todo el registro
+    disponible (unas dos semanas).
+  - **08:00 el día 1 de cada mes**, `informe-mensual.php`: correo «[Alinea] Uso de <mes>» al mismo
+    destino que los informes, con instalaciones activas y nuevas, sistemas, versiones, descargas,
+    actualizaciones, análisis descartados, total de GitHub e informes recibidos por tipo, motivo y
+    marca, comparado con el mes anterior. A mano: `php informe-mensual.php AAAA-MM` (envía) o con
+    `--ver` (solo en pantalla).
 - `.htaccess`: sin listado de carpetas (`Options -Indexes`), sin caché para HTML/JSON/firma y para
   las descargas (`.zip`, `.exe`), caché de un día para imágenes, texto en UTF-8.
 
@@ -257,10 +274,13 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 11. Métricas
 
+- **Correo mensual** el día 1 (sección 8): el resumen de todo lo de abajo, sin hacer nada.
 - **Uso:** `./scripts/uso.sh`.
 - **Informes:** en el correo y en `private/informes/` del servidor.
-- **Descargas:** registro de visitas del servidor (`log/`, comprimidos por día) y
-  `gh api repos/curringas/alinea/releases -q '[.[].assets[].download_count] | add'`.
+- **Descargas:** `private/descargas/` (recuento diario, desde el 2026-12-09) y
+  `gh api repos/curringas/alinea/releases -q '[.[].assets[].download_count] | add'`. El registro de
+  visitas en bruto (`log/`) trae mucho ruido: rastreadores y analizadores de enlaces que bajan las
+  tres versiones a la vez (en diciembre, 10 de 14 «descargas» lo eran).
 - **Búsquedas:** Search Console (Rendimiento, Páginas, Mejoras) y Bing Webmaster Tools.
 
 ## 12. Pendiente
@@ -278,8 +298,10 @@ Estado al 2026-12-19 (versión publicada: 0.2.16). Lo del producto (requisitos y
   local (firma propia desde la 0.2.16).
 - **Ubiquiti:** que con la 0.2.11 o posterior salga sola al buscar (llegará un informe automático
   «Conecta bien · airos» con la huella).
-- **Aviso de uso por POST:** que los avisos de la 0.2.15 lleguen (`./scripts/uso.sh` a partir del
-  2026-12-20).
+- **Aviso de uso por POST:** que los avisos de la 0.2.15 o posterior lleguen (`./scripts/uso.sh` a
+  partir del 2026-12-20).
+- **Tareas del servidor:** que `private/descargas/2026-12.json` tenga el día 19 el 20 de diciembre
+  (recuento nocturno) y que el 1 de enero llegue el correo «Uso de diciembre».
 
 **Esperando a terceros:**
 - **SignPath:** respuesta a la solicitud del 2026-12-19. Si aprueban, configurarlo (secciones 7 y 9);

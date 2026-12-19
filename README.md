@@ -73,6 +73,7 @@ actualiza sola cuando tiene internet: ver [`docs/CATALOGO.md`](docs/CATALOGO.md)
   antenas, intérprete de recetas, lectura de la señal, informes, servidor web local e interfaz.
 - `mac/` — ventana nativa de macOS (Swift) que lanza el núcleo.
 - `web-publica/` — web de descarga, receptor de informes y aviso de uso (PHP).
+- `servidor/` — tareas del servidor web (recuento de descargas e informe mensual de uso).
 - `scripts/` — publicar la web y las versiones, resumen de uso.
 - `docs/` — especificación, lecciones aprendidas, [funcionamiento y publicación](docs/OPERACION.md),
   [política de firma de código](docs/FIRMA.md), recetas por fabricante (`FIRMWARES.md`) y diseños.
