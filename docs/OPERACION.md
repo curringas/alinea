@@ -276,6 +276,15 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 - Alta en **Google Search Console** y **Bing Webmaster Tools** (2026-12-19), con el mapa del sitio
   enviado. IndexNow avisa a Bing en cada publicación.
 - Ficha de GitHub: descripción en español e inglés y temas (antenna, nanostation, dbm…).
+- **Palabras clave** (2026-12-20, a partir del autocompletado de Google): «alinear antenas punto a
+  punto», «cómo alinear antenas Ubiquiti», «alinear antenas TP-Link / MikroTik», «llevar internet a
+  otra casa», «orientar antena de internet», «airLink», «alinear con Google Maps». Cada una tiene su
+  pregunta frecuente. No se persiguen Starlink, satélite, TV ni 4G/5G (Alinea no sirve: abandonos);
+  la pregunta de la antena del operador lo dice para filtrar desde el propio resultado. Ni consejos de
+  compra («antena para 5 km»). Para ver cómo se busca: Search Console (Rendimiento → Consultas),
+  Investigación de palabras clave de Bing, Planificador de palabras clave de Google Ads y Google Trends.
+- **Favicon:** `favicon.ico`, `icono-192.png` y `apple-touch-icon.png` además de `icono.svg`
+  (Google tarda semanas en cambiar el icono y el nombre del sitio en los resultados).
 
 ## 11. Métricas
 
@@ -338,3 +347,7 @@ Estado al 2026-12-20 (versión publicada: 0.2.17). Lo del producto (requisitos y
 - La app no dice si la marca de una antena está verificada con equipo real (la web sí).
 - Guardar una copia de la clave privada del catálogo fuera del Mac (sección 7).
 - Difusión: foros de WISP e instaladores, comunidades de Ubiquiti y MikroTik (enlaces hacia la web).
+- **SEO:** a primeros de enero, mirar en Search Console qué consultas traen visitas y ajustar el título y
+  las preguntas. Después, guías cortas por marca («Cómo alinear antenas Ubiquiti», «…TP-Link CPE210»,
+  «…MikroTik»), cada una en su página. Probar con un cliente de internet rural por radio (la pregunta de
+  la web dice «en principio sí, aún no probado»).
