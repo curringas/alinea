@@ -103,6 +103,24 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 - Tamaños en `vw` se veían gigantes en el ordenador → unidad `--u: min(1vw, 0.55vh)`.
 - El audio requiere un toque del usuario («Empezar»).
 
+## App del móvil (2026-12-20)
+
+- **Los tonos graves no suenan en el altavoz de un móvil** (ni bien en el de un portátil): el aviso
+  a 200 Hz era inaudible y parecía que la app no tenía sonido. Avisos a 440 Hz o más, en onda
+  triangular (`MD.GRAVE`), y una prueba de sonido al empezar y al activar el sonido.
+- **Letra grande de Android:** una palabra que no cabe (p. ej. «Conectando…» en la barra) ensancha
+  toda la página, aunque esté tapada por otra capa. Las barras con `flex-wrap` y textos con
+  `min-width:0`; probar con `text-size-adjust:130%` en 320 px de ancho.
+- **Teclado numérico en español:** `inputmode=decimal` pone «,» en vez de «.»: convertir la coma en
+  punto al escribir una IP.
+- **iPhone con cable al Mac:** aparece una interfaz `en*` con 169.254: no tomarla por un cable de
+  red (se buscaba en esa red y no se encontraba nada). Ignorar 169.254 al elegir la red.
+- **Permiso de Red local en iOS:** se pregunta al primer escaneo, que sale vacío: hay que reintentar.
+- **Cupo de informes:** si los automáticos comparten cupo con los escritos a mano, las pruebas del
+  día gastan el cupo y el usuario no puede enviar el suyo. Cupos separados (`api/comun.php`).
+- **WebView de Android sin síntesis de voz:** se imita `speechSynthesis` con el `TextToSpeech` del
+  sistema (`/plataforma.js` y `AlineaAndroid.hablar`).
+
 ## Producto / textos
 
 - **El usuario es un novato que no conoce la red.** Mostrar la situación detectada y **dejar
