@@ -44,7 +44,10 @@ a{color:var(--tinta);text-underline-offset:3px;text-decoration-thickness:2px}
 .barra{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 20px;background:var(--fluor);
   border-bottom:var(--costura) solid var(--tinta);width:100%}
 .marca{font:800 26px/1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase;margin:0}
-.barra .estado{margin-left:auto;display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+.barra .estado{margin-left:auto;display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px;min-width:0;text-align:right}
+/* Con letra grande (ajustes del móvil) el estado baja a otra línea en vez de ensanchar la página. */
+.barra{flex-wrap:wrap;row-gap:4px}
+.barra .marca,.barra .volver,.barra .punto{flex:none}
 .punto{width:13px;height:13px;border-radius:50%;background:var(--papel);border:2px solid var(--tinta);flex:none}
 
 /* Rótulos: mayúsculas condensadas, como las etiquetas de la ropa de trabajo. */

@@ -289,10 +289,10 @@ function openSharing(){ if(inApp()) appMsg('sharing');
    g.gain.setValueAtTime(.001,a.currentTime); g.gain.exponentialRampToValueAtTime(.3,a.currentTime+.01);
    g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.08); o.start(); o.stop(a.currentTime+.09); }
  function tone(f,d){ var a=audio(); if(!a||!suena()) return; var o=a.createOscillator(), g=a.createGain();
-   o.frequency.value=f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.001,a.currentTime);
+   o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.001,a.currentTime);
    g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d); o.start(); o.stop(a.currentTime+d+.02); }
  function say(t){ if(!window.speechSynthesis||!suena()) return; try{ var u=new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=1.1; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
- function tgSonido(){ sonido=!sonido; var b=document.getElementById('bsonido'); b.className=sonido?'on':''; b.setAttribute('aria-pressed',sonido); MD.boton(b,sonido?'sonido':'silencio',sonido?'Sonido':'Silencio'); if(sonido) activarSonido(); }
+ function tgSonido(){ sonido=!sonido; var b=document.getElementById('bsonido'); b.className=sonido?'on':''; b.setAttribute('aria-pressed',sonido); MD.boton(b,sonido?'sonido':'silencio',sonido?'Sonido':'Silencio'); if(sonido){ activarSonido(); var a=audio(); if(a&&suena()) MD.notas(a,MD.PRUEBA,.1); } }
  function tgVoz(){ voz=!voz; document.getElementById('bvoz').className=voz?'on':''; document.getElementById('bvoz').setAttribute('aria-pressed',voz); if(voz) say('voz activada'); else if(window.speechSynthesis) speechSynthesis.cancel(); }
  function sonarAqui(){ sonarSiempre=true; document.getElementById('movilaviso').style.display='none'; }
  // Estado compartido con el móvil (pausa, mejor, gráfica y contador): lo lleva el núcleo.
@@ -336,7 +336,7 @@ function openSharing(){ if(inApp()) appMsg('sharing');
      MD.alerta(document.getElementById('q'),a.t);
      if(ce.textContent!==a.d) ce.textContent=a.d; ce.classList.add('avisotxt'); ce.dataset.aviso='1';
      if(nueva) MD.latir(dot,'latido');
-     if(now0-avisoTono>3000){ avisoTono=now0; tone(200,.28); }
+     if(now0-avisoTono>3000){ avisoTono=now0; tone(MD.GRAVE,.28); }
      if(voz && avisoDicho!==d.aviso){ avisoDicho=d.aviso; say(a.v); }
      return; }
    avisoDicho=''; document.getElementById('u').style.visibility='';

@@ -127,6 +127,10 @@
   M.SUBE = [784, 1046, 1318];   // nuevo mejor / reanudar
   M.BAJA = [660, 440];          // te alejas del mejor / pausa
   M.FIN = [1046, 1318, 1568, 2093];
+  // Aviso grave (sin enlace, sin conexión): 440 Hz en onda triangular. Más grave que los pitidos,
+  // pero que se oiga en el altavoz de un móvil o de un portátil (por debajo de ~400 Hz casi no suenan).
+  M.GRAVE = 440;
+  M.PRUEBA = [880, 1175];       // prueba de sonido al empezar y al activar el sonido
 
   // confirmarDoble: la primera pulsación pide confirmación en el propio botón; la segunda, en
   // menos de 4 s, ejecuta. Sirve con una mano y no depende de ventanas del sistema.

@@ -49,7 +49,7 @@
  #binforme{font-size:15px;margin-top:4px}
  .inf-caja{-webkit-user-select:text;user-select:text}   /* para poder escribir en el informe */
  /* App del móvil: botón para volver a la lista de antenas. */
- .volver{display:none;align-items:center;gap:4px;min-height:44px;padding:0 12px;margin-left:12px;background:var(--papel);border:2px solid var(--tinta);border-radius:var(--radio);font:700 16px/1 var(--texto,inherit);color:var(--tinta);cursor:pointer}
+ .volver{display:none;align-items:center;gap:4px;min-height:44px;padding:0 10px;margin-left:4px;background:var(--papel);border:2px solid var(--tinta);border-radius:var(--radio);font:700 16px/1 var(--texto,inherit);color:var(--tinta);cursor:pointer}
  .solomovil .volver{display:inline-flex}
  .solomovil .barra .estado{margin-left:auto}
 
@@ -148,8 +148,12 @@ document.addEventListener('visibilitychange',function(){ if(document.visibilityS
 function go(){document.getElementById('start').style.display='none'; keepAwake();
   // En iPhone, que el sonido salga aunque el interruptor de silencio esté puesto.
   try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
-  ac=new (window.AudioContext||window.webkitAudioContext)(); loop();}
-function tg(){sound=!sound;var b=document.getElementById('bsonido');b.className=sound?'on':'';b.setAttribute('aria-pressed',sound);MD.boton(b,sound?'sonido':'silencio',sound?'Sonido':'Silencio');}
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  try{ ac.resume(); }catch(e){}
+  MD.notas(ac,MD.PRUEBA,.1);   // prueba de sonido: si no se oye, hay que subir el volumen
+  loop();}
+function tg(){sound=!sound;var b=document.getElementById('bsonido');b.className=sound?'on':'';b.setAttribute('aria-pressed',sound);MD.boton(b,sound?'sonido':'silencio',sound?'Sonido':'Silencio');
+  if(sound&&ac){ try{ ac.resume(); }catch(e){} MD.notas(ac,MD.PRUEBA,.1); } }   // se oye que vuelve el sonido
 function tv(){voz=!voz;var b=document.getElementById('bvoz');b.className=voz?'on':'';b.setAttribute('aria-pressed',voz);
   if(!voz&&window.speechSynthesis)speechSynthesis.cancel(); else say('voz activada');}
 // Estado compartido con el ordenador (pausa, mejor, gráfica y contador): lo lleva el núcleo.
@@ -182,7 +186,7 @@ function beep(rate){ if(!sound||!ac)return;
 // Los avisos de estado (tonos graves y voz) suenan siempre, aunque «Silencio» quite los pitidos:
 // quien está en el mástil no mira la pantalla.
 function tone(f,dur){ if(!ac)return; const o=ac.createOscillator(),g=ac.createGain();
-  o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+  o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ac.destination);
   g.gain.setValueAtTime(.001,ac.currentTime); g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);
   g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur); o.start(); o.stop(ac.currentTime+dur+.02);}
 function say(t){ if(!window.speechSynthesis)return; try{ var u=new SpeechSynthesisUtterance(t);
@@ -194,7 +198,7 @@ function setConn(ok){
   var c=document.getElementById('con'), w=document.getElementById('wrap');
   if(ok){ c.textContent=''; w.classList.remove('perdido'); tone(900,.12); say(T('conectado de nuevo con el ordenador','conectado de nuevo')); }
   else{ w.classList.add('perdido'); c.classList.remove('avisotxt'); delete c.dataset.aviso;
-    tone(200,.28); say(T('se ha perdido la conexión con el ordenador','la app ha dejado de responder')); }
+    tone(MD.GRAVE,.28); say(T('se ha perdido la conexión con el ordenador','la app ha dejado de responder')); }
 }
 // Cambios que llegan del ordenador (pausa, borrar el mejor, dejar de medir): se anuncian con
 // sonido y voz, porque en el mástil el silencio no se distingue de «la señal se ha caído».
@@ -239,7 +243,7 @@ async function tick(){
      MD.alerta(document.getElementById('q'),a.t);
      fijar(ce,a.d); ce.classList.add('avisotxt'); ce.dataset.aviso='1';
      if(nueva) MD.latir(document.getElementById('dot'),'latido');
-     if(now0-avisoTono>3000){ avisoTono=now0; tone(200,.28); }
+     if(now0-avisoTono>3000){ avisoTono=now0; tone(MD.GRAVE,.28); }
      if(avisoDicho!==aviso_){ avisoDicho=aviso_; say(a.v); }
      return; }
    avisoDicho=''; document.getElementById('u').style.visibility='';
@@ -269,7 +273,7 @@ async function tick(){
      var dp=document.getElementById('dbm'); if(dp.querySelector('.buscando')) dp.textContent=MD.num(lastV);
      var cp=document.getElementById('con'); var tx=T('Comprueba que el móvil siga en la misma Wi‑Fi que el ordenador y que el ordenador no se haya dormido.','Cierra Alinea y vuelve a abrirla.')+
        (lastV!=null?' Última lectura: '+lastV+' dBm.':''); if(cp.textContent!==tx) cp.textContent=tx;
-     const now=Date.now(); if(now-last>1500){ last=now; tone(200,.1); } }   // recordatorio grave
+     const now=Date.now(); if(now-last>1500){ last=now; tone(MD.GRAVE,.1); } }   // recordatorio grave
  }
 }
 function loop(){ tick(); setInterval(tick, 400); }
