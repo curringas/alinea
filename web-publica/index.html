@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alinea: app gratis para alinear antenas punto a punto por el sonido</title>
-<meta name="description" content="Alinea antenas WiFi punto a punto (Ubiquiti, MikroTik, TP-Link, Cambium…) con el móvil y unos auriculares: pita más rápido cuanto mejor es la señal en dBm. Gratis, para Windows y Mac.">
+<title>Alinea: alinear antenas punto a punto Ubiquiti, TP-Link y más</title>
+<meta name="description" content="App gratis para alinear u orientar antenas WiFi punto a punto (Ubiquiti, TP-Link, MikroTik…) con el móvil y unos auriculares: pita más rápido cuanto mejor es la señal. Para Windows y Mac.">
 <link rel="canonical" href="https://alinea.palabrea.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#d7f500">
@@ -75,6 +75,18 @@
           "acceptedAnswer": { "@type": "Answer", "text": "La señal se mide en dBm y es negativa: cuanto más cerca de 0, mejor. Alinea usa esta escala: -63 dBm o más, excelente; de -64 a -68, buena; de -69 a -72, justa; por debajo de -72, floja." } },
         { "@type": "Question", "name": "¿Con qué antenas funciona Alinea?",
           "acceptedAnswer": { "@type": "Answer", "text": "Con Ubiquiti airOS (NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet) y Todaair, probadas con antenas reales, y con MikroTik RouterOS, TP-Link Pharos (CPE210, CPE510…), Cambium ePMP, EnGenius, LigoWave y Mimosa, integradas según la documentación del fabricante. La lista completa se actualiza sola en la app." } },
+        { "@type": "Question", "name": "¿Cómo alinear antenas Ubiquiti punto a punto (LiteBeam, NanoStation…)?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Conecta el ordenador a la red de las antenas y abre Alinea: encuentra las Ubiquiti solas y lee la señal de airOS por ti, sin tener que abrir su panel ni mirar las luces de la antena. Escanea el QR con el móvil, afloja el soporte y gira la antena escuchando: cuanto más rápido pita, mejor. Ubiquiti es una de las marcas probadas con antenas reales." } },
+        { "@type": "Question", "name": "¿Y con TP-Link (CPE210, CPE510) o MikroTik?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Se alinean igual: Alinea entra en el panel de la antena con tu usuario y contraseña y lee la señal. Están integradas según la documentación del fabricante, pero aún no se han probado con antenas reales; si algo no va, la app te deja enviar un informe para corregirlo." } },
+        { "@type": "Question", "name": "¿Cómo llevar internet a otra casa o a una nave con antenas?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Con un enlace punto a punto: dos antenas WiFi exteriores, una en cada sitio, que se vean entre sí sin obstáculos (árboles, edificios, montes). Una se configura como punto de acceso y la otra como estación, y después hay que alinearlas para que la señal sea buena. Alinea te ayuda en ese último paso." } },
+        { "@type": "Question", "name": "¿Cómo orientar la antena antes de alinearla (con Google Maps)?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Busca en Google Maps o Google Earth dónde está la otra antena y elige algo que veas en esa dirección (un edificio, un árbol, un repetidor). Apunta la antena hacia allí a ojo y apriétala lo justo para que no se caiga. Así ya hay señal, y con Alinea la afinas escuchando." } },
+        { "@type": "Question", "name": "¿Qué diferencia hay con airLink de Ubiquiti?",
+          "acceptedAnswer": { "@type": "Answer", "text": "airLink sirve para planificar: calcula sobre el mapa si dos puntos se ven y qué señal cabe esperar. Alinea sirve sobre el terreno, para orientar las antenas y conseguir esa señal. Se complementan: si Alinea marca mucha menos señal que la que calculó airLink, la antena aún no está bien alineada o hay algún obstáculo." } },
+        { "@type": "Question", "name": "¿Sirve para orientar la antena de internet que me puso mi operador?",
+          "acceptedAnswer": { "@type": "Answer", "text": "En principio sí, si es una antena WiFi exterior (Ubiquiti, TP-Link, MikroTik…) y tienes su usuario y contraseña, aunque este caso aún no lo hemos probado. Pregunta antes a tu operador: algunos no dejan moverla. Si Alinea no encuentra tu antena o no lee la señal, pulsa «Enviar informe» en la app para que lo estudiemos y la mejoremos, y escríbenos desde el formulario de contacto. No sirve para antenas 4G o 5G, de satélite (Starlink) ni de televisión." } },
         { "@type": "Question", "name": "¿Necesito internet para usar Alinea?",
           "acceptedAnswer": { "@type": "Answer", "text": "No. Solo hace falta que el ordenador y el móvil estén en la misma red que las antenas. Si junto a la antena no hay Wi-Fi, el ordenador puede crear una. Internet solo se usa para descargarla, actualizarla y, si no lo desactivas, enviar informes técnicos y el aviso de uso." } },
         { "@type": "Question", "name": "¿Alinea es gratis?",
@@ -409,6 +421,36 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
           <b>Todaair</b>, probadas con antenas reales, y con MikroTik RouterOS, TP-Link Pharos (CPE210,
           CPE510…), Cambium ePMP, EnGenius, LigoWave y Mimosa, integradas según la documentación del
           fabricante. La <a href="#marcas">lista completa</a> se actualiza sola en la app.</p></details>
+      <details><summary>¿Cómo alinear antenas Ubiquiti punto a punto (LiteBeam, NanoStation…)?</summary>
+        <p>Conecta el ordenador a la red de las antenas y abre Alinea: encuentra las Ubiquiti solas y lee
+          la señal de airOS por ti, sin tener que abrir su panel ni mirar las luces de la antena. Escanea
+          el QR con el móvil, afloja el soporte y gira la antena escuchando: cuanto más rápido pita, mejor.
+          Ubiquiti es una de las marcas probadas con antenas reales.</p></details>
+      <details><summary>¿Y con TP-Link (CPE210, CPE510) o MikroTik?</summary>
+        <p>Se alinean igual: Alinea entra en el panel de la antena con tu usuario y contraseña y lee la
+          señal. Están integradas según la documentación del fabricante, pero aún no se han probado con
+          antenas reales; si algo no va, la app te deja enviar un informe para corregirlo.</p></details>
+      <details><summary>¿Cómo llevar internet a otra casa o a una nave con antenas?</summary>
+        <p>Con un <b>enlace punto a punto</b>: dos antenas WiFi exteriores, una en cada sitio, que se vean
+          entre sí sin obstáculos (árboles, edificios, montes). Una se configura como punto de acceso y la
+          otra como estación, y después hay que alinearlas para que la señal sea buena. Alinea te ayuda en
+          ese último paso.</p></details>
+      <details><summary>¿Cómo orientar la antena antes de alinearla (con Google Maps)?</summary>
+        <p>Busca en Google Maps o Google Earth dónde está la otra antena y elige algo que veas en esa
+          dirección (un edificio, un árbol, un repetidor). Apunta la antena hacia allí a ojo y apriétala lo
+          justo para que no se caiga. Así ya hay señal, y con Alinea la afinas escuchando.</p></details>
+      <details><summary>¿Qué diferencia hay con airLink de Ubiquiti?</summary>
+        <p>airLink sirve para <b>planificar</b>: calcula sobre el mapa si dos puntos se ven y qué señal cabe
+          esperar. Alinea sirve <b>sobre el terreno</b>, para orientar las antenas y conseguir esa señal. Se
+          complementan: si Alinea marca mucha menos señal que la que calculó airLink, la antena aún no está
+          bien alineada o hay algún obstáculo.</p></details>
+      <details><summary>¿Sirve para orientar la antena de internet que me puso mi operador?</summary>
+        <p>En principio sí, si es una antena WiFi exterior (Ubiquiti, TP-Link, MikroTik…) y tienes su
+          usuario y contraseña, aunque este caso aún no lo hemos probado. Pregunta antes a tu operador:
+          algunos no dejan moverla. Si Alinea no encuentra tu antena o no lee la señal, pulsa
+          <b>«Enviar informe»</b> en la app para que lo estudiemos y la mejoremos, y
+          <a href="#ayuda">escríbenos</a>. <b>No sirve</b> para antenas 4G o 5G, de satélite (Starlink) ni de
+          televisión.</p></details>
       <details><summary>¿Necesito internet para usar Alinea?</summary>
         <p>No. Solo hace falta que el ordenador y el móvil estén en la misma red que las antenas. Si junto a
           la antena no hay Wi‑Fi, el ordenador puede crear una. Internet solo se usa para descargarla,

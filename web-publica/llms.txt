@@ -20,6 +20,14 @@ __MARCAS__
 
 Si una antena no está en la lista, la app tiene «Ayúdanos a añadir tu antena», que graba cómo funciona su panel web (sin contraseñas) para añadirla.
 
+## Casos de uso
+
+- Alinear antenas Ubiquiti punto a punto (LiteBeam, NanoStation…): las encuentra solas y lee la señal de airOS. TP-Link (CPE210, CPE510) y MikroTik se alinean igual, pero aún no se han probado con antenas reales.
+- Llevar internet a otra casa o a una nave: dos antenas WiFi exteriores que se vean entre sí; Alinea ayuda a alinearlas.
+- Orientación previa: apuntar a ojo hacia la otra antena (con Google Maps o Google Earth) y afinar con Alinea.
+- Diferencia con airLink de Ubiquiti: airLink planifica el enlace sobre el mapa; Alinea orienta las antenas sobre el terreno.
+- Antena de internet de un operador (internet rural por radio): en principio sirve si es una antena WiFi exterior y se tiene su contraseña; aún no probado. No sirve para antenas 4G/5G, satélite (Starlink) ni televisión.
+
 ## Enlaces
 
 - [Web y descargas](https://alinea.palabrea.com/): instalador de Windows, app de Mac y versión portable de Windows.
