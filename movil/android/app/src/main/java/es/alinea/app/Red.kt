@@ -59,7 +59,8 @@ class Red(context: Context) {
     }
 
     private fun ipv4(l: LinkProperties?): String? =
-        l?.linkAddresses?.map { it.address }?.firstOrNull { it is Inet4Address && !it.isLoopbackAddress }?.hostAddress
+        l?.linkAddresses?.map { it.address }
+            ?.firstOrNull { it is Inet4Address && !it.isLoopbackAddress && !it.isLinkLocalAddress }?.hostAddress
 
     @Synchronized
     fun ip(): String = elegida?.let { ipv4(redes[it]?.second) } ?: ""

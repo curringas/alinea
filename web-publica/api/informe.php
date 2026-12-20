@@ -37,7 +37,7 @@ if (!$esApp) {
 // 4) Publicidad.
 if (parece_spam($comentario . ' ' . $marca)) { responder(['ok' => false, 'error' => 'El mensaje parece publicidad y no se ha enviado.'], 400); }
 // 5) Límite de envíos (sin guardar IPs).
-if (($m = limitar()) !== null) { responder(['ok' => false, 'error' => $m], 429); }
+if (($m = limitar($esApp && ($d['tipo'] ?? '') === 'automatico')) !== null) { responder(['ok' => false, 'error' => $m], 429); }
 
 $id = date('Ymd-His') . '-' . bin2hex(random_bytes(3));
 $dir = carpeta('informes');

@@ -6,7 +6,8 @@ declare(strict_types=1);
 
 const PRIVADO = __DIR__ . '/../../private';
 const REMITENTE = 'alinea@palabrea.com';
-const MAX_POR_HUELLA_DIA = 5;
+const MAX_POR_HUELLA_DIA = 5;   // informes escritos por una persona (app o web), por conexión y día
+const MAX_AUTO_HUELLA_DIA = 10; // informes automáticos de la app: cupo aparte, no gastan el anterior
 const MAX_TOTAL_HORA = 60;
 
 function responder(array $d, int $codigo = 200): void {
@@ -60,8 +61,9 @@ function validar_token(string $t): ?string {
     return null;
 }
 
-// Límite de envíos sin guardar IPs.
-function limitar(): ?string {
+// Límite de envíos sin guardar IPs. Los automáticos llevan su propio cupo para que nunca impidan
+// enviar un informe escrito a mano (con comentario y correo).
+function limitar(bool $automatico = false): ?string {
     $dir = carpeta('limite');
     $hoy = date('Ymd');
     $salf = $dir . '/sal-' . $hoy;
@@ -70,9 +72,9 @@ function limitar(): ?string {
         file_put_contents($salf, bin2hex(random_bytes(32)));
     }
     $huella = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . file_get_contents($salf));
-    $cf = $dir . '/h-' . $huella;
+    $cf = $dir . ($automatico ? '/a-' : '/h-') . $huella;
     $n = is_file($cf) ? (int)file_get_contents($cf) : 0;
-    if ($n >= MAX_POR_HUELLA_DIA) { return 'Has enviado varios informes hoy. Inténtalo mañana, por favor.'; }
+    if ($n >= ($automatico ? MAX_AUTO_HUELLA_DIA : MAX_POR_HUELLA_DIA)) { return 'Has enviado varios informes hoy. Inténtalo mañana, por favor.'; }
     $recientes = 0;
     foreach (glob(carpeta('informes') . '/*.json') ?: [] as $f) { if (filemtime($f) > time() - 3600) { $recientes++; } }
     if ($recientes >= MAX_TOTAL_HORA) { return 'Ahora mismo hay muchos envíos. Inténtalo en un rato.'; }

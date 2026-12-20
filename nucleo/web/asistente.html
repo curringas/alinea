@@ -151,9 +151,17 @@ function notFound(){
     '<button class=btn onclick="rescan()">Reintentar escaneo</button>'+
     '<button class="btn sec" style="margin-top:10px" onclick="showManual(String())">Escribir la dirección de la antena a mano</button>'+
     '<button type=button class=link onclick="alineaInforme({pantalla:\'No encuentra antenas\'})">¿Sigue sin aparecer? Enviar informe a Alinea</button>'+
+    '<div class=sub3 id=mired></div>'+
     '<div class=demo><b>¿No tienes la antena a mano?</b> Prueba cómo funciona con una antena simulada.'+
     '<button class="btn sec" style="margin-top:10px" onclick="probarDemo()">Probar con una antena de demostración</button></div>';
+  pintarRed();
 }
+// Qué red ve el aparato: ayuda a saber si está en la misma que la antena.
+function pintarRed(){ fetch('/netstatus',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+  var e=document.getElementById('mired'); if(!e||!d.lan) return;
+  var como={wifi:' por WiFi',cable:' por cable'}[d.kind]||'';
+  e.innerHTML='He buscado en la red de '+(SOLO?'este móvil':'este ordenador')+como+': <b>'+esc(d.lan.replace(/\.\d+$/,'.x'))+'</b>. '+
+    'La antena tiene que estar en esa misma red (o escribe su dirección a mano).'; }).catch(function(){}); }
 // Modo demostración: antena simulada en el núcleo (señal que sube y baja), sin red.
 async function probarDemo(){
   paso(2);
@@ -268,7 +276,7 @@ function showManual(msg){
       '<b class=tit>Escribir la antena a mano</b>'+
       '<button type=button class=help onclick="showHelp()">'+ico('info')+'Marcas y direcciones de fábrica</button></div>'+
     '<label for=mip>Dirección de la antena (IP)</label>'+
-    '<input id=mip placeholder="p. ej. 192.168.1.20" inputmode=decimal aria-describedby=mipayuda>'+
+    '<input id=mip placeholder="p. ej. 192.168.1.20" inputmode=decimal autocomplete=off aria-describedby=mipayuda oninput="this.value=this.value.replace(/,/g,\'.\')">'+
     '<div class=ayuda id=mipayuda>Son cuatro números separados por puntos. Viene en la etiqueta o el manual de la antena; '+
       'si no la sabes, pulsa «Marcas y direcciones de fábrica».</div>'+
     '<label for=mfw>Marca de la antena</label><select id=mfw>'+opts+'</select>'+
@@ -277,12 +285,12 @@ function showManual(msg){
     '<div class=enlaces><button type=button class=link onclick="ayudarManual()">¿Tu antena no está en la lista? Ayúdanos a añadirla</button></div>';
 }
 function ayudarManual(){
-  var ip=document.getElementById('mip').value.trim(), err=document.getElementById('merr');
+  var ip=document.getElementById('mip').value.trim().replace(/,/g,'.'), err=document.getElementById('merr');
   if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ err.textContent='Escribe primero la IP de tu antena.'; err.style.display='block'; return; }
   alineaAyudar(ip, '');
 }
 async function validateManual(){
-  var ip=document.getElementById('mip').value.trim();
+  var ip=document.getElementById('mip').value.trim().replace(/,/g,'.');   // teclado en español: «,»
   var fw=document.getElementById('mfw').value;
   var err=document.getElementById('merr');
   if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ err.textContent='Escribe la dirección completa: cuatro números separados por puntos (p. ej. 192.168.1.20).'; err.style.display='block'; return; }

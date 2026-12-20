@@ -55,7 +55,9 @@ enum Red {
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
             guard getnameinfo(dir, socklen_t(dir.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 else { continue }
             let ip = String(cString: host)
-            guard esLocal(ip) else { continue }
+            // Solo redes privadas de verdad: las 169.254 son enlaces internos (p. ej. el cable con
+            // el Mac) o un cable sin servidor de direcciones, donde no hay antenas que buscar.
+            guard esLocal(ip), !ip.hasPrefix("169.254."), !ip.hasPrefix("127.") else { continue }
             if nombre == "en0" { wifi = wifi ?? ip } else { cable = cable ?? ip }
         }
         if let cable { return (cable, "cable") }

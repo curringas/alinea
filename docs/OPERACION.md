@@ -28,8 +28,8 @@ descarga del catálogo sin esperar un día (ninguna pantalla lo usa; sirve para 
   mano, y **al conectar** con una antena (bien, mal o marca sin lectura). No se envían al pedir la
   contraseña ni al tocar el punto de acceso: son pasos normales.
 - Uno por motivo y marca, **como mucho 3 cada vez que arranca el núcleo** (al abrir la app y, en el
-  Mac, también con ↻ Reiniciar; el receptor admite 5 al día
-  por red y 60 por hora en total).
+  Mac, también con ↻ Reiniciar; el receptor admite 10 automáticos al día por red, aparte de los 5
+  escritos a mano —app o web—, que los automáticos no gastan desde el 2026-12-20; y 60 por hora en total).
 - Mismo contenido que el botón «Enviar informe»: versión, sistema, catálogo, tipo de conexión y las
   últimas 60 peticiones a las antenas, **limpias** (contraseñas y sus derivados, cookies, tokens,
   IPv4 e IPv6 —también abreviadas, `fe80::1`—, MACs con `:`, `-`, puntos o seguidas si mezclan
