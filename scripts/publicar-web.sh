@@ -89,10 +89,13 @@ fi
 if [ $ANDROID = 1 ]; then
   SHA="$(git -C "$RAIZ" rev-parse HEAD)"
   RUN="$(gh run list --workflow movil.yml --commit "$SHA" --status success --json databaseId -q '.[0].databaseId' 2>/dev/null || true)"
-  if [ -n "$RUN" ]; then
-    T="$(mktemp -d)"; gh run download "$RUN" -n alinea-android -D "$T"
+  T="$(mktemp -d)"
+  if [ -n "$RUN" ] && timeout 180 gh run download "$RUN" -n alinea-android -D "$T" && ls "$T"/Alinea-*.apk >/dev/null 2>&1; then
     cp "$T"/Alinea-*.apk "$STAGE/descargas/Alinea-Android.apk"; rm -rf "$T"
     echo "  Android: compilación de GitHub $RUN"
+  elif [ -n "$RUN" ] && rm -rf "$T" && echo "  Android: no se pudo descargar de GitHub; uso el APK local" && [ -f "$RAIZ/build/android/Alinea-$VERSION.apk" ]; then
+    cp "$RAIZ/build/android/Alinea-$VERSION.apk" "$STAGE/descargas/Alinea-Android.apk"
+    echo "  Android: APK local (build/android)"
   elif [ -f "$RAIZ/build/android/Alinea-$VERSION.apk" ]; then
     cp "$RAIZ/build/android/Alinea-$VERSION.apk" "$STAGE/descargas/Alinea-Android.apk"
     echo "  Android: APK local (build/android)"
