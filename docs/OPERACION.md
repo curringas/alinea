@@ -279,7 +279,8 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 - **Palabras clave** (2026-12-20, a partir del autocompletado de Google): «alinear antenas punto a
   punto», «cómo alinear antenas Ubiquiti», «alinear antenas TP-Link / MikroTik», «llevar internet a
   otra casa», «orientar antena de internet», «airLink», «alinear con Google Maps». Cada una tiene su
-  pregunta frecuente. No se persiguen Starlink, satélite, TV ni 4G/5G (Alinea no sirve: abandonos);
+  pregunta frecuente; «WiFi» va en el título y el H1, e «internet» en la descripción (se escribe
+  siempre «WiFi», como se teclea, no «Wi‑Fi»). No se persiguen Starlink, satélite, TV ni 4G/5G (Alinea no sirve: abandonos);
   la pregunta de la antena del operador lo dice para filtrar desde el propio resultado. Ni consejos de
   compra («antena para 5 km»). Para ver cómo se busca: Search Console (Rendimiento → Consultas),
   Investigación de palabras clave de Bing, Planificador de palabras clave de Google Ads y Google Trends.
