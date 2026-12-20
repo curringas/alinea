@@ -13,7 +13,8 @@ cómo se publica, versiones y certificados: **`docs/OPERACION.md`**.
   HTTP tolerante, `catalogo` embebido + actualización firmada, `descubrimiento`, `lectura`,
   `sistema` por plataforma, `servidor`, `informe` = informes limpios + proxy de captura en el
   puerto 8102, `actualizacion` aviso de versión nueva y actualizar con un clic), `web/` (páginas
-  embebidas), `windows/` (icono, manifiesto, información de versión e instalador NSIS).
+  embebidas; aspecto común en `estilo.css`, iconos propios en `iconos.svg`, fuentes Barlow en
+  `fuentes/` con su licencia OFL: todo va dentro del núcleo y funciona sin internet), `windows/` (icono, manifiesto, información de versión e instalador NSIS).
   Pruebas: `./nucleo/probar.sh`.
 - `mac/` — ventana Swift que lanza `alinea-nucleo`. Construir: `./mac/construir.sh` (genera también
   `alinea.exe` y el instalador de Windows `Alinea-Instalador.exe`, si está `makensis`:
@@ -37,6 +38,11 @@ cómo se publica, versiones y certificados: **`docs/OPERACION.md`**.
   de sistema, **Windows primero y luego Mac**.
 - Mostrar la situación detectada y **dejar elegir**; no adivinar en silencio.
 - Nunca pedir al usuario algo que la interfaz no le deja hacer: poner el botón o automatizarlo.
+- Aspecto de la app y de la web («chaleco de obra», desde 2026-12-20): fondo claro, tinta negra,
+  bordes de 3 px y amarillo flúor **solo en lo activo**; sin degradados, sombras ni emojis; iconos de
+  `iconos.svg`. Lo esencial del medidor llega también por sonido y voz. El icono de la app está en
+  `mac/icono.svg` (y su `app.icns`/`icon_1024.png`), `nucleo/web/icono.svg`, `web-publica/icono.svg` y
+  `nucleo/windows/alinea.ico`: si se cambia, cambiar los cuatro.
 - Marcas = **recetas** (datos) en el catálogo; nada debe requerir internet para escanear o medir.
 - Marca no verificada con equipo real = «no verificada».
 - Privacidad: nada de IPs, MACs ni contraseñas en informes, registros ni en el repo; en el código

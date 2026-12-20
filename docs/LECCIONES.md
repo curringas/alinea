@@ -116,7 +116,16 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 - Una pantalla de medición tiene que **verse viva** aunque la cifra no cambie (gráfica que
   avanza, contador, latido); si no, parece congelada.
 - El estado de la medición (pausa, mejor, gráfica, contador) lo lleva el **núcleo**, no cada
-  pantalla: si no, Parar o Reiniciar en el móvil no se reflejaban en el ordenador.
+  pantalla: si no, Parar o Reiniciar (hoy «Borrar el mejor») en el móvil no se reflejaban en el ordenador.
+- **Lo que pasa en el ordenador se tiene que oír en el móvil.** Quien está en el mástil no mira: si
+  desde el ordenador se pausa, se borra el mejor o se cambia de antena y el móvil se calla, parece que
+  la señal se ha caído. El móvil lo anuncia con tono y voz aunque la voz esté apagada.
+- **Las acciones que borran trabajo piden una segunda pulsación** («Borrar el mejor», «Cambiar de
+  antena» con el móvil midiendo): con una mano en la antena, un toque por error cuesta toda la
+  alineación. Sin ventanas del sistema: el propio botón pregunta.
+- **Al sol no se leen grises ni colores sobre oscuro.** El medidor era oscuro con cifras de color:
+  ahora fondo claro, tinta negra y el color solo como relleno con texto negro. Nada de bajar la
+  opacidad para «atenuar» un estado: se oculta lo que no vale o se deja en blanco.
 - No suponer la instalación de nadie: nada de «(campo)» o «(casa)» en las etiquetas.
 - Nunca pedir algo que la interfaz no permite («recarga la pantalla» en una ventana sin botón de
   recargar): poner el botón o hacerlo automático.
