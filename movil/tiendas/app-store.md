@@ -2,7 +2,7 @@
 
 Cuenta: Apple Developer del colaborador (equipo `CR6CKJ247R`); en la tienda
 aparecerá él como vendedor. Paso a paso para publicar: [`docs/MOVIL.md`](../../docs/MOVIL.md).
-Imágenes: carpeta [`imagenes/`](imagenes/) (se regeneran con `node generar-imagenes.mjs`).
+Imágenes: carpeta [`imagenes/`](imagenes/) (pantallas reales de la app con la antena de demostración y datos de ejemplo).
 
 ## Crear la app (App Store Connect › Apps › +  › Nueva app)
 

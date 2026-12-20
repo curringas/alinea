@@ -69,6 +69,7 @@ El servidor de la app solo envía informes automáticos y avisos de uso si tiene
 | `--navegador` / `--ventana` | abrir la interfaz en el navegador / en ventana propia (Windows) |
 | `--ssid-archivo` (o variable `MEDIDOR_SSID_FILE`) | archivo con el nombre de la Wi-Fi (lo escribe la ventana del Mac) |
 | `--borrar-datos` | borrar contraseñas guardadas y carpeta de datos, y salir (desinstalador) |
+| `--movil` | probar en el navegador la interfaz de la app del móvil (un solo aparato; ver `MOVIL.md`) |
 | `ALINEA_ACTUALIZACION_URL` (variable) | otra web de versiones, para probar actualizaciones |
 
 ## 2. Datos que guarda la app en el ordenador
@@ -93,6 +94,12 @@ Dentro de la carpeta de datos:
 
 `Alinea.exe --borrar-datos` (lo usa el desinstalador de Windows) borra las contraseñas guardadas y
 esta carpeta.
+
+**App del móvil** (`MOVIL.md`): carpeta de datos privada de la app (Android: `filesDir`; iPhone:
+`Application Support/Alinea`), con los mismos archivos. Contraseñas: Android, cifradas con una clave
+del Android Keystore en las preferencias privadas `credenciales` (sin copia de seguridad); iPhone,
+Llavero, servicio `es.alinea.app.antenas`, solo en ese dispositivo. Al desinstalar la app se borra
+todo.
 
 ## 3. Actualizar con un clic (desde 0.2.13)
 
@@ -205,7 +212,11 @@ Qué hace `scripts/publicar-web.sh`:
    lo que crea el panel del hosting.
 5. Sube las tareas del servidor (`servidor/` → `private/scripts/`) y deja su `crontab`.
 6. Avisa a los buscadores con IndexNow.
-7. Con `--descargas`: etiqueta y Release en GitHub.
+7. Con `--descargas`: etiqueta y Release en GitHub (con el APK de Android si se ha subido).
+
+Con `--android` sube además `descargas/Alinea-Android.apk` (beta), el del flujo «Móvil» de GitHub
+para el commit actual o el local de `build/android/`; sin `--android` no toca el publicado. El APK no
+entra en `version.json` ni en la actualización con un clic (las apps del móvil no la tienen).
 
 Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opciones.
 
@@ -217,6 +228,8 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 | Firma de la app del Mac | Llavero de sesión del Mac del autor: certificado propio «Alinea» (creado el 2026-12-19 con `mac/crear-certificado.sh`, válido 10 años) | Desde la 0.2.16 las apps se firman con él: identidad estable entre versiones, para que macOS no vuelva a pedir permisos tras cada actualización (comprobar en la próxima). No quita el primer aviso de Gatekeeper. Solo existe en ese Mac: si se pierde, se crea otro y la identidad cambia una vez. Los certificados «Apple Development» del Llavero **no sirven** para distribuir. Sin aviso: certificado «Developer ID Application» de un equipo de pago de Apple Developer + notarización (pendiente de decidir). |
 | Firma de Windows | SignPath Foundation | **Solicitada el 2026-12-19; rechazada el 2026-12-20** por poca visibilidad pública (piden estrellas, forks, colaboradores, artículos o menciones externas y actividad sostenida; invitan a volver a pedirlo). Decisión: sin firmar por ahora y volver a pedirlo con más uso. Gratis para código abierto; editor «SignPath Foundation». Requisitos técnicos ya cumplidos: compilación en GitHub (`windows.yml`), privacidad en el instalador, políticas en la web (`#privacidad`, `#firma`) y `docs/FIRMA.md`, información de versión en el `.exe`, verificación en dos pasos. Alternativa: Certum Open Source (~69 €). Aun firmado, SmartScreen avisa hasta que la app gana reputación con las descargas. |
 | Secretos de SignPath en GitHub | Settings › Secrets and variables › Actions | Sin crear hasta que aprueben: secreto `SIGNPATH_API_TOKEN`; variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`; en SignPath, configuraciones de artefacto `exe` e `instalador`. |
+| **Firma de Android** | `~/.config/alinea/android-firma.jks` (alias `alinea`) y su contraseña en `android-firma.properties`, junto a la del catálogo (0600). En GitHub: secretos `ALINEA_ANDROID_ALMACEN_B64` y `ALINEA_ANDROID_CLAVE` (2026-12-20) | Creada el 2026-12-20 (RSA 4096, ~33 años, «CN=Alinea»). Firma el APK de la web y el AAB; se subirá a Google Play como clave de firma de la app (ver `movil/tiendas/google-play.md`). **Guardar otra copia fuera del Mac**: sin ella, el APK de la web no se puede actualizar. |
+| Firma de iPhone | Cuenta de Apple Developer del colaborador (equipo `CR6CKJ247R`), firma automática de Xcode | Desde este Mac, Xcode ya firma con su cuenta. Para que GitHub suba a TestFlight: clave de API de App Store Connect (rol Administrador) en los secretos `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_B64` (sin crear). |
 | Configuración del receptor de informes | servidor, `private/alinea-config.php` (fuera de la web) | `secreto` (firma de los tokens) y `destino` (correo que recibe los informes). |
 | Verificación de Google Search Console | `web-publica/google2d6f2062d648b43a.html` | No borrar. |
 | Clave de IndexNow | `web-publica/<clave>.txt` | Pública por diseño; no borrar. |
@@ -264,6 +277,10 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
   `.exe`, genera el instalador con ese `.exe` y firma el instalador; cada firma espera la aprobación
   manual en SignPath. Deja el artefacto `alinea-windows` (`exe/Alinea.exe`,
   `instalador/Alinea-Instalador.exe`).
+- `.github/workflows/movil.yml`: apps del móvil en cada push a `main` que toque `movil/`, `nucleo/` o
+  `VERSION`, con cada etiqueta `v*` y a mano. Android (Ubuntu): artefacto `alinea-android` con
+  `Alinea-<versión>.apk` y `.aab` firmados. iOS (macOS): comprueba que compila; con los secretos
+  `ASC_*`, firma y sube a App Store Connect con una etiqueta o con «subir_ios». Detalle: `MOVIL.md`.
 
 ## 10. Buscadores y agentes de IA
 
@@ -295,7 +312,8 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 - **Descargas:** `private/descargas/` (recuento diario, desde el 2026-12-09) y
   `gh api repos/curringas/alinea/releases -q '[.[].assets[].download_count] | add'`. El registro de
   visitas en bruto (`log/`) trae mucho ruido: rastreadores y analizadores de enlaces que bajan las
-  tres versiones a la vez (en diciembre, 10 de 14 «descargas» lo eran).
+  tres versiones a la vez (en diciembre, 10 de 14 «descargas» lo eran). Desde el 2026-12-20 se
+  cuenta también el APK de Android («android»), y el aviso de uso acepta los sistemas `android` e `ios`.
 - **Búsquedas:** Search Console (Rendimiento, Páginas, Mejoras) y Bing Webmaster Tools.
 
 ## 12. Pendiente
@@ -323,7 +341,16 @@ Estado al 2026-12-20 (versión publicada: 0.2.17). Lo del producto (requisitos y
   (recuento nocturno) y que el 1 de enero llegue solo el correo «Uso de diciembre» (el de prueba,
   enviado a mano el 2026-12-19, llegó bien).
 
+- **App del móvil** (hecha el 2026-12-20, `MOVIL.md`): probada en el emulador de Android y en el
+  simulador de iPhone contra antenas reales (busca, reconoce y lee). Falta en móviles de verdad, con un
+  enlace activo: pitar y la voz, el interruptor de silencio del iPhone, el permiso de Red local la
+  primera vez, el adaptador USB a cable de red, una WiFi sin internet (Android), el panel de la antena
+  y «Ayúdanos a añadir tu antena» dentro de la app.
+
 **Esperando a terceros:**
+- **Tiendas del móvil** (cuenta del colaborador): acceso en Play Console y en App Store Connect;
+  clave de API de App Store Connect para subir desde GitHub; luego crear las fichas con
+  `movil/tiendas/` y enviar a revisión (pasos en `MOVIL.md`).
 - **SignPath:** rechazada el 2026-12-20 por poca visibilidad pública. Volver a pedirlo cuando haya
   señales externas (estrellas, forks, menciones en foros, artículos o vídeos); va unido a la
   difusión de «Mejoras conocidas». Si aprueban, configurarlo (secciones 7 y 9).
@@ -338,15 +365,12 @@ Estado al 2026-12-20 (versión publicada: 0.2.17). Lo del producto (requisitos y
   servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del programa; y
   la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.
 - **Página en inglés:** cuando la app esté traducida (R11).
-- **App móvil sin ordenador** (viable, ver `disenos/2026-12-19-app-movil-viabilidad.md`): decidir
-  si empezar por la prueba de concepto Android; cuenta de Google Play (la del colaborador: confirmar
-  si es personal anterior al 13‑11‑2023 u organización, para no necesitar 12 testers 14 días) o solo
-  APK + F‑Droid al principio; móviles de prueba; permiso adicional de la GPL para
-  tiendas; y la publicación en iOS con la cuenta del colaborador.
+- **Google Play:** confirmar si la cuenta del colaborador es personal anterior al 13‑11‑2023 u
+  organización (si no, hacen falta 12 testers durante 14 días) y que nos dé acceso en Play Console.
 
 **Mejoras conocidas, sin hacer:**
 - La app no dice si la marca de una antena está verificada con equipo real (la web sí).
-- Guardar una copia de la clave privada del catálogo fuera del Mac (sección 7).
+- Guardar una copia de la clave privada del catálogo y de la de firma de Android fuera del Mac (sección 7).
 - Difusión: foros de WISP e instaladores, comunidades de Ubiquiti y MikroTik (enlaces hacia la web).
 - **SEO:** a primeros de enero, mirar en Search Console qué consultas traen visitas y ajustar el título y
   las preguntas. Después, guías cortas por marca («Cómo alinear antenas Ubiquiti», «…TP-Link CPE210»,

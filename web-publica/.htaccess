@@ -6,7 +6,7 @@
   <FilesMatch "\.(svg|png|jpg|ico)$">
     Header set Cache-Control "max-age=86400"
   </FilesMatch>
-  <FilesMatch "\.(zip|exe)$">
+  <FilesMatch "\.(zip|exe|apk)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
@@ -15,3 +15,6 @@ Options -Indexes
 # Texto y XML en UTF-8 (llms.txt, robots.txt, sitemap.xml): que no se rompan las tildes.
 AddDefaultCharset utf-8
 AddCharset utf-8 .txt .xml .json
+
+# App de Android: que el móvil la reconozca como instalable.
+AddType application/vnd.android.package-archive .apk

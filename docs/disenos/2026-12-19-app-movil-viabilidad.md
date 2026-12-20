@@ -1,5 +1,9 @@
 # App móvil sin ordenador: viabilidad (2026-12-19)
 
+> **Hecha el 2026-12-20** siguiendo este plan, con dos cambios: Android e iOS a la vez, y sin sonido
+> con la pantalla bloqueada (la pantalla se queda encendida). Cómo está hecha, compilar y publicar:
+> [`../MOVIL.md`](../MOVIL.md).
+
 **Objetivo:** alinear un enlace solo con el móvil, descargando Alinea desde Google Play y la App
 Store, sin ordenador. Es la fase P2 «App móvil nativa» de `ESPECIFICACIONES.md`.
 

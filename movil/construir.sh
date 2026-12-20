@@ -23,6 +23,7 @@ export ANDROID_NDK_HOME
 
 nucleo_android() {
   echo "== Núcleo para Android (gomobile)"
+  mkdir -p "$MOVIL/android/app/libs"
   cd "$MOVIL/nucleo"
   gomobile bind -target=android/arm64,android/arm,android/amd64 -androidapi 26 -javapkg es.alinea \
     -ldflags "-s -w" -trimpath -o "$MOVIL/android/app/libs/nucleo.aar" .

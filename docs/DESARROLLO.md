@@ -19,6 +19,9 @@ cómo se publica, versiones y certificados: **`docs/OPERACION.md`**.
 - `mac/` — ventana Swift que lanza `alinea-nucleo`. Construir: `./mac/construir.sh` (genera también
   `alinea.exe` y el instalador de Windows `Alinea-Instalador.exe`, si está `makensis`:
   `brew install makensis`; script en `nucleo/windows/instalador.nsi`).
+- `movil/` — apps del móvil sin ordenador ([`MOVIL.md`](MOVIL.md)): `nucleo/` (puente gomobile del núcleo),
+  `android/` (Kotlin), `ios/` (Swift, proyecto de xcodegen), `tiendas/` (fichas, imágenes y capturas de
+  Google Play y App Store). Construir: `./movil/construir.sh android|ios`.
 - `web-publica/` — web (con `llms.txt`, `robots.txt`, `sitemap.xml`, `og.png`) y `api/` PHP de
   informes y aviso de uso. No borrar `google2d6f2062d648b43a.html` (Search Console) ni el `.txt` de
   IndexNow.
@@ -26,7 +29,8 @@ cómo se publica, versiones y certificados: **`docs/OPERACION.md`**.
   correo); se suben a `private/scripts/` al publicar.
 - `scripts/` — `publicar-web.sh` (publicar web y versiones), `preparar-web.py` (lo usa el anterior),
   `uso.sh` (resumen de uso); `publicar.local.sh` es privado.
-- `.github/workflows/` — `pruebas.yml` y `windows.yml` (Windows compilado y, con SignPath, firmado).
+- `.github/workflows/` — `pruebas.yml`, `windows.yml` (Windows compilado y, con SignPath, firmado) y
+  `movil.yml` (APK/AAB firmados e iOS).
 - `docs/` — especificación, competencia, lecciones, `OPERACION.md` (funcionamiento, publicación,
   versiones y certificados), `FIRMA.md` (política de firma de código), `FIRMWARES.md` (recetas por
   marca), `CATALOGO.md` (formato de recetas, firmar y publicar), `versiones/` (notas de cada
