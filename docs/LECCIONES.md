@@ -151,6 +151,9 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   GitHub desde el repositorio, enseñar la privacidad en el instalador con opción de desactivar los
   envíos, publicar la política de firma con sus responsables, información de versión en el `.exe`,
   mencionarlo junto a las descargas y declarar binarios incrustados (aquí `WebView2Loader.dll`).
+  Y, sobre todo, **reputación pública**: la rechazaron (2026-12-20) por falta de estrellas, forks,
+  colaboradores, artículos o menciones externas, aunque todo lo técnico estaba bien. Pedirla
+  cuando el proyecto ya tenga eco fuera de GitHub, no al publicarlo.
 - **Una prueba que no falla con el código viejo no prueba nada:** la de la huella de Ubiquiti se
   comprobó primero contra el código anterior (fallaba) y luego contra el nuevo (pasaba).
 - **Lo que no ve JavaScript no lo ven los buscadores ni los agentes de IA:** la tabla de marcas se

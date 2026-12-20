@@ -215,8 +215,8 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 |---|---|---|
 | **Clave privada ed25519 del catálogo y las actualizaciones** | `~/.config/alinea/catalogo-privada.key` (0600) y copia en `secretos/` (ignorada por git) | **La más importante.** Firma `catalogo.json` y `actualizacion.json`. Si se pierde, las apps instaladas no aceptan catálogos ni actualizaciones nuevas: habría que generar otra (`alinea-catalogo claves`), cambiar `ClavePublica` y que todos instalen a mano. Guardar otra copia fuera del Mac. |
 | Firma de la app del Mac | Llavero de sesión del Mac del autor: certificado propio «Alinea» (creado el 2026-12-19 con `mac/crear-certificado.sh`, válido 10 años) | Desde la 0.2.16 las apps se firman con él: identidad estable entre versiones, para que macOS no vuelva a pedir permisos tras cada actualización (comprobar en la próxima). No quita el primer aviso de Gatekeeper. Solo existe en ese Mac: si se pierde, se crea otro y la identidad cambia una vez. Los certificados «Apple Development» del Llavero **no sirven** para distribuir. Sin aviso: certificado «Developer ID Application» de un equipo de pago de Apple Developer + notarización (pendiente de decidir). |
-| Firma de Windows | SignPath Foundation | **Solicitada el 2026-12-19.** Gratis para código abierto; editor «SignPath Foundation». Requisitos ya cumplidos: compilación en GitHub (`windows.yml`), privacidad en el instalador, políticas en la web (`#privacidad`, `#firma`) y `docs/FIRMA.md`, información de versión en el `.exe`, verificación en dos pasos. Alternativa: Certum Open Source (~69 €). Aun firmado, SmartScreen avisa hasta que la app gana reputación con las descargas. |
-| Secretos de SignPath en GitHub | Settings › Secrets and variables › Actions | Pendiente: secreto `SIGNPATH_API_TOKEN`; variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`; en SignPath, configuraciones de artefacto `exe` e `instalador`. |
+| Firma de Windows | SignPath Foundation | **Solicitada el 2026-12-19; rechazada el 2026-12-20** por poca visibilidad pública (piden estrellas, forks, colaboradores, artículos o menciones externas y actividad sostenida; invitan a volver a pedirlo). Decisión: sin firmar por ahora y volver a pedirlo con más uso. Gratis para código abierto; editor «SignPath Foundation». Requisitos técnicos ya cumplidos: compilación en GitHub (`windows.yml`), privacidad en el instalador, políticas en la web (`#privacidad`, `#firma`) y `docs/FIRMA.md`, información de versión en el `.exe`, verificación en dos pasos. Alternativa: Certum Open Source (~69 €). Aun firmado, SmartScreen avisa hasta que la app gana reputación con las descargas. |
+| Secretos de SignPath en GitHub | Settings › Secrets and variables › Actions | Sin crear hasta que aprueben: secreto `SIGNPATH_API_TOKEN`; variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`; en SignPath, configuraciones de artefacto `exe` e `instalador`. |
 | Configuración del receptor de informes | servidor, `private/alinea-config.php` (fuera de la web) | `secreto` (firma de los tokens) y `destino` (correo que recibe los informes). |
 | Verificación de Google Search Console | `web-publica/google2d6f2062d648b43a.html` | No borrar. |
 | Clave de IndexNow | `web-publica/<clave>.txt` | Pública por diseño; no borrar. |
@@ -314,8 +314,9 @@ Estado al 2026-12-20 (versión publicada: 0.2.17). Lo del producto (requisitos y
   enviado a mano el 2026-12-19, llegó bien).
 
 **Esperando a terceros:**
-- **SignPath:** respuesta a la solicitud del 2026-12-19. Si aprueban, configurarlo (secciones 7 y 9);
-  si piden más datos, contestar; si rechazan, Certum o volver a pedirlo con más uso.
+- **SignPath:** rechazada el 2026-12-20 por poca visibilidad pública. Volver a pedirlo cuando haya
+  señales externas (estrellas, forks, menciones en foros, artículos o vídeos); va unido a la
+  difusión de «Mejoras conocidas». Si aprueban, configurarlo (secciones 7 y 9).
 - **Google y Bing:** que indexen la web; revisar Search Console (Páginas, Mejoras, Rendimiento) en un
   par de semanas.
 

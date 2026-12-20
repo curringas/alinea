@@ -108,7 +108,7 @@ El catálogo de la app se acepta solo si está firmado con la clave del proyecto
 
 - [Privacidad](https://alinea.palabrea.com/#privacidad): qué envía la app y cómo desactivarlo.
 - [Política de firma de código (Code signing policy)](docs/FIRMA.md): los programas de Windows se
-  compilan en GitHub Actions desde este repositorio; firma gratuita de SignPath Foundation solicitada.
+  compilan en GitHub Actions desde este repositorio; por ahora no van firmados.
 
 ## Licencia
 

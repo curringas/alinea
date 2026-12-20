@@ -1,7 +1,10 @@
 # Política de firma de código (Code signing policy)
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/). *(Solicitado; pendiente de aprobación.)*
+**Estado:** los programas de Windows **aún no van firmados**. La firma gratuita para código
+abierto de [SignPath Foundation](https://signpath.org/) se solicitó en diciembre de 2026 y no se
+concedió porque el proyecto todavía es poco conocido; se volverá a pedir más adelante. Mientras
+tanto, la primera vez Windows muestra «Windows protegió su PC» (Más información › Ejecutar de
+todas formas). Esta política se aplicará en cuanto haya firma.
 
 ## Qué se firma
 
@@ -31,7 +34,7 @@ dependencias son de código abierto y van dentro del mismo ejecutable:
 | Revisores (revisan los cambios de cualquier otra persona antes de aceptarlos) | [curringas](https://github.com/curringas) |
 | Aprobadores (aprueban a mano cada solicitud de firma) | [curringas](https://github.com/curringas) |
 
-Todos los responsables usan verificación en dos pasos en GitHub y en SignPath.
+Todos los responsables usan verificación en dos pasos en GitHub (y la usarán en el servicio de firma).
 
 ## Privacidad
 

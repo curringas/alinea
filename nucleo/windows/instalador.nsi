@@ -85,8 +85,8 @@ Function AbrirSinPermisos
   Exec '"$WINDIR\explorer.exe" "$INSTDIR\Alinea.exe"'
 FunctionEnd
 
-; Página de privacidad: qué envía la app y una casilla para desactivarlo (lo exige la firma de
-; código de SignPath Foundation). La política completa está en la web (#privacidad).
+; Página de privacidad: qué envía la app y una casilla para desactivarlo (lo exige la firma
+; gratuita de SignPath Foundation, que se volverá a pedir). La política completa está en la web (#privacidad).
 Function PaginaPrivacidad
   !insertmacro MUI_HEADER_TEXT "Privacidad" "Qué envía Alinea y cómo desactivarlo"
   nsDialogs::Create 1018
