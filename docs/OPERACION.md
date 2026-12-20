@@ -352,9 +352,12 @@ Estado al 2026-12-20 (versión publicada: 0.2.18). Lo del producto (requisitos y
   sin `iw` (usa `update_strength.sh` de respaldo).
 
 **Esperando a terceros:**
-- **Tiendas del móvil** (cuenta del colaborador): acceso en Play Console y en App Store Connect;
-  clave de API de App Store Connect para subir desde GitHub; luego crear las fichas con
-  `movil/tiendas/` y enviar a revisión (pasos en `MOVIL.md`).
+- **App Store:** 0.2.18 enviada a revisión el 2026-12-21. GitHub ya sube las compilaciones de iPhone
+  (secretos `ASC_*` puestos; primera subida, la ejecución 11 del flujo «Móvil»). Antes de abril de
+  2027 hay que compilar con el SDK de iOS 27 (Xcode 27): cambiar la versión de Xcode en `movil.yml`
+  cuando GitHub la ofrezca.
+- **Google Play** (cuenta del colaborador): acceso en Play Console; luego crear la ficha con
+  `movil/tiendas/google-play.md` y subir el AAB (pasos en `MOVIL.md`).
 - **SignPath:** rechazada el 2026-12-20 por poca visibilidad pública. Volver a pedirlo cuando haya
   señales externas (estrellas, forks, menciones en foros, artículos o vídeos); va unido a la
   difusión de «Mejoras conocidas». Si aprueban, configurarlo (secciones 7 y 9).
