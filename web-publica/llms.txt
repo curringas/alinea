@@ -8,7 +8,7 @@
 - Para quién: personas que alinean un enlace por primera vez (sin conocimientos técnicos) y también instaladores.
 - Cómo funciona: 1) la app se abre en un ordenador conectado a la red de las antenas y las encuentra sola; 2) se escanea un código QR con el móvil, que hace de medidor; 3) se mueve la antena escuchando los pitidos (con auriculares, sin mirar la pantalla). Recuerda el mejor valor y avisa si se pierde el enlace.
 - Escala de señal que usa: -63 dBm o más, excelente; de -64 a -68, buena; de -69 a -72, justa; por debajo de -72, floja.
-- No necesita internet para medir: basta con que el ordenador y el móvil estén en la misma red que las antenas (el ordenador puede crear una Wi-Fi si no la hay).
+- No necesita internet para medir: basta con que el ordenador y el móvil estén en la misma red que las antenas (el ordenador puede crear una WiFi si no la hay).
 - No cambia la configuración de las antenas: solo lee la señal con el usuario y la contraseña que pone el usuario.
 - Precio: gratis, sin publicidad, sin ánimo de lucro.
 - Probada con antenas reales: __PROBADAS__.
