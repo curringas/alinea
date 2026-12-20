@@ -54,6 +54,7 @@ Sin configurar nada y sin jerga: paso a paso, encontrar la antena, comprobar el 
 
 QUÉ NECESITAS
 • Que el iPhone esté conectado a la red de las antenas: la WiFi de tu casa o, si en el mástil no llega, un adaptador de USB‑C o Lightning a cable de red enchufado al alimentador de la antena.
+• El iPhone tiene que tener esa WiFi allí donde vas a alinear. Si no llega hasta el mástil, déjalo abajo, donde sí llegue, y sube con auriculares Bluetooth: alcanzan unos metros más.
 • Antenas compatibles: probada a fondo con Ubiquiti (airMAX: NanoStation, LiteBeam, NanoBeam, PowerBeam…) y Todaair. Además reconoce MikroTik, TP‑Link Pharos (CPE210, CPE510…), Cambium ePMP, EnGenius, LigoWave, Tenda y Mimosa, aún sin probar con equipo real.
 
 ¿NO TIENES LA ANTENA A MANO?

@@ -70,7 +70,7 @@
       "@id": "https://alinea.palabrea.com/#preguntas",
       "mainEntity": [
         { "@type": "Question", "name": "¿Cómo se alinea una antena punto a punto con Alinea?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Abre Alinea en un ordenador conectado a la red de las antenas: las encuentra y te dice cuál mide la señal. Escanea el código QR con el móvil y ponte unos auriculares. Afloja el soporte de la antena y gírala despacio de lado a lado y luego arriba y abajo: el móvil pita más rápido y más agudo cuanto mejor es la señal, y la app recuerda el mejor valor. Deja la antena donde más pita y aprieta el soporte." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Abre Alinea en un ordenador conectado a la red de las antenas: las encuentra y te dice cuál mide la señal. Escanea el código QR con el móvil y ponte unos auriculares. Afloja el soporte de la antena y gírala despacio de lado a lado y luego arriba y abajo: el móvil pita más rápido y más agudo cuanto mejor es la señal, y la app recuerda el mejor valor. Deja la antena donde más pita y aprieta el soporte. El móvil tiene que seguir conectado a la WiFi mientras alineas: si no llega hasta el mástil, déjalo abajo, donde sí llegue, y sube con auriculares Bluetooth, que alcanzan unos metros más." } },
         { "@type": "Question", "name": "¿Qué señal es buena en un enlace punto a punto?",
           "acceptedAnswer": { "@type": "Answer", "text": "La señal se mide en dBm y es negativa: cuanto más cerca de 0, mejor. Alinea usa esta escala: -63 dBm o más, excelente; de -64 a -68, buena; de -69 a -72, justa; por debajo de -72, floja." } },
         { "@type": "Question", "name": "¿Con qué antenas funciona Alinea?",
@@ -355,12 +355,14 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
   <div class="reflectante"></div>
   <section id="como"><div class="dentro">
     <h2>Cómo funciona</h2>
-    <p class="sub">Necesitas un ordenador conectado a la red de las antenas y un móvil.</p>
+    <p class="sub">Necesitas un ordenador conectado a la red de las antenas y un móvil (o solo el móvil,
+      con la <a href="#movil">app de Android</a>). El móvil tiene que tener WiFi allí donde vas a alinear.</p>
     <div class="pasos">
       <div class="paso"><div class="n">1</div><h3>Abre la app en el ordenador</h3>
         <p>Busca las antenas en tu red, reconoce la marca y te enseña el enlace: cuál es cada antena y cuál mide.</p></div>
       <div class="paso"><div class="n">2</div><h3>Escanea el QR con el móvil</h3>
-        <p>El medidor se abre en el navegador del móvil. Si junto a la antena no hay WiFi, el ordenador puede crear una y te dice cómo.</p></div>
+        <p>El medidor se abre en el navegador del móvil. Si junto a la antena no hay WiFi, el ordenador puede crear una y te dice cómo.
+          Si la WiFi no llega hasta el mástil, deja el móvil abajo y sube con auriculares Bluetooth.</p></div>
       <div class="paso"><div class="n">3</div><h3>Mueve la antena escuchando</h3>
         <p>Más pitidos y más agudos = mejor señal. La app recuerda el mejor valor y avisa si se pierde la conexión.</p></div>
     </div>
@@ -416,7 +418,9 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
           la señal. Escanea el código QR con el móvil y ponte unos auriculares. Afloja el soporte de la
           antena y gírala despacio de lado a lado y luego arriba y abajo: el móvil pita más rápido y más
           agudo cuanto mejor es la señal, y la app recuerda el mejor valor. Deja la antena donde más pita y
-          aprieta el soporte.</p></details>
+          aprieta el soporte. El móvil tiene que seguir conectado a la WiFi mientras alineas: si no llega
+          hasta el mástil, déjalo abajo, donde sí llegue, y sube con auriculares Bluetooth, que alcanzan unos
+          metros más.</p></details>
       <details><summary>¿Qué señal es buena en un enlace punto a punto?</summary>
         <p>La señal se mide en <b>dBm</b> y es negativa: cuanto más cerca de 0, mejor. Alinea usa esta
           escala: <b>−63 dBm o más, excelente</b>; de −64 a −68, buena; de −69 a −72, justa; por debajo de
@@ -470,7 +474,8 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
       <details id="movil"><summary>¿Puedo alinear solo con el móvil, sin ordenador?</summary>
         <p>Sí, con la app de Android (en pruebas; pronto también en Google Play y para iPhone en la App Store).
           El móvil busca las antenas, mide y pita él solo. Tiene que estar conectado a la red de las antenas: la
-          WiFi de tu casa o, si allí no llega, un adaptador de USB a cable de red enchufado al alimentador.</p>
+          WiFi de tu casa o, si allí no llega, un adaptador de USB a cable de red enchufado al alimentador.
+          Si la WiFi llega cerca pero no hasta el mástil, deja el móvil abajo y sube con auriculares Bluetooth.</p>
         <p><b>Instalar el .apk:</b> descárgalo desde el móvil, ábrelo y, si Android lo pide, permite instalar
           apps de tu navegador («Instalar apps desconocidas»). Si no tienes la antena a mano, la app trae una
           <b>antena de demostración</b> para probarla.</p></details>

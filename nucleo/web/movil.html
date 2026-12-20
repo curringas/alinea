@@ -46,6 +46,8 @@
  .esperando #escala,.esperando .graf,.esperando #best,.esperando #u{display:none}
  .esperando #bparar,.esperando #bborrar,.perdido #bparar,.perdido #bborrar{display:none}
 
+ #binforme{font-size:15px;margin-top:4px}
+ .inf-caja{-webkit-user-select:text;user-select:text}   /* para poder escribir en el informe */
  /* App del móvil: botón para volver a la lista de antenas. */
  .volver{display:none;align-items:center;gap:4px;min-height:44px;padding:0 12px;margin-left:12px;background:var(--papel);border:2px solid var(--tinta);border-radius:var(--radio);font:700 16px/1 var(--texto,inherit);color:var(--tinta);cursor:pointer}
  .solomovil .volver{display:inline-flex}
@@ -79,6 +81,7 @@
   <div class=startin>
     <h1>Antes de subir</h1>
     <ul class=tips>
+      <li id=tipwifi><svg class=ico aria-hidden=true><use href="/iconos.svg#wifi"/></svg><span><b>El móvil necesita WiFi donde vas a alinear:</b> tiene que seguir conectado a la misma red que el ordenador. Si la WiFi no llega hasta el mástil, deja el móvil abajo, donde sí llegue, y sube con <b>auriculares Bluetooth</b>: alcanzan unos metros más.</span></li>
       <li><svg class=ico aria-hidden=true><use href="/iconos.svg#sonido"/></svg><span><b>Sube el volumen</b> o ponte auriculares: así alineas sin mirar la pantalla.</span></li>
       <li><svg class=ico aria-hidden=true><use href="/iconos.svg#girar"/></svg><span><b>Pita más rápido</b> cuanto mejor es la señal. Gira la antena despacio y quédate donde más pite. Oirás un <b>«ding‑ding»</b> cada vez que superes tu mejor señal.</span></li>
       <li id=tippar><svg class=ico aria-hidden=true><use href="/iconos.svg#ordenador"/></svg><span>Va a la par con el ordenador: si <b>paras o borras el mejor</b> en uno, vale para los dos, y te lo dirá en voz alta.</span></li>
@@ -106,18 +109,23 @@
   <div id=con role=status aria-live=polite></div>
   <div class=fin id=fin role=status></div>
   <div id=hint></div>
+  <button type=button class=link id=binforme onclick="informeMedidor()">¿Algo va mal? Enviar informe</button>
  </div>
  <div class=botonera><button id=bparar onclick="tgPausa()"><svg class=ico aria-hidden=true><use href="/iconos.svg#pausa"/></svg><span>Parar</span></button>
    <button id=bsonido class=on aria-pressed=true onclick="tg()"><svg class=ico aria-hidden=true><use href="/iconos.svg#sonido"/></svg><span>Sonido</span></button>
    <button id=bvoz aria-pressed=false onclick="tv()"><svg class=ico aria-hidden=true><use href="/iconos.svg#voz"/></svg><span>Voz</span></button>
    <button id=bborrar onclick="rst(this)"><svg class=ico aria-hidden=true><use href="/iconos.svg#borrar"/></svg><span>Borrar el mejor</span></button></div>
 </div>
-<script src="/medicion.js"></script><script>
+<script src="/medicion.js"></script><script src="/informe.js?v=6"></script><script>
 // En la app del móvil (un solo aparato) no hay ordenador: cambian los textos y se puede volver a la lista.
 var SOLO=!!(window.ALINEA&&window.ALINEA.movil);
 function T(ordenador,movil){ return SOLO?movil:ordenador; }
 if(SOLO){ document.body.classList.add('solomovil');
+  document.getElementById('tipwifi').innerHTML='<svg class=ico aria-hidden=true><use href="/iconos.svg#wifi"/></svg><span><b>El móvil necesita la WiFi de la red de la antena donde vas a alinear.</b> Si no llega hasta el mástil, déjalo abajo, donde sí llegue, y sube con <b>auriculares Bluetooth</b>: alcanzan unos metros más. O usa un adaptador de USB a cable de red.</span>';
   document.getElementById('tippar').innerHTML='<svg class=ico aria-hidden=true><use href="/iconos.svg#movil"/></svg><span>Mientras alineas, <b>deja la app abierta</b>: la pantalla no se apagará. Para medir otra antena, toca <b>«Antenas»</b>.</span>'; }
+// Informe desde el medidor: lo que se ve ahora (aviso o última cifra) y las últimas peticiones a la antena.
+function informeMedidor(){ var c=document.getElementById('con').textContent||'', q=document.getElementById('q').textContent||'';
+  alineaInforme({pantalla:'Medidor del móvil'+(SOLO?' (app)':''), error:(q+' '+c).trim()+(lastV!=null?' · última lectura '+lastV+' dBm':'')}); }
 function volverAntenas(){ fetch('/parar',{method:'POST'}).catch(function(){}).then(function(){ location.href='/'; }); }
 let best=null, ac=null, sound=true, voz=false, last=0, wake=null;
 let lastV=null, lastVt=0, connected=true, fails=0, lastSpoke=0, spokeV=null;

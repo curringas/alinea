@@ -41,7 +41,10 @@ Cuando hay una versión nueva, la app avisa y se actualiza con el botón **«Act
 1. Abre Alinea en el ordenador conectado a la red de las antenas.
 2. La app encuentra las antenas, dibuja el enlace y se conecta (prueba las contraseñas de fábrica).
 3. Escanea el QR con el móvil, ponte los auriculares y sube al mástil: **pita más rápido cuanto
-   mejor apuntas**.
+   mejor apuntas**. El móvil tiene que seguir en la WiFi mientras alineas: si no llega hasta el
+   mástil, déjalo abajo y sube con auriculares Bluetooth.
+
+O **solo con el móvil**: la app de Android (beta, en la web) busca, mide y pita sin ordenador.
 
 ## Antenas compatibles
 
