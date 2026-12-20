@@ -215,7 +215,8 @@ Qué hace `scripts/publicar-web.sh`:
 7. Con `--descargas`: etiqueta y Release en GitHub (con el APK de Android si se ha subido).
 
 Con `--android` sube además `descargas/Alinea-Android.apk` (beta), el del flujo «Móvil» de GitHub
-para el commit actual o el local de `build/android/`; sin `--android` no toca el publicado. El APK no
+para el commit actual o el local de `build/android/` (también si la descarga desde GitHub no
+termina en 3 minutos, que ya ha pasado); sin `--android` no toca el publicado. El APK no
 entra en `version.json` ni en la actualización con un clic (las apps del móvil no la tienen).
 
 Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opciones.
