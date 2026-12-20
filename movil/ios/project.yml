@@ -8,7 +8,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "0.2.17"
+    MARKETING_VERSION: "0.2.18"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: CR6CKJ247R
     CODE_SIGN_STYLE: Automatic
