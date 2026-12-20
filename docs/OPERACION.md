@@ -290,15 +290,14 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 12. Pendiente
 
-Estado al 2026-12-19 (versión publicada: 0.2.16). Lo del producto (requisitos y fases) está en
+Estado al 2026-12-20 (versión publicada: 0.2.17). Lo del producto (requisitos y fases) está en
 `ESPECIFICACIONES.md`; aquí, lo operativo.
 
 **Probar (lo tiene que hacer alguien con el equipo):**
-- **Aspecto nuevo y avisos por sonido** (commit 6f3010f, 2026-12-20, aún sin versión publicada):
+- **Aspecto nuevo y avisos por sonido** (desde 0.2.17):
   con antenas reales, que el «ding‑ding» al superar el mejor no moleste con la señal oscilando y
   que el aviso de «aprieta el soporte» llegue bien; dentro de la ventana de la app en Mac y en
   Windows (WebView2); en un iPhone con el interruptor de silencio puesto; el icono nuevo en Windows.
-  Después, sacar la **0.2.17** con notas de versión (la web ya muestra el aspecto nuevo).
 - **Windows real**, con la 0.2.14 o 0.2.15 instalada: que salga «Actualizar ahora» y pase sola a
   la 0.2.16 (primera prueba real de la actualización con un clic en Windows); la página Privacidad
   del instalador; la versión portable ofrece «Descargar»; y desinstalar diciendo Sí a borrar los
