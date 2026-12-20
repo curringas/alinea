@@ -42,7 +42,9 @@ cómo se publica, versiones y certificados: **`docs/OPERACION.md`**.
   bordes de 3 px y amarillo flúor **solo en lo activo**; sin degradados, sombras ni emojis; iconos de
   `iconos.svg`. Lo esencial del medidor llega también por sonido y voz. El icono de la app está en
   `mac/icono.svg` (y su `app.icns`/`icon_1024.png`), `nucleo/web/icono.svg`, `web-publica/icono.svg` y
-  `nucleo/windows/alinea.ico`: si se cambia, cambiar los cuatro.
+  `nucleo/windows/alinea.ico`: si se cambia, cambiar los cuatro. La web usa además copias:
+  `web-publica/favicon.ico` (= `alinea.ico`), `icono-192.png` y `apple-touch-icon.png` (180 px), sacadas
+  de `icon_1024.png` con `sips -z`. El `favicon.ico` sustituye al que pone el panel del hosting.
 - Marcas = **recetas** (datos) en el catálogo; nada debe requerir internet para escanear o medir.
 - Marca no verificada con equipo real = «no verificada».
 - Privacidad: nada de IPs, MACs ni contraseñas en informes, registros ni en el repo; en el código
