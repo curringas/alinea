@@ -190,6 +190,9 @@ func (m *Medidor) bucle(ctx context.Context, gen int) {
 }
 
 func (m *Medidor) leerUna(ctx context.Context, r *recetas.Receta, ip, u, c string, s *recetas.Sesion, gen int) (*int, error) {
+	if r.ID == IDDemo {
+		return lecturaDemo(), nil
+	}
 	lctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	v, err := m.leer(lctx, r, s)

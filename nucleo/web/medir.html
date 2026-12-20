@@ -343,7 +343,7 @@ function openSharing(){ if(inApp()) appMsg('sharing');
    if(ce.dataset.aviso){ ce.textContent=''; ce.classList.remove('avisotxt'); delete ce.dataset.aviso; }
    if(v===null){ dot.style.background='#ffb400'; estado('Antena conectada, leyendo…'); da.textContent='…'; MD.calidad(document.getElementById('q'),null); enMejor(false); return; }
    dot.style.background=MD.color(v);
-   estado('Midiendo en directo · cada segundo'+(movil?' · también en el móvil':''));
+   estado((d.demo?'Demostración · señal simulada':'Midiendo en directo · cada segundo')+(movil?' · también en el móvil':''));
    if(nueva){ MD.latir(dot,'latido'); MD.latir(da,'pulso'); }
    var nt=MD.num(v); if(da.textContent!==nt) da.textContent=nt; MD.calidad(document.getElementById('q'),v); enMejor(MD.enMejor(v));
    var rate=Math.max(0,Math.min(1,(v+80)/25)), interval=900-rate*750, now=Date.now();

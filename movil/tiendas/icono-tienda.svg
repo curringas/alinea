@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Icono de Alinea para las tiendas (iOS y Google Play): cuadrado entero en flúor, sin
+       esquinas ni transparencia (las tiendas lo recortan). Dibujo = mac/icono.svg. -->
+  <rect width="1024" height="1024" fill="#d7f500"/>
+  <g transform="translate(512 512) scale(0.9) translate(-531 -494)">
+    <g stroke="#0d0d0d" stroke-linecap="round"><path d="M372 600V770" stroke-width="48"/><path d="M262 790H482" stroke-width="44"/></g>
+    <g transform="translate(430 540) rotate(40)">
+      <path d="M-200 0A200 120 0 0 0 200 0Z" fill="#0d0d0d"/>
+      <path d="M0 0V-140" stroke="#0d0d0d" stroke-width="30" stroke-linecap="round"/>
+      <circle cx="0" cy="-150" r="30" fill="#0d0d0d"/>
+    </g>
+    <g fill="none" stroke="#0d0d0d" stroke-width="34" stroke-linecap="round">
+      <path d="M546 332A95 95 0 0 1 619 405"/>
+      <path d="M562 254A175 175 0 0 1 697 389"/>
+      <path d="M579 176A255 255 0 0 1 775 372"/>
+    </g>
+  </g>
+</svg>

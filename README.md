@@ -113,4 +113,5 @@ El catálogo de la app se acepta solo si está firmado con la clave del proyecto
 ## Licencia
 
 [GPL‑3.0](LICENSE): puedes usarla, estudiarla, modificarla y compartirla; si distribuyes una
-versión modificada, debe seguir siendo libre con la misma licencia.
+versión modificada, debe seguir siendo libre con la misma licencia. Con un
+[permiso adicional](PERMISO-TIENDAS.md) para poder publicarla en Google Play y la App Store.

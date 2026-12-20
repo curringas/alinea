@@ -145,3 +145,23 @@ func TestEstadoCompartidoPausaYReinicio(t *testing.T) {
 		t.Fatal("tras reiniciar no volvió a medir")
 	}
 }
+
+func TestDemo(t *testing.T) {
+	m := Nuevo()
+	m.ConectarDemo()
+	if !m.EsDemo() {
+		t.Fatal("debería estar en demostración")
+	}
+	var v *int
+	for i := 0; i < 50 && v == nil; i++ {
+		v, _, _ = m.Ultimo()
+		time.Sleep(50 * time.Millisecond)
+	}
+	if v == nil || *v > -50 || *v < -72 {
+		t.Fatalf("lectura de demostración fuera de rango: %v", v)
+	}
+	m.Parar()
+	if m.EsDemo() {
+		t.Fatal("tras Parar no debería quedar la demostración")
+	}
+}

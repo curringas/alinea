@@ -70,12 +70,12 @@ function equiposDelMes(string $privado, string $mes): ?array {
     $f = "$privado/descargas/equipos-$mes.json";
     if (!is_file($f)) { return null; }
     $e = json_decode((string)file_get_contents($f), true) ?: [];
-    $w = $e['windows'] ?? []; $m = $e['mac'] ?? [];
-    return ['web' => count($w + $m), 'windows' => count($w), 'mac' => count($m),
+    $w = $e['windows'] ?? []; $m = $e['mac'] ?? []; $a = $e['android'] ?? [];
+    return ['web' => count($w + $m + $a), 'windows' => count($w), 'mac' => count($m), 'android' => count($a),
             'actualizacion' => count($e['actualizacion'] ?? []), 'analisis' => count($e['analisis'] ?? [])];
 }
 $eq = equiposDelMes($privado, $mes);
-$web = fn(array $t): int => ($t['windows_instalador'] ?? 0) + ($t['windows_portable'] ?? 0) + ($t['mac'] ?? 0);
+$web = fn(array $t): int => ($t['windows_instalador'] ?? 0) + ($t['windows_portable'] ?? 0) + ($t['mac'] ?? 0) + ($t['android'] ?? 0);
 $act = fn(array $t): int => ($t['actualizacion_windows'] ?? 0) + ($t['actualizacion_mac'] ?? 0);
 
 // ---------------------------------------------------------------- informes recibidos
@@ -128,7 +128,7 @@ $t .= "  Por sistema:\n" . lista($u['sistemas']);
 $t .= "  Por versión (la última de cada instalación; publicada: $publicada):\n" . lista($u['versiones']);
 if ($eq !== null) {
     $t .= "\nEQUIPOS DISTINTOS QUE DESCARGARON EN EL MES (por IP; aproximado: un móvil cambia de IP, una oficina comparte una)\n";
-    $t .= "  Desde la web: {$eq['web']} (Windows {$eq['windows']}, Mac {$eq['mac']})\n";
+    $t .= "  Desde la web: {$eq['web']} (Windows {$eq['windows']}, Mac {$eq['mac']}, Android {$eq['android']})\n";
     $t .= "  Se actualizaron con un clic desde la app: {$eq['actualizacion']}\n";
     $t .= "  Analizadores automáticos descartados: {$eq['analisis']}\n";
 }
@@ -137,6 +137,7 @@ $t .= "  Total: " . $web($dl['total']) . dif($web($dl['total']), $web($dlAnt['to
 $t .= "  · Windows, instalador: " . ($dl['total']['windows_instalador'] ?? 0) . "\n";
 $t .= "  · Windows, portable: " . ($dl['total']['windows_portable'] ?? 0) . "\n";
 $t .= "  · Mac: " . ($dl['total']['mac'] ?? 0) . "\n";
+$t .= "  · Android (.apk): " . ($dl['total']['android'] ?? 0) . "\n";
 $t .= "  Actualizaciones con un clic desde la app: " . $act($dl['total'])
     . ' (Windows ' . ($dl['total']['actualizacion_windows'] ?? 0) . ', Mac ' . ($dl['total']['actualizacion_mac'] ?? 0) . ")\n";
 $t .= "  Descartadas por análisis automático (un mismo equipo bajó las tres versiones): " . ($dl['total']['analisis'] ?? 0) . "\n";

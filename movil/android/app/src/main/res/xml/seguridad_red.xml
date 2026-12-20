@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La interfaz se sirve en http://127.0.0.1 (el núcleo dentro de la propia app) y los paneles
+     de las antenas son equipos de la red local, con direcciones cualquiera y sin HTTPS válido:
+     hace falta permitir HTTP en claro. Todo lo que va a internet (catálogo, informes) usa HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

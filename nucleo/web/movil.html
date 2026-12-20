@@ -1,7 +1,7 @@
 <!doctype html><html lang=es><head>
 <meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=theme-color content="#d7f500"><title>Alinear antena</title>
-<link rel=stylesheet href="/estilo.css">
+<link rel=stylesheet href="/estilo.css"><script src="/plataforma.js"></script>
 <style>
  /* --u escala con la pantalla; los max() ponen un mínimo legible (al sol y en horizontal). */
  :root{--u:min(1vw,0.55vh)}
@@ -46,6 +46,11 @@
  .esperando #escala,.esperando .graf,.esperando #best,.esperando #u{display:none}
  .esperando #bparar,.esperando #bborrar,.perdido #bparar,.perdido #bborrar{display:none}
 
+ /* App del móvil: botón para volver a la lista de antenas. */
+ .volver{display:none;align-items:center;gap:4px;min-height:44px;padding:0 12px;margin-left:12px;background:var(--papel);border:2px solid var(--tinta);border-radius:var(--radio);font:700 16px/1 var(--texto,inherit);color:var(--tinta);cursor:pointer}
+ .solomovil .volver{display:inline-flex}
+ .solomovil .barra .estado{margin-left:auto}
+
  /* Pantalla de entrada. */
  #start{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--fondo)}
  #start .barra{padding-top:env(safe-area-inset-top)}
@@ -76,14 +81,14 @@
     <ul class=tips>
       <li><svg class=ico aria-hidden=true><use href="/iconos.svg#sonido"/></svg><span><b>Sube el volumen</b> o ponte auriculares: así alineas sin mirar la pantalla.</span></li>
       <li><svg class=ico aria-hidden=true><use href="/iconos.svg#girar"/></svg><span><b>Pita más rápido</b> cuanto mejor es la señal. Gira la antena despacio y quédate donde más pite. Oirás un <b>«ding‑ding»</b> cada vez que superes tu mejor señal.</span></li>
-      <li><svg class=ico aria-hidden=true><use href="/iconos.svg#ordenador"/></svg><span>Va a la par con el ordenador: si <b>paras o borras el mejor</b> en uno, vale para los dos, y te lo dirá en voz alta.</span></li>
+      <li id=tippar><svg class=ico aria-hidden=true><use href="/iconos.svg#ordenador"/></svg><span>Va a la par con el ordenador: si <b>paras o borras el mejor</b> en uno, vale para los dos, y te lo dirá en voz alta.</span></li>
     </ul>
     <button class="btn empezar" onclick="go()"><svg class=ico aria-hidden=true><use href="/iconos.svg#play"/></svg>Empezar a medir</button>
     <p class=nota id=notapantalla></p>
   </div>
 </div>
 <div id=wrap>
- <header class=barra><span class=marca>Alinea</span><span class=estado><span class=punto id=dot></span><span id=vivotxt role=status>Conectando…</span></span></header>
+ <header class=barra><span class=marca>Alinea</span><button type=button class=volver onclick="volverAntenas()" aria-label="Volver a la lista de antenas"><svg class=ico aria-hidden=true><use href="/iconos.svg#volver"/></svg>Antenas</button><span class=estado><span class=punto id=dot></span><span id=vivotxt role=status>Conectando…</span></span></header>
  <section class=cifra id=cifra>
   <div class=reflectante></div>
   <div class=cifrain>
@@ -108,6 +113,12 @@
    <button id=bborrar onclick="rst(this)"><svg class=ico aria-hidden=true><use href="/iconos.svg#borrar"/></svg><span>Borrar el mejor</span></button></div>
 </div>
 <script src="/medicion.js"></script><script>
+// En la app del móvil (un solo aparato) no hay ordenador: cambian los textos y se puede volver a la lista.
+var SOLO=!!(window.ALINEA&&window.ALINEA.movil);
+function T(ordenador,movil){ return SOLO?movil:ordenador; }
+if(SOLO){ document.body.classList.add('solomovil');
+  document.getElementById('tippar').innerHTML='<svg class=ico aria-hidden=true><use href="/iconos.svg#movil"/></svg><span>Mientras alineas, <b>deja la app abierta</b>: la pantalla no se apagará. Para medir otra antena, toca <b>«Antenas»</b>.</span>'; }
+function volverAntenas(){ fetch('/parar',{method:'POST'}).catch(function(){}).then(function(){ location.href='/'; }); }
 let best=null, ac=null, sound=true, voz=false, last=0, wake=null;
 let lastV=null, lastVt=0, connected=true, fails=0, lastSpoke=0, spokeV=null;
 // Cómo evitar que se apague la pantalla, según el móvil (el bloqueo automático solo se puede
@@ -116,11 +127,12 @@ var UA=navigator.userAgent||'';
 var RUTA_PANTALLA=/android/i.test(UA)?'Ajustes › Pantalla › Tiempo de espera de la pantalla › el máximo'
   :/iphone|ipad|ipod/i.test(UA)?'Ajustes › Pantalla y brillo › Bloqueo automático › Nunca'
   :'en los ajustes de pantalla del móvil, pon el bloqueo o tiempo de espera de la pantalla al máximo';
-document.getElementById('notapantalla').innerHTML='Para que la pantalla no se apague: <b>'+RUTA_PANTALLA+'</b>.';
+if(!SOLO) document.getElementById('notapantalla').innerHTML='Para que la pantalla no se apague: <b>'+RUTA_PANTALLA+'</b>.';
 async function keepAwake(){   // evita que el móvil se duerma durante la medición
   var ok=false;
   try{ if('wakeLock' in navigator){ wake=await navigator.wakeLock.request('screen'); ok=!!wake; } }catch(e){ ok=false; }
   var h=document.getElementById('hint');
+  if(SOLO) return;   // la app ya mantiene la pantalla encendida
   if(h){ h.style.display=ok?'none':'block';
     if(!ok) h.textContent='Para que la pantalla no se apague: '+RUTA_PANTALLA+'.'; }
 }
@@ -172,9 +184,9 @@ function pintarFin(on){ var f=document.getElementById('fin'); f.classList.toggle
 function setConn(ok){
   if(ok===connected)return; connected=ok;
   var c=document.getElementById('con'), w=document.getElementById('wrap');
-  if(ok){ c.textContent=''; w.classList.remove('perdido'); tone(900,.12); say('conectado de nuevo con el ordenador'); }
+  if(ok){ c.textContent=''; w.classList.remove('perdido'); tone(900,.12); say(T('conectado de nuevo con el ordenador','conectado de nuevo')); }
   else{ w.classList.add('perdido'); c.classList.remove('avisotxt'); delete c.dataset.aviso;
-    tone(200,.28); say('se ha perdido la conexión con el ordenador'); }
+    tone(200,.28); say(T('se ha perdido la conexión con el ordenador','la app ha dejado de responder')); }
 }
 // Cambios que llegan del ordenador (pausa, borrar el mejor, dejar de medir): se anuncian con
 // sonido y voz, porque en el mástil el silencio no se distingue de «la señal se ha caído».
@@ -183,7 +195,7 @@ function anunciarCambios(estado){
   var remoto=Date.now()-accionLocal>2500, ant=estadoAnt; estadoAnt=estado;
   if(ant===null||ant===estado||!remoto) return;
   if(estado==='pausa') aviso(MD.BAJA,'medición en pausa desde el ordenador');
-  else if(estado==='parado') aviso(MD.BAJA,'el ordenador ha dejado de medir. Elige la antena en el ordenador');
+  else if(estado==='parado') aviso(MD.BAJA,T('el ordenador ha dejado de medir. Elige la antena en el ordenador','se ha dejado de medir'));
   else if(ant==='pausa') aviso(MD.SUBE,'medición reanudada');
   else if(ant==='parado') aviso(MD.SUBE,'el ordenador vuelve a medir');
 }
@@ -200,9 +212,9 @@ async function tick(){
  if(ok){ fails=0; setConn(true);
    var ce=document.getElementById('con'), da=document.getElementById('dbm');
    if(parado){ anunciarCambios('parado'); w.classList.add('esperando'); pintarFin(false); enMejor(false);
-     vivo('Sin antena activa','#fff'); if(!da.querySelector('.msgdbm')) da.innerHTML='<div class=msgdbm>Esperando al ordenador</div>';
+     vivo('Sin antena activa','#fff'); if(!da.querySelector('.msgdbm')) da.innerHTML='<div class=msgdbm>'+T('Esperando al ordenador','Sin antena')+'</div>';
      MD.calidad(document.getElementById('q'),null);
-     fijar(ce,'Elige la antena en el ordenador'); ce.classList.remove('avisotxt'); ce.dataset.aviso='1'; return; }
+     fijar(ce,T('Elige la antena en el ordenador','Toca «Antenas» para elegir la antena')); ce.classList.remove('avisotxt'); ce.dataset.aviso='1'; return; }
    w.classList.remove('esperando');
    var nueva=MD.aplicar(d); pintarPausa(MD.pausado);
    if(mejorAnt!=null && MD.mejor==null && Date.now()-accionLocal>2500){ pintarFin(false); aviso(MD.BAJA,'se ha borrado el mejor valor desde el ordenador'); }
@@ -225,7 +237,7 @@ async function tick(){
    avisoDicho=''; document.getElementById('u').style.visibility='';
    if(ce.dataset.aviso){ ce.textContent=''; ce.classList.remove('avisotxt'); delete ce.dataset.aviso; }
    if(v===null){ vivo('Leyendo la antena…','#ffb400'); da.textContent='…'; MD.calidad(document.getElementById('q'),null); enMejor(false); return; }
-   lastV=v; lastVt=Date.now(); vivo('Midiendo en directo',MD.color(v));
+   lastV=v; lastVt=Date.now(); vivo(d.demo?'Demostración · señal simulada':'Midiendo en directo',MD.color(v));
    if(nueva){ MD.latir(document.getElementById('dot'),'latido'); MD.latir(da,'pulso'); }
    fijar(da,MD.num(v)); MD.calidad(document.getElementById('q'),v); enMejor(MD.enMejor(v));
    const now=Date.now();
@@ -245,9 +257,9 @@ async function tick(){
    fails++;
    if(fails>=3){ setConn(false); pintarFin(false); enMejor(false);
      vivo('Sin conexión','#ff4b3e');
-     MD.alerta(document.getElementById('q'),'Se ha perdido el ordenador');
+     MD.alerta(document.getElementById('q'),T('Se ha perdido el ordenador','La app no responde'));
      var dp=document.getElementById('dbm'); if(dp.querySelector('.buscando')) dp.textContent=MD.num(lastV);
-     var cp=document.getElementById('con'); var tx='Comprueba que el móvil siga en la misma Wi‑Fi que el ordenador y que el ordenador no se haya dormido.'+
+     var cp=document.getElementById('con'); var tx=T('Comprueba que el móvil siga en la misma Wi‑Fi que el ordenador y que el ordenador no se haya dormido.','Cierra Alinea y vuelve a abrirla.')+
        (lastV!=null?' Última lectura: '+lastV+' dBm.':''); if(cp.textContent!==tx) cp.textContent=tx;
      const now=Date.now(); if(now-last>1500){ last=now; tone(200,.1); } }   // recordatorio grave
  }

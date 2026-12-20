@@ -39,6 +39,7 @@ func main() {
 	urlCat := flag.String("catalogo-url", catalogo.URLPorDefecto, "URL del catálogo de recetas (vacía = no descargar)")
 	datos := flag.String("datos", "", "carpeta de datos (por defecto, la del usuario)")
 	urlVer := flag.String("actualizacion-url", actualizacion.URLPorDefecto, "dónde mirar si hay versión nueva (vacía = no mirar)")
+	soloMovil := flag.Bool("movil", false, "probar en el navegador la interfaz de la app del móvil (un solo aparato)")
 	borrarDatos := flag.Bool("borrar-datos", false, "borra las contraseñas guardadas y los ajustes de Alinea y sale (lo usa el desinstalador)")
 	flag.Parse()
 	if u := os.Getenv("ALINEA_ACTUALIZACION_URL"); u != "" && *urlVer == actualizacion.URLPorDefecto {
@@ -95,7 +96,7 @@ func main() {
 	}
 	srv, err = servidor.Nuevo(servidor.Config{
 		Puerto: *puerto, Version: Version, ArchivoSSID: *ssid, Catalogo: cat, Sistema: sis,
-		Reiniciar: reinicio, Actualizacion: act, Carpeta: carpeta,
+		Reiniciar: reinicio, Actualizacion: act, Carpeta: carpeta, SoloMovil: *soloMovil,
 		Instalador: actualizacion.NuevoInstalador(actualizacion.URLDesdeVersion(*urlVer), Version, catalogo.ClavePublica),
 	})
 	if err != nil {

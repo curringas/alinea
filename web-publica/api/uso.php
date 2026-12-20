@@ -11,7 +11,7 @@ $v = (string)($p['v'] ?? '');
 $s = (string)($p['s'] ?? '');
 $c = (string)($p['c'] ?? '');
 if (!preg_match('/^[0-9a-f]{16}$/', $i) || !preg_match('/^[0-9A-Za-z.+-]{1,24}$/', $v)
-    || !in_array($s, ['mac', 'windows', 'linux'], true) || !preg_match('/^[0-9]{1,6}$/', $c)) {
+    || !in_array($s, ['mac', 'windows', 'linux', 'android', 'ios'], true) || !preg_match('/^[0-9]{1,6}$/', $c)) {
     responder(['ok' => false], 400);
 }
 $f = carpeta('uso') . '/' . date('Y-m') . '.jsonl';

@@ -1,7 +1,7 @@
 <!doctype html><html lang=es><head>
 <meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Alinea</title>
-<link rel=stylesheet href="/estilo.css">
+<link rel=stylesheet href="/estilo.css"><script src="/plataforma.js"></script>
 <style>
  .barra .lema{margin-left:auto;font-weight:700;font-size:15px;text-align:right}
  .pagina{width:100%;max-width:640px;margin:0 auto;padding:22px 18px 30px;display:flex;flex-direction:column;align-items:stretch}
@@ -66,6 +66,7 @@
  .nover{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-weight:700;color:var(--tinta)}
  .texto{margin:10px 0;line-height:1.5}
 
+ .demo{margin-top:18px;padding-top:14px;border-top:2px solid var(--tinta);font-size:16px;line-height:1.45}
  .modal .box h2{font-size:24px;text-transform:uppercase;letter-spacing:.03em}
  .modal .cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
  .mk{margin:0 0 4px;font-size:17px;font-weight:700}
@@ -84,7 +85,7 @@
    <div class=tit2>Escaneando tu red en busca de antenas…</div>
    <div class=sub3>Un momento, reviso la red y compruebo el enlace.</div></div></main>
 
- <div class=foot>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; <button type=button class=link onclick="appRestart()">Reiniciar la app</button> &nbsp;·&nbsp; <button type=button class=link onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})">Enviar informe</button> &nbsp;·&nbsp; <button type=button class=link onclick="alineaAcerca()">Acerca de</button></div><div class=foot id=infauto style="margin-top:6px;display:none"></div>
+ <div class=foot><span id=salir>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; </span><button type=button class=link onclick="appRestart()">Reiniciar la app</button> &nbsp;·&nbsp; <button type=button class=link onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})">Enviar informe</button> &nbsp;·&nbsp; <button type=button class=link onclick="alineaAcerca()">Acerca de</button></div><div class=foot id=infauto style="margin-top:6px;display:none"></div>
  </div><script>
 function inApp(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app)||typeof window.alineaApp==='function'; }
 function appMsg(m){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app) window.webkit.messageHandlers.app.postMessage(m); else window.alineaApp(m); }
@@ -110,6 +111,9 @@ function openSharing(){ if(inApp()) appMsg('sharing');
  </div></div>
 
 <script>
+// En la app del móvil (un solo aparato): sin «cierra esta ventana» y textos del móvil.
+var SOLO=!!(window.ALINEA&&window.ALINEA.movil);
+if(SOLO) document.getElementById('salir').style.display='none';
 var CAT=null, STATE={};
 var card=document.getElementById('card');
 function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
@@ -141,11 +145,22 @@ function notFound(){
   card.innerHTML='<b>No he encontrado ninguna antena</b>'+
     '<div class=sub3>Antes de reintentar, comprueba:</div>'+
     '<ul class=check><li>'+ico('luz')+'<span>Que la antena esté <b>encendida</b>: su alimentador (la cajita del cable) tiene una luz.</span></li>'+
-    '<li>'+ico('enchufe')+'<span>Que este ordenador esté en la <b>misma red</b> que la antena: tu Wi‑Fi de casa, o un cable al alimentador.</span></li>'+
+    (SOLO?'<li>'+ico('wifi')+'<span>Que este móvil esté conectado a la <b>Wi‑Fi de la red de la antena</b> (normalmente, la de tu casa). Si allí no llega la Wi‑Fi, usa un <b>adaptador de USB a cable de red</b> enchufado al alimentador.</span></li>'
+          :'<li>'+ico('enchufe')+'<span>Que este ordenador esté en la <b>misma red</b> que la antena: tu Wi‑Fi de casa, o un cable al alimentador.</span></li>')+
     '<li>'+ico('reloj')+'<span>Si acabas de encenderla, espera un minuto: tarda en arrancar.</span></li></ul>'+
     '<button class=btn onclick="rescan()">Reintentar escaneo</button>'+
     '<button class="btn sec" style="margin-top:10px" onclick="showManual(String())">Escribir la dirección de la antena a mano</button>'+
-    '<button type=button class=link onclick="alineaInforme({pantalla:\'No encuentra antenas\'})">¿Sigue sin aparecer? Enviar informe a Alinea</button>';
+    '<button type=button class=link onclick="alineaInforme({pantalla:\'No encuentra antenas\'})">¿Sigue sin aparecer? Enviar informe a Alinea</button>'+
+    '<div class=demo><b>¿No tienes la antena a mano?</b> Prueba cómo funciona con una antena simulada.'+
+    '<button class="btn sec" style="margin-top:10px" onclick="probarDemo()">Probar con una antena de demostración</button></div>';
+}
+// Modo demostración: antena simulada en el núcleo (señal que sube y baja), sin red.
+async function probarDemo(){
+  paso(2);
+  card.innerHTML='<div class=center><div class=spin></div><div class=tit2>Preparando la demostración…</div></div>';
+  try{ var r=await (await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({firmware:'demo'})})).json(); if(r.ok){ go(); return; } }catch(e){}
+  notFound();
 }
 
 // ---- diagrama del enlace

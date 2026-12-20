@@ -1,0 +1,104 @@
+name: Móvil
+
+# Compila las apps del móvil desde el código del repositorio (guía: docs/MOVIL.md).
+#
+# Android (siempre): APK firmado (para descargar desde la web) y AAB firmado (para Google Play).
+#   Secretos: ALINEA_ANDROID_ALMACEN_B64 (el .jks en base64) y ALINEA_ANDROID_CLAVE.
+#   Sin ellos, los deja sin firmar (solo sirven para comprobar que compila).
+#
+# iOS: comprueba que compila. Si están los secretos de la clave de API de App Store Connect de la
+#   cuenta del colaborador (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_B64, rol Administrador), además
+#   firma (firma gestionada en la nube) y sube la versión a App Store Connect / TestFlight.
+#   Se sube solo con una etiqueta v* o al lanzarlo a mano con «subir_ios».
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['movil/**', 'nucleo/**', 'VERSION', '.github/workflows/movil.yml']
+  workflow_dispatch:
+    inputs:
+      subir_ios:
+        description: 'Subir la versión de iOS a App Store Connect (TestFlight)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      FIRMAR: ${{ secrets.ALINEA_ANDROID_ALMACEN_B64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: nucleo/go.mod
+          cache-dependency-path: movil/nucleo/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - name: gomobile
+        run: |
+          cd movil/nucleo
+          V=$(go list -m -f '{{.Version}}' golang.org/x/mobile)
+          go install golang.org/x/mobile/cmd/gomobile@$V golang.org/x/mobile/cmd/gobind@$V
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Clave de firma
+        if: env.FIRMAR == 'true'
+        run: |
+          echo "${{ secrets.ALINEA_ANDROID_ALMACEN_B64 }}" | base64 -d > "$RUNNER_TEMP/firma.jks"
+          echo "ALINEA_ANDROID_ALMACEN=$RUNNER_TEMP/firma.jks" >> "$GITHUB_ENV"
+      - name: Compilar
+        env:
+          ALINEA_ANDROID_CLAVE: ${{ secrets.ALINEA_ANDROID_CLAVE }}
+          ALINEA_ANDROID_ALIAS: alinea
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          ./movil/construir.sh android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alinea-android
+          path: build/android/
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-latest
+    env:
+      SUBIR: ${{ secrets.ASC_KEY_ID != '' && (startsWith(github.ref, 'refs/tags/v') || inputs.subir_ios) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: nucleo/go.mod
+          cache-dependency-path: movil/nucleo/go.sum
+      - name: gomobile y xcodegen
+        run: |
+          cd movil/nucleo
+          V=$(go list -m -f '{{.Version}}' golang.org/x/mobile)
+          go install golang.org/x/mobile/cmd/gomobile@$V golang.org/x/mobile/cmd/gobind@$V
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          brew install xcodegen
+      - name: Núcleo y proyecto
+        run: ./movil/construir.sh ios
+      - name: Comprobar que compila (simulador, sin firma)
+        if: env.SUBIR != 'true'
+        run: |
+          cd movil/ios
+          xcodebuild -project Alinea.xcodeproj -scheme Alinea -configuration Release \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -5
+      - name: Firmar y subir a App Store Connect
+        if: env.SUBIR == 'true'
+        run: |
+          cd movil/ios
+          echo "${{ secrets.ASC_KEY_P8_B64 }}" | base64 -d > "$RUNNER_TEMP/asc.p8"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8"
+                -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}")
+          xcodebuild -project Alinea.xcodeproj -scheme Alinea -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Alinea.xcarchive" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${AUTH[@]}" archive | tail -5
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Alinea.xcarchive" \
+            -exportOptionsPlist exportar-appstore.plist -exportPath "$RUNNER_TEMP/exportado" "${AUTH[@]}" | tail -5

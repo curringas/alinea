@@ -48,6 +48,9 @@ type Config struct {
 	Actualizacion interface{ Nueva() string }
 	// Instalador actualiza la app con un clic (nil = no disponible).
 	Instalador Instalador
+	// SoloMovil: la app del móvil (Android, iOS). Un solo aparato busca, mide y pita: sin QR ni
+	// Wi-Fi propia, y /medir lleva directamente al medidor (/movil).
+	SoloMovil bool
 }
 
 // Instalador: lo que el servidor necesita de actualizacion.Instalador.
@@ -115,6 +118,7 @@ func (s *Servidor) Handler() http.Handler {
 	m.HandleFunc("POST /actualizar", s.actualizar)
 	m.HandleFunc("GET /actualizar/estado", s.actualizarEstado)
 	m.HandleFunc("GET /medir", s.paginaMedir)
+	m.HandleFunc("GET /plataforma.js", s.plataforma)
 	m.HandleFunc("GET /movil", s.archivo("movil.html", "text/html; charset=utf-8"))
 	m.HandleFunc("GET /meter", s.archivo("movil.html", "text/html; charset=utf-8"))
 	m.HandleFunc("GET /icono.svg", s.archivo("icono.svg", "image/svg+xml"))
@@ -387,6 +391,12 @@ func (s *Servidor) connect(w http.ResponseWriter, r *http.Request) {
 	var p peticionConectar
 	body, _ := io.ReadAll(io.LimitReader(r.Body, 64<<10))
 	_ = json.Unmarshal(body, &p)
+	if p.Firmware == lectura.IDDemo { // modo demostración: antena simulada, sin red
+		s.medidor.ConectarDemo()
+		s.medidor.Ultimo()
+		s.ok(w, map[string]any{"ok": true, "demo": true})
+		return
+	}
 	rc := s.cfg.Catalogo.Receta(p.Firmware)
 	if !ipValida(p.IP) || rc == nil {
 		s.ok(w, map[string]any{"ok": false, "error": "Datos incompletos"})
@@ -482,6 +492,9 @@ func (s *Servidor) signal(w http.ResponseWriter, r *http.Request) {
 	} else if a := s.medidor.Aviso(); a != "" && activa {
 		res["aviso"] = a // sin_enlace / sin_respuesta: la pantalla explica qué comprobar
 	}
+	if activa && s.medidor.EsDemo() {
+		res["demo"] = true // la pantalla avisa de que la señal es simulada
+	}
 	if activa {
 		e := s.medidor.Estado() // lo mismo en el ordenador y en el móvil
 		res["pausado"], res["mejor"], res["comprobaciones"], res["historial"] = e.Pausado, e.Mejor, e.Comprobaciones, e.Historial
@@ -500,7 +513,24 @@ type datosMedir struct {
 	ST0                    map[string]any
 }
 
-func (s *Servidor) paginaMedir(w http.ResponseWriter, _ *http.Request) {
+// plataforma dice a las páginas dónde se están viendo: en la app del móvil (un solo aparato) o
+// con un ordenador. Va antes que el resto de scripts para que las páginas ajusten sus textos.
+func (s *Servidor) plataforma(w http.ResponseWriter, _ *http.Request) {
+	b, _ := json.Marshal(map[string]any{"movil": s.cfg.SoloMovil, "sistema": s.cfg.Sistema.Nombre()})
+	w.Header().Set("Content-Type", "application/javascript")
+	_, _ = w.Write([]byte("window.ALINEA=" + string(b) + ";\n" +
+		// App de Android: sus mensajes (abrir enlaces, reiniciar) van por el objeto AlineaAndroid.
+		"if(window.AlineaAndroid&&!window.alineaApp)window.alineaApp=function(m){window.AlineaAndroid.mensaje(String(m));};\n" +
+		// Su WebView no trae síntesis de voz: se imita la parte que usa el medidor con la voz del sistema.
+		"if(window.AlineaAndroid&&!window.speechSynthesis){window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang='es-ES';this.rate=1;};" +
+		"window.speechSynthesis={speak:function(u){window.AlineaAndroid.hablar(String(u.text),+u.rate||1);},cancel:function(){window.AlineaAndroid.callar();}};}\n"))
+}
+
+func (s *Servidor) paginaMedir(w http.ResponseWriter, r *http.Request) {
+	if s.cfg.SoloMovil {
+		http.Redirect(w, r, "/movil", http.StatusFound)
+		return
+	}
 	e := s.estadoRed()
 	ssid := ""
 	if e.SSID != nil {

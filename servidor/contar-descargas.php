@@ -14,7 +14,7 @@ $dirOut = "$base/private/descargas";
 if (!is_dir($dirOut)) { mkdir($dirOut, 0700, true); }
 
 $archivos = ['Alinea-Instalador.exe' => 'windows_instalador', 'Alinea-Windows.zip' => 'windows_portable',
-             'Alinea-Mac.zip' => 'mac'];
+             'Alinea-Mac.zip' => 'mac', 'Alinea-Android.apk' => 'android'];
 $robots = '/bot|spider|crawl|slurp|curl|wget|python|httpclient|java\/|libwww|scrapy|headless|preview|'
         . 'facebookexternalhit|whatsapp|telegram|discord|monitor|scan|check|fetch|feed/i';
 
@@ -26,7 +26,7 @@ $porIp = [];    // día → ip → tipo → true (solo en memoria; no se guarda)
 $cuentas = [];  // día → [clave → n]
 $meses = ['Jan'=>'01','Feb'=>'02','Mar'=>'03','Apr'=>'04','May'=>'05','Jun'=>'06','Jul'=>'07',
           'Aug'=>'08','Sep'=>'09','Oct'=>'10','Nov'=>'11','Dec'=>'12'];
-$re = '/^(\S+) \S+ \S+ \[(\d{2})\/(\w{3})\/(\d{4}):[^\]]+\] "GET \/descargas\/(Alinea-[A-Za-z]+\.(?:exe|zip))[^"]*" (\d{3}) \S+ "[^"]*" "([^"]*)"/';
+$re = '/^(\S+) \S+ \S+ \[(\d{2})\/(\w{3})\/(\d{4}):[^\]]+\] "GET \/descargas\/(Alinea-[A-Za-z]+\.(?:exe|zip|apk))[^"]*" (\d{3}) \S+ "[^"]*" "([^"]*)"/';
 
 foreach ($registros as $f) {
     if (!is_file($f)) { continue; }
@@ -49,7 +49,7 @@ foreach ($registros as $f) {
     substr($f, -3) === '.gz' ? gzclose($h) : fclose($h);
 }
 
-// Un mismo equipo que baja las tres versiones (instalador, portable y Mac) el mismo día no es una
+// Un mismo equipo que baja tres versiones o más (instalador, portable, Mac, Android) el mismo día no es una
 // persona: son analizadores de enlaces que se identifican como un navegador normal. Se cuentan
 // aparte como «analisis» y no suman descargas.
 foreach ($porIp ?? [] as $dia => $ips) {
@@ -91,7 +91,8 @@ foreach ($porIp as $dia => $ips) {
         $web = array_intersect_key($tipos, array_flip(array_values($archivos)));
         if (count($web) >= 3) { $equipos[$mes]['analisis'][$h] = 1; continue; }
         foreach ($tipos as $tipo => $_) {
-            $grupo = strpos($tipo, 'actualizacion_') === 0 ? 'actualizacion' : (strpos($tipo, 'windows') === 0 ? 'windows' : 'mac');
+            $grupo = strpos($tipo, 'actualizacion_') === 0 ? 'actualizacion'
+                : (strpos($tipo, 'windows') === 0 ? 'windows' : ($tipo === 'android' ? 'android' : 'mac'));
             $equipos[$mes][$grupo][$h] = 1;
         }
     }

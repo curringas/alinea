@@ -6,6 +6,9 @@
 #   ./scripts/publicar-web.sh --descargas --windows-github
 #                                             Windows compilado (y firmado) en GitHub Actions
 #                                             (.github/workflows/windows.yml) para este commit
+#   ./scripts/publicar-web.sh --android       además sube el APK de Android (beta), compilado y
+#                                             firmado en GitHub Actions (.github/workflows/movil.yml)
+#                                             para este commit, o el local de build/android
 #
 # Destino: variable ALINEA_WEB_DESTINO (usuario@host:/ruta/web/), o scripts/publicar.local.sh
 # (no versionado) que la define.
@@ -15,11 +18,12 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 [ -z "$ALINEA_WEB_DESTINO" ] && [ -f "$RAIZ/scripts/publicar.local.sh" ] && source "$RAIZ/scripts/publicar.local.sh"
 DESTINO="${ALINEA_WEB_DESTINO:?Define ALINEA_WEB_DESTINO o crea scripts/publicar.local.sh}"
 STAGE="$RAIZ/build/web-publica"
-DESCARGAS=0; WINDOWS_GH=0
+DESCARGAS=0; WINDOWS_GH=0; ANDROID=0
 for a in "$@"; do
   case "$a" in
     --descargas) DESCARGAS=1 ;;
     --windows-github) WINDOWS_GH=1 ;;
+    --android) ANDROID=1 ;;
     *) echo "Opción desconocida: $a"; exit 2 ;;
   esac
 done
@@ -80,6 +84,26 @@ else
 fi
 [ $DESCARGAS = 1 ] && printf '{"version":"%s","fecha":"%s","faltan":%s}\n' "$VERSION" "$(date +%Y-%m-%d)" "$FALTAN" > "$STAGE/descargas/version.json"
 
+# App de Android (beta): APK firmado. Va aparte de las versiones de ordenador (no entra en
+# version.json ni en la actualización con un clic: Android avisa e instala encima).
+if [ $ANDROID = 1 ]; then
+  SHA="$(git -C "$RAIZ" rev-parse HEAD)"
+  RUN="$(gh run list --workflow movil.yml --commit "$SHA" --status success --json databaseId -q '.[0].databaseId' 2>/dev/null || true)"
+  if [ -n "$RUN" ]; then
+    T="$(mktemp -d)"; gh run download "$RUN" -n alinea-android -D "$T"
+    cp "$T"/Alinea-*.apk "$STAGE/descargas/Alinea-Android.apk"; rm -rf "$T"
+    echo "  Android: compilación de GitHub $RUN"
+  elif [ -f "$RAIZ/build/android/Alinea-$VERSION.apk" ]; then
+    cp "$RAIZ/build/android/Alinea-$VERSION.apk" "$STAGE/descargas/Alinea-Android.apk"
+    echo "  Android: APK local (build/android)"
+  else
+    echo "No hay APK: espera a GitHub Actions (movil.yml) o ejecuta ./movil/construir.sh android"; exit 1
+  fi
+  RSYNC_DESC=(--include 'descargas/Alinea-Android.apk' "${RSYNC_DESC[@]}")
+else
+  RSYNC_DESC=(--filter 'P descargas/Alinea-Android.apk' "${RSYNC_DESC[@]}")   # no borrar el publicado
+fi
+
 chmod -R u=rwX,go=rX "$STAGE"
 echo "4) Subir a $DESTINO"
 # Proteger lo que crea el panel de hosting en la raíz web (páginas de error, estadísticas, etc.)
@@ -108,7 +132,8 @@ if [ $DESCARGAS = 1 ] && command -v gh >/dev/null && git -C "$RAIZ" remote get-u
     git -C "$RAIZ" tag -f "v$VERSION" >/dev/null && git -C "$RAIZ" push -q -f origin "v$VERSION"
     NOTAS="$RAIZ/docs/versiones/v$VERSION.md"
     [ -f "$NOTAS" ] || NOTAS=/dev/null
-    gh release create "v$VERSION" "$STAGE/descargas/Alinea-Instalador.exe" "$STAGE/descargas/Alinea-Windows.zip" "$STAGE/descargas/Alinea-Mac.zip" \
+    APK=(); [ -f "$STAGE/descargas/Alinea-Android.apk" ] && APK=("$STAGE/descargas/Alinea-Android.apk")
+    gh release create "v$VERSION" "$STAGE/descargas/Alinea-Instalador.exe" "$STAGE/descargas/Alinea-Windows.zip" "$STAGE/descargas/Alinea-Mac.zip" "${APK[@]}" \
       --title "Alinea $VERSION (beta)" --notes-file "$NOTAS" --prerelease >/dev/null
     echo "Release v$VERSION creada en GitHub."
   fi

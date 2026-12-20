@@ -173,3 +173,34 @@ func (s sisFalso) Hotspot() (*sistema.Hotspot, error) {
 	return &sistema.Hotspot{Activo: true, SSID: "PC-Prueba", Clave: "clave123"}, nil
 }
 func (s sisFalso) ActivarHotspot(bool) (*sistema.Hotspot, error) { return s.Hotspot() }
+
+// En la app del móvil, /plataforma.js lo dice a las páginas y /medir lleva al medidor.
+func TestSoloMovil(t *testing.T) {
+	cat, err := catalogo.Nuevo("", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := Nuevo(Config{Puerto: 8101, Version: "test", Catalogo: cat, Sistema: sisFalso{nombre: "android"},
+		IPLocal: func() string { return "10.9.8.7" }, Hosts: func() []string { return nil }, SoloMovil: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(s.Handler())
+	t.Cleanup(srv.Close)
+	if js := get(t, srv.URL+"/plataforma.js"); !strings.Contains(js, `"movil":true`) || !strings.Contains(js, `"sistema":"android"`) {
+		t.Fatalf("plataforma.js = %q", js)
+	}
+	c := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	r, err := c.Get(srv.URL + "/medir")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	if r.StatusCode != http.StatusFound || r.Header.Get("Location") != "/movil" {
+		t.Fatalf("/medir: %d %q", r.StatusCode, r.Header.Get("Location"))
+	}
+	// Con ordenador, igual que siempre.
+	if js := get(t, nuevo(t, "").URL+"/plataforma.js"); !strings.Contains(js, `"movil":false`) {
+		t.Fatalf("plataforma.js (ordenador) = %q", js)
+	}
+}

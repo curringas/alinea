@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sin barra de título: la interfaz es la de la WebView. Barras del sistema en flúor (claras). -->
+    <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fluor</item>
+        <item name="android:statusBarColor">@color/fluor</item>
+        <item name="android:navigationBarColor">@color/tinta</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/tinta</item>
+    </style>
+</resources>

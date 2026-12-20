@@ -31,4 +31,6 @@ Normas del proyecto (ver [`docs/DESARROLLO.md`](docs/DESARROLLO.md)): textos par
 Windows primero y luego Mac), nunca IPs, MACs ni contraseñas en el código o los informes, y nada
 que necesite internet para escanear o medir.
 
-Al colaborar aceptas que tu aportación se publique con la licencia del proyecto, [GPL‑3.0](LICENSE).
+Al colaborar aceptas que tu aportación se publique con la licencia del proyecto, [GPL‑3.0](LICENSE),
+y con su [permiso adicional para las tiendas de aplicaciones](PERMISO-TIENDAS.md) (para que la app
+del móvil pueda seguir en Google Play y la App Store).

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de Alinea (mac/icono.svg) sin el fondo: mástil, parábola y ondas, centrados en la zona
+     segura del icono adaptable (66 de 108 dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.78"
+        android:scaleY="0.78"
+        android:translateX="-19"
+        android:translateY="18">
+        <path
+            android:pathData="M372,600V770"
+            android:strokeWidth="48"
+            android:strokeColor="#0D0D0D"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M262,790H482"
+            android:strokeWidth="44"
+            android:strokeColor="#0D0D0D"
+            android:strokeLineCap="round" />
+        <group
+            android:rotation="40"
+            android:translateX="430"
+            android:translateY="540">
+            <path
+                android:fillColor="#0D0D0D"
+                android:pathData="M-200,0A200,120 0,0 0,200 0Z" />
+            <path
+                android:pathData="M0,0V-140"
+                android:strokeWidth="30"
+                android:strokeColor="#0D0D0D"
+                android:strokeLineCap="round" />
+            <path
+                android:fillColor="#0D0D0D"
+                android:pathData="M-30,-150a30,30 0,1 0,60 0a30,30 0,1 0,-60 0Z" />
+        </group>
+        <path
+            android:pathData="M546,332A95,95 0,0 1,619 405"
+            android:strokeWidth="34"
+            android:strokeColor="#0D0D0D"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M562,254A175,175 0,0 1,697 389"
+            android:strokeWidth="34"
+            android:strokeColor="#0D0D0D"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M579,176A255,255 0,0 1,775 372"
+            android:strokeWidth="34"
+            android:strokeColor="#0D0D0D"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

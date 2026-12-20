@@ -10,3 +10,15 @@ secretos/
 
 # Configuración local de publicación
 scripts/publicar.local.sh
+
+# App del móvil: lo que se genera al compilar (movil/construir.sh)
+movil/android/.gradle/
+movil/android/app/build/
+movil/android/app/libs/*.aar
+movil/android/app/libs/*.jar
+movil/android/local.properties
+movil/ios/Nucleo.xcframework/
+movil/ios/Alinea.xcodeproj/project.xcworkspace/xcuserdata/
+movil/ios/Alinea.xcodeproj/xcuserdata/
+movil/tiendas/node_modules
+*.jks

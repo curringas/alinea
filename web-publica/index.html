@@ -92,7 +92,9 @@
         { "@type": "Question", "name": "¿Alinea es gratis?",
           "acceptedAnswer": { "@type": "Answer", "text": "Sí. Es gratuita, sin publicidad y de código abierto (licencia GPL-3.0). Es un proyecto sin ánimo de lucro." } },
         { "@type": "Question", "name": "¿Alinea cambia la configuración de mi antena?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Solo entra en el panel de la antena con tu usuario y contraseña para leer la señal. Las contraseñas se quedan en tu ordenador." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Solo entra en el panel de la antena con tu usuario y contraseña para leer la señal. Las contraseñas se quedan en tu ordenador o tu móvil." } },
+        { "@type": "Question", "name": "¿Puedo alinear solo con el móvil, sin ordenador?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sí, con la app de Android (en pruebas; pronto también en Google Play y para iPhone en la App Store). El móvil busca las antenas, mide y pita él solo. Tiene que estar conectado a la red de las antenas: la WiFi de tu casa o, si allí no llega, un adaptador de USB a cable de red enchufado al alimentador. Si no tienes la antena a mano, la app trae una antena de demostración para probarla." } },
         { "@type": "Question", "name": "¿En qué se diferencia de las apps de los fabricantes?",
           "acceptedAnswer": { "@type": "Answer", "text": "Las apps de los fabricantes solo sirven para su marca. Alinea es una sola app para varias marcas, pensada para quien alinea un enlace por primera vez: te guía paso a paso y te deja alinear escuchando, sin mirar la pantalla." } }
       ]
@@ -303,6 +305,9 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
       </div>
       <div class="notas">
           <p>¿Prefieres no instalar nada en Windows? <a href="descargas/Alinea-Windows.zip">Versión portable (.zip)</a>.</p>
+          <p id="android"><b>Nuevo, solo con el móvil:</b> app de Android en pruebas, sin ordenador ·
+            <a href="descargas/Alinea-Android.apk" data-archivo="Alinea-Android.apk">Descargar para Android (.apk, beta)</a> ·
+            <a href="#movil">Cómo instalarla</a>. Pronto en Google Play y en la App Store.</p>
           <p><b>Versión beta:</b> probada a fondo con antenas Todaair y Ubiquiti; el resto de marcas, según su documentación y aún sin probar con equipo real.</p>
           <p>Los programas de Windows aún no van firmados: se compilan en GitHub desde el código público ·
             <a href="#firma">Política de firma de código</a> · <a href="#privacidad">Privacidad</a></p>
@@ -461,7 +466,14 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
           abierto</a> (licencia GPL‑3.0). Es un proyecto sin ánimo de lucro.</p></details>
       <details><summary>¿Alinea cambia la configuración de mi antena?</summary>
         <p>No. Solo entra en el panel de la antena con tu usuario y contraseña para leer la señal. Las
-          contraseñas se quedan en tu ordenador.</p></details>
+          contraseñas se quedan en tu ordenador o tu móvil.</p></details>
+      <details id="movil"><summary>¿Puedo alinear solo con el móvil, sin ordenador?</summary>
+        <p>Sí, con la app de Android (en pruebas; pronto también en Google Play y para iPhone en la App Store).
+          El móvil busca las antenas, mide y pita él solo. Tiene que estar conectado a la red de las antenas: la
+          WiFi de tu casa o, si allí no llega, un adaptador de USB a cable de red enchufado al alimentador.</p>
+        <p><b>Instalar el .apk:</b> descárgalo desde el móvil, ábrelo y, si Android lo pide, permite instalar
+          apps de tu navegador («Instalar apps desconocidas»). Si no tienes la antena a mano, la app trae una
+          <b>antena de demostración</b> para probarla.</p></details>
       <details><summary>¿En qué se diferencia de las apps de los fabricantes?</summary>
         <p>Las apps de los fabricantes solo sirven para su marca. Alinea es una sola app para varias marcas,
           pensada para quien alinea un enlace por primera vez: te guía paso a paso y te deja alinear
@@ -517,7 +529,8 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
   <section id="privacidad"><div class="dentro">
     <h2>Privacidad</h2>
     <p class="sub">Alinea no configura tus antenas: solo lee la señal. Las contraseñas que escribes se
-      quedan en tu ordenador (en el llavero del Mac o en el Administrador de credenciales de Windows).</p>
+      quedan en tu ordenador o tu móvil (en el llavero del Mac o del iPhone, en el Administrador de
+      credenciales de Windows o cifradas en el almacén de claves de Android). No usa publicidad ni rastreo.</p>
     <div class="texto">
       <p>Para mejorar la app, Alinea envía a este servidor (alinea.palabrea.com):</p>
       <ul>
@@ -526,7 +539,7 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
           respuestas de la antena. Antes de enviarlos se quitan las <b>contraseñas, cookies, direcciones
           IP y MAC</b> y el nombre de tu WiFi; puede quedar el nombre que tenga la antena en su panel. Se envía uno por motivo, como mucho tres cada vez que abres la app (en el Mac, también al pulsar Reiniciar).</li>
         <li><b>Un aviso de uso</b>, como mucho una vez al día: un número al azar de tu instalación, la
-          versión de Alinea, el sistema (Windows o Mac) y la versión de la lista de marcas. Sirve para
+          versión de Alinea, el sistema (Windows, Mac, Android o iPhone) y la versión de la lista de marcas. Sirve para
           saber cuánta gente usa Alinea.</li>
         <li>Los informes que envías tú con el botón <b>Enviar informe</b> o el formulario de esta web,
           con el comentario y el correo que quieras añadir.</li>
@@ -540,8 +553,9 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
         publicidad. Para que se borre un informe tuyo, escríbenos desde el
         <a href="#ayuda">formulario de contacto</a>.</p>
       <p><b>Cómo desactivarlo:</b> al instalar en Windows, desmarca la casilla de la página
-        «Privacidad»; y en cualquier momento, en el pie de la ventana de Alinea, pulsa
-        <b>Desactivar</b>. Además, la app consulta esta web para avisarte de versiones nuevas y
+        «Privacidad»; y en cualquier momento, en el pie de la pantalla de inicio de Alinea (en el
+        ordenador o en el móvil), pulsa <b>Desactivar</b>. La app del móvil no pide tu ubicación ni accede
+        a tus contactos, fotos o archivos: solo usa la red para hablar con tus antenas. Además, la app consulta esta web para avisarte de versiones nuevas y
         actualizar la lista de marcas.</p>
     </div>
   </div></section>
@@ -567,7 +581,7 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
 <footer>
   <div class="dentro">
     Alinea · proyecto personal, gratuito y sin ánimo de lucro. No configura tus antenas: solo lee la señal.
-    Las contraseñas que escribes se quedan en tu ordenador.<br>
+    Las contraseñas que escribes se quedan en tu ordenador o tu móvil.<br>
     <a href="#privacidad">Privacidad</a> · <a href="#firma">Política de firma de código</a> ·
     <a href="https://github.com/curringas/alinea">Código fuente</a>
   </div>
