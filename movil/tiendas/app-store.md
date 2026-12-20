@@ -32,7 +32,7 @@ Imágenes: carpeta [`imagenes/`](imagenes/) (pantallas reales de la app con la a
 **Texto promocional** (170, se puede cambiar sin nueva versión):
 
 ```
-Alinea tu antena sin mirar la pantalla: el móvil pita más rápido cuanto mejor apuntas. Gratis, sin anuncios y con una antena de demostración para probarla.
+Alinea tu antena sin mirar la pantalla: el iPhone pita más rápido cuanto mejor apuntas. Gratis, sin anuncios y con una antena de demostración para probarla.
 ```
 
 **Descripción** (4000):

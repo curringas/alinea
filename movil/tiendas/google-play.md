@@ -128,12 +128,12 @@ a internet usa HTTPS. Si Play pregunta, usar este texto.
 
 ## Versión (Probar y publicar)
 
-1. **Firma de apps de Google Play:** al subir el primer AAB, elegir **«Usar una clave diferente» →
-   «Exportar y subir una clave de un almacén de claves de Java»** y subir la de
-   `~/.config/alinea/android-firma.jks` (alias `alinea`) con la herramienta PEPK que indica Play.
-   Así el APK de la web y el de Google Play llevan la misma firma y se puede pasar de uno a otro sin
-   desinstalar. (Si se deja que Google genere la clave, también funciona, pero el APK de la web y el
-   de Play no se podrán actualizar entre sí.)
+1. **Firma de apps de Google Play** (decidido el 2026-12-20): dejar la opción por defecto, **que
+   Google genere y guarde la clave de firma de la app**. Nuestra clave (`android-firma.jks`) queda
+   como **clave de subida**: Play la registra sola con el primer AAB, que ya va firmado con ella. Así
+   no hay que enviar ninguna clave privada. Consecuencia: el APK de la web y el de Google Play no se
+   actualizan entre sí (para pasar de uno a otro hay que desinstalar); cuando la app esté en Play,
+   la web enlazará a Play.
 2. **Archivo:** `Alinea-<versión>.aab` del artefacto `alinea-android` de GitHub Actions
    (flujo «Móvil») o de `build/android/`.
 3. **Nombre de la versión:** el número de `VERSION` (p. ej. `0.2.17`).

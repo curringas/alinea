@@ -56,8 +56,8 @@ etiqueta o lanzándolo a mano con «subir_ios»).
 - **Android:** clave `~/.config/alinea/android-firma.jks` (alias `alinea`; la contraseña, en
   `~/.config/alinea/android-firma.properties`, que lee `build.gradle.kts`). En GitHub, secretos
   `ALINEA_ANDROID_ALMACEN_B64` y `ALINEA_ANDROID_CLAVE`. **Guardar una copia fuera del Mac**:
-  sin ella no se pueden publicar actualizaciones del APK de la web. Es también la clave de firma de
-  la app que se sube a Google Play (ver [`movil/tiendas/google-play.md`](../movil/tiendas/google-play.md)).
+  sin ella no se pueden publicar actualizaciones del APK de la web. En Google Play es la clave de
+  subida; la de firma la genera y guarda Google (ver [`movil/tiendas/google-play.md`](../movil/tiendas/google-play.md)).
 - **iPhone:** firma automática con el equipo del colaborador (`CR6CKJ247R`). Desde este Mac, Xcode
   ya firma con su cuenta. Para que GitHub suba
   las versiones a App Store Connect hace falta una **clave de API de App Store Connect** de su cuenta,
