@@ -71,6 +71,10 @@ type Servidor struct {
 	captura  *informe.Captura
 	enviador *informe.Enviador
 	auto     informesAuto
+	// analizando: una búsqueda cada vez. Dos a la vez (p. ej. el ordenador y el móvil, o la
+	// ventana al abrirse y otra pantalla) entran a la vez en la misma antena y algunas marcas
+	// invalidan la primera sesión: una de las dos salía vacía.
+	analizando sync.Mutex
 }
 
 // Nuevo crea el servidor.
@@ -348,6 +352,8 @@ func (s *Servidor) scan(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servidor) analyze(w http.ResponseWriter, r *http.Request) {
+	s.analizando.Lock()
+	defer s.analizando.Unlock()
 	found := s.escanear(r.Context())
 	if len(found) == 0 {
 		s.informeAuto("No encuentra antenas al buscar", peticionPreparar{})

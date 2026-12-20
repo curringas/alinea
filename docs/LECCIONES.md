@@ -16,6 +16,8 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   no responde» con el enlace funcionando. Ahora: el enlace se sabe por el **estado**
   (`enlace_si_contiene`, p. ej. «Connected to»), las cifras positivas o fuera de rango se descartan
   (y hay lecturas de respaldo), y la caducidad solo por la página de login (`caduca_si_contiene`).
+- **Dos búsquedas a la vez en la misma antena** (la ventana al abrirse y otra pantalla, u ordenador
+  y móvil): una salía vacía (Gargoyle, sesiones que se pisan). El núcleo hace una búsqueda cada vez.
 - **Si se ven las dos puntas, hay enlace.** Desde una red solo se llega a las dos antenas de un
   enlace si una está al otro lado del radioenlace: nunca «no oye a la otra», como mucho «enlace
   activo, lectura no válida». Y si la que mide deja de responder pero la otra sí, se ha cortado el
