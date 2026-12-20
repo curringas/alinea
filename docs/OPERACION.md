@@ -319,7 +319,7 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 12. Pendiente
 
-Estado al 2026-12-20 (versión publicada: 0.2.17). Lo del producto (requisitos y fases) está en
+Estado al 2026-12-20 (versión publicada: 0.2.18). Lo del producto (requisitos y fases) está en
 `ESPECIFICACIONES.md`; aquí, lo operativo.
 
 **Probar (lo tiene que hacer alguien con el equipo):**
@@ -342,11 +342,14 @@ Estado al 2026-12-20 (versión publicada: 0.2.17). Lo del producto (requisitos y
   (recuento nocturno) y que el 1 de enero llegue solo el correo «Uso de diciembre» (el de prueba,
   enviado a mano el 2026-12-19, llegó bien).
 
-- **App del móvil** (hecha el 2026-12-20, `MOVIL.md`): probada en el emulador de Android y en el
-  simulador de iPhone contra antenas reales (busca, reconoce y lee). Falta en móviles de verdad, con un
-  enlace activo: pitar y la voz, el interruptor de silencio del iPhone, el permiso de Red local la
-  primera vez, el adaptador USB a cable de red, una WiFi sin internet (Android), el panel de la antena
-  y «Ayúdanos a añadir tu antena» dentro de la app.
+- **App del móvil** (hecha el 2026-12-20, `MOVIL.md`): probada por Curro en un Android y en su iPhone
+  (instalación, pantallas y sonido de voz) y con el Mac contra un enlace Todaair real activo (0.2.18:
+  −67 dBm estable, «enlace activo»). Falta confirmar en el móvil con el enlace activo: los pitidos con
+  el tono nuevo, el aviso «se ha cortado el enlace» al mover la antena, el interruptor de silencio del
+  iPhone, el adaptador USB a cable de red, una WiFi sin internet (Android), el panel de la antena y
+  «Ayúdanos a añadir tu antena» dentro de la app.
+- **Receta Todaair con `iw` (catálogo v4):** confirmada con el Mac; falta verla en firmwares Gargoyle
+  sin `iw` (usa `update_strength.sh` de respaldo).
 
 **Esperando a terceros:**
 - **Tiendas del móvil** (cuenta del colaborador): acceso en Play Console y en App Store Connect;
