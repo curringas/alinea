@@ -18,11 +18,11 @@ func señal(v int) *int { return &v }
 
 func TestAnalizarEnlaceTodaair(t *testing.T) {
 	rs := recetasPrueba()
-	info := func(_ context.Context, _ *recetas.Receta, ip string) (string, *int) {
+	info := func(_ context.Context, _ *recetas.Receta, ip string) (string, *int, bool) {
 		if ip == "10.0.0.49" {
-			return recetas.RolEstacion, señal(-64)
+			return recetas.RolEstacion, señal(-64), true
 		}
-		return recetas.RolAP, nil
+		return recetas.RolAP, nil, false
 	}
 	enc := []*Antena{
 		{IP: "10.0.0.49", Firmware: "gargoyle", Name: "Todaair / Gargoyle", Verified: true},
@@ -43,7 +43,7 @@ func TestAnalizarEnlaceTodaair(t *testing.T) {
 
 func TestAnalizarSueltaYPuntoMultipunto(t *testing.T) {
 	rs := recetasPrueba()
-	nada := func(context.Context, *recetas.Receta, string) (string, *int) { return "", nil }
+	nada := func(context.Context, *recetas.Receta, string) (string, *int, bool) { return "", nil, false }
 	enc := []*Antena{
 		{IP: "10.0.0.20", Firmware: "airos"},
 		{IP: "10.0.0.21", Firmware: "gargoyle"},
@@ -56,6 +56,32 @@ func TestAnalizarSueltaYPuntoMultipunto(t *testing.T) {
 	}
 	if len(a.Links) != 1 || !a.Links[0].Ptmp || len(a.Links[0].Antennas) != 3 || a.Links[0].MeasureIP != nil {
 		t.Fatalf("ptmp: %+v", a.Links)
+	}
+}
+
+// Se ven la estación y el punto de acceso, pero la cifra no se lee: hay enlace igualmente
+// (nunca «no oye a la otra»). Y una estación sola que dice estar enlazada, también.
+func TestAnalizarEnlaceSinCifra(t *testing.T) {
+	rs := recetasPrueba()
+	info := func(_ context.Context, _ *recetas.Receta, ip string) (string, *int, bool) {
+		switch ip {
+		case "10.0.0.49", "10.0.0.50":
+			return recetas.RolEstacion, nil, ip == "10.0.0.50"
+		}
+		return recetas.RolAP, nil, false
+	}
+	enc := []*Antena{
+		{IP: "10.0.0.49", Firmware: "gargoyle"},
+		{IP: "10.0.0.68", Firmware: "gargoyle"},
+	}
+	a := Analizar(context.Background(), enc, func(id string) *recetas.Receta { return rs[id] }, info)
+	if e := a.Links[0]; e.Signal != nil || !e.Linked || e.MeasureIP == nil {
+		t.Fatalf("enlace sin cifra: %+v", e)
+	}
+	sola := []*Antena{{IP: "10.0.0.50", Firmware: "gargoyle"}}
+	a = Analizar(context.Background(), sola, func(id string) *recetas.Receta { return rs[id] }, info)
+	if s := a.Singles[0]; !s.Linked || s.Signal != nil {
+		t.Fatalf("estación sola enlazada: %+v", s)
 	}
 }
 

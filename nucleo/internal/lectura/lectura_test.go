@@ -165,3 +165,81 @@ func TestDemo(t *testing.T) {
 		t.Fatal("tras Parar no debería quedar la demostración")
 	}
 }
+
+// Qué se dice sin cifra, según la antena y la otra punta del enlace.
+func TestAvisoPara(t *testing.T) {
+	casos := []struct {
+		err   error
+		otra  bool
+		aviso string
+	}{
+		{nil, false, AvisoSinEnlace},
+		{nil, true, AvisoLecturaNoValida}, // se ven las dos: hay enlace
+		{recetas.ErrLecturaNoValida, false, AvisoLecturaNoValida},
+		{recetas.ErrLecturaNoValida, true, AvisoLecturaNoValida},
+		{errors.New("sin respuesta"), false, AvisoSinRespuesta},
+		{errors.New("sin respuesta"), true, AvisoEnlaceCortado}, // la que mide no contesta y la otra sí
+	}
+	for _, c := range casos {
+		if a := avisoPara(c.err, c.otra); a != c.aviso {
+			t.Errorf("avisoPara(%v, %v) = %q, quiero %q", c.err, c.otra, a, c.aviso)
+		}
+	}
+}
+
+// Enlace activo con cifra no válida: no se vuelve a entrar (no es sesión caducada) y se avisa.
+func TestLecturaNoValidaNoReentra(t *testing.T) {
+	entradas := 0
+	m := &Medidor{
+		entrar: func(context.Context, *recetas.Receta, string, string, string) (*recetas.Sesion, error) {
+			entradas++
+			return &recetas.Sesion{}, nil
+		},
+		leer: func(context.Context, *recetas.Receta, *recetas.Sesion) (*int, error) {
+			return nil, recetas.ErrLecturaNoValida
+		},
+		rol: func(context.Context, *recetas.Receta, *recetas.Sesion) string { return recetas.RolEstacion },
+	}
+	if err := m.Conectar(context.Background(), &recetas.Receta{ID: "x"}, "10.0.0.2", "", "", false); err != nil {
+		t.Fatal(err)
+	}
+	m.Ultimo()
+	for i := 0; i < 60 && m.Aviso() == ""; i++ {
+		time.Sleep(100 * time.Millisecond)
+		m.Ultimo()
+	}
+	if a := m.Aviso(); a != AvisoLecturaNoValida {
+		t.Fatalf("aviso = %q", a)
+	}
+	if entradas != 1 {
+		t.Fatalf("ha vuelto a entrar %d veces", entradas-1)
+	}
+	m.Parar()
+}
+
+// La que mide no contesta y la otra punta sí: enlace cortado.
+func TestEnlaceCortado(t *testing.T) {
+	m := &Medidor{
+		entrar: func(context.Context, *recetas.Receta, string, string, string) (*recetas.Sesion, error) {
+			return &recetas.Sesion{}, nil
+		},
+		leer: func(context.Context, *recetas.Receta, *recetas.Sesion) (*int, error) {
+			return nil, errors.New("no contesta")
+		},
+		rol:      func(context.Context, *recetas.Receta, *recetas.Sesion) string { return recetas.RolEstacion },
+		responde: func(_ context.Context, ip string) bool { return ip == "10.0.0.3" },
+	}
+	if err := m.Conectar(context.Background(), &recetas.Receta{ID: "x"}, "10.0.0.2", "", "", false); err != nil {
+		t.Fatal(err)
+	}
+	m.FijarOtra("10.0.0.3")
+	m.Ultimo()
+	for i := 0; i < 80 && m.Aviso() == ""; i++ {
+		time.Sleep(100 * time.Millisecond)
+		m.Ultimo()
+	}
+	if a := m.Aviso(); a != AvisoEnlaceCortado {
+		t.Fatalf("aviso = %q", a)
+	}
+	m.Parar()
+}

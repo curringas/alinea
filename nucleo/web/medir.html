@@ -332,7 +332,7 @@ function openSharing(){ if(inApp()) appMsg('sharing');
      dot.style.background='#ff4b3e'; estado((d.aviso==='sin_enlace'?'Sin enlace':'La antena no responde')+' · comprobando cada segundo'); pintarFin(false); enMejor(false);
      document.getElementById('u').style.visibility='hidden';
      if(!da.querySelector('.buscando')) da.innerHTML=MD.buscandoHTML;
-     da.querySelector('.bn').textContent=MD.textoComprobacion();
+     da.querySelector('.bn').textContent=MD.textoComprobacion(); var bt=da.querySelector('.bt'), tb=MD.textoBuscando(d.aviso); if(bt.textContent!==tb) bt.textContent=tb;
      MD.alerta(document.getElementById('q'),a.t);
      if(ce.textContent!==a.d) ce.textContent=a.d; ce.classList.add('avisotxt'); ce.dataset.aviso='1';
      if(nueva) MD.latir(dot,'latido');

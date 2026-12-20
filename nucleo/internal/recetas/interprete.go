@@ -24,6 +24,9 @@ var (
 	ErrNoLista = errors.New("lectura de esta marca no integrada")
 	// ErrSesionCaducada: hay que volver a entrar.
 	ErrSesionCaducada = errors.New("sesión caducada")
+	// ErrLecturaNoValida: la antena dice que está enlazada (Lectura.EnlaceSiContiene), pero no da
+	// una cifra válida (positiva, fuera de rango o ninguna). No es una sesión caducada.
+	ErrLecturaNoValida = errors.New("enlace activo, lectura de señal no válida")
 	// ErrEsAP: se intentó leer en el punto de acceso.
 	ErrEsAP = errors.New("es el punto de acceso")
 )
@@ -571,30 +574,45 @@ func Leer(ctx context.Context, r *Receta, s *Sesion) (*int, error) {
 			return nil, ErrSesionCaducada
 		}
 	}
+	enlace := false
+	for _, c := range l.EnlaceSiContiene {
+		if strings.Contains(resp.cuerpo, c) {
+			enlace = true
+			break
+		}
+	}
+	// sinCifra: no hay una cifra válida. Si la antena dice que está enlazada, es una lectura no
+	// válida (no «sin enlace»); si no, no hay enlace.
+	sinCifra := func() (*int, error) {
+		if enlace {
+			return nil, ErrLecturaNoValida
+		}
+		return nil, nil
+	}
 	txt, ok := extraer(l.Valor, resp)
 	if !ok {
-		return nil, nil
+		return sinCifra()
 	}
 	num := reNumero.FindString(txt)
 	if num == "" {
-		return nil, nil
+		return sinCifra()
 	}
 	f, err := strconv.ParseFloat(num, 64)
 	if err != nil {
-		return nil, nil
+		return sinCifra()
 	}
 	if l.Divisor != 0 {
 		f /= l.Divisor
 	}
 	v := int(math.Round(f))
 	if v >= 0 {
-		if l.PositivoCaduca {
+		if l.PositivoCaduca && !enlace {
 			return nil, ErrSesionCaducada
 		}
-		return nil, nil
+		return sinCifra()
 	}
 	if len(l.Rango) == 2 && (v < l.Rango[0] || v > l.Rango[1]) {
-		return nil, nil
+		return sinCifra()
 	}
 	return &v, nil
 }

@@ -7,8 +7,17 @@ Leyenda: ✅ HTTP viable · 🟡 HTTP sin documentar (capturar con DevTools) · 
 
 ## Todaair / Gargoyle ✅ (PROBADO)
 - Login: `POST http://IP/utility/get_password_cookie.sh` con `password=...` → cookie `hash=...`.
-- Señal: `POST http://IP/utility/run_commands.sh` con `commands=sh /usr/lib/gargoyle/update_strength.sh` + `hash`.
-  Devuelve el dBm (negativo). Leer en la **estación**, no en el AP.
+- Señal (desde el catálogo v4, 2026-12-20): `POST http://IP/utility/run_commands.sh` con `hash` y
+  `commands=` `iw dev <i> station dump` e `iw dev <i> link` de la interfaz en modo `managed`, y
+  después `sh /usr/lib/gargoyle/update_strength.sh` (para firmwares sin `iw`). Se toma, en orden: la
+  línea `signal:` si es negativa; si no, `beacon signal avg:`; si no, la cifra suelta de
+  `update_strength.sh` si es negativa. «Connected to» = hay enlace aunque la cifra no valga.
+- **Medido con equipo real (2026-12-20, dos TD63, chip QCA 168C:0056):** con el enlace funcionando
+  (45 Mbit/s MCS 2), `update_strength.sh` y `signal:` de la estación dan casi siempre positivos falsos
+  (+23 a +31; `26 [22, 26, 6, 6]`, cadenas sin uso a 6 en vez de −95) y el valor real (−67) solo 3 de
+  30 veces; `beacon signal avg: -67 dBm` es estable y real. En el AP el cliente está en `wlan0.sta1`
+  (tipo AP/VLAN), su `signal:` también es basura (`signal avg: 93`) y no hay `beacon signal avg`.
+  Leer en la **estación**.
 
 ---
 
@@ -133,8 +142,8 @@ Login según Metasploit `epmp.rb` (ver receta en el catálogo); lectura en `/adm
 ## Nota de implementación (Todaair/Gargoyle): rol por MODO, no por señal
 - **Distinguir estación vs AP:** `uci get wireless.@wifi-iface[0].mode` → `sta` (estación, la que
   mide) o `ap` (punto de acceso). Determinista.
-- **IMPORTANTE:** leer la fuerza de señal (`update_strength.sh`) en el **AP** devuelve valores sin
-  sentido (positivos: 96, 30, o débiles -12/-17) **y perturba el enlace**: tras consultarla en el
-  AP, la estación puede dar lecturas erróneas (p. ej. 27) durante unos segundos. Por eso el rol se
-  decide por el modo y la fuerza solo se lee en la **estación**.
+- Leer la fuerza en el **AP** devuelve valores sin sentido (positivos: 96, 30, o débiles −12/−17).
+  Se creyó que además «perturbaba» la estación (que daba 27); en 2026-12-20 se vio que la estación da
+  esas cifras falsas por sí sola (ver arriba). El rol se decide por el modo y la fuerza solo se lee en
+  la **estación**.
 - La entrada manual comprueba el modo al conectar: si es `ap`, avisa y sugiere la otra IP.

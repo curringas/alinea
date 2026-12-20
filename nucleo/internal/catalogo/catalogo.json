@@ -1,7 +1,7 @@
 {
   "formato": 1,
-  "version": 3,
-  "fecha": "2026-12-18",
+  "version": 4,
+  "fecha": "2026-12-20",
   "marcas": [
     {
       "id": "gargoyle",
@@ -85,20 +85,28 @@
           "ruta": "/utility/run_commands.sh",
           "cookie": "${cookie}",
           "formulario": {
-            "commands": "sh /usr/lib/gargoyle/update_strength.sh",
+            "commands": "for i in $(iw dev 2>/dev/null | awk '/Interface/{i=$2} /type managed/{print i}'); do iw dev $i station dump; iw dev $i link; done; sh /usr/lib/gargoyle/update_strength.sh",
             "hash": "${hash}"
           }
         },
         "valor": {
           "regex": [
-            "^\\s*(-?\\d+)"
+            "(?m)^\\s*signal:\\s*(-\\d+)",
+            "(?m)^\\s*beacon signal avg:\\s*(-\\d+)",
+            "(?m)^\\s*(-\\d+)\\s*$"
           ]
         },
         "caduca_si_contiene": [
           "<html",
           "<!DOCTYPE"
         ],
-        "positivo_caduca": true
+        "rango": [
+          -100,
+          -10
+        ],
+        "enlace_si_contiene": [
+          "Connected to"
+        ]
       },
       "rol_al_escanear": true,
       "intervalo_min_ms": 1000

@@ -153,10 +153,14 @@ type Lectura struct {
 	Valor          Extractor `json:"valor"`
 	Divisor        float64   `json:"divisor,omitempty"`         // p. ej. 10 si da décimas de dB
 	Rango          []int     `json:"rango,omitempty"`           // [min, max] válidos
-	PositivoCaduca bool      `json:"positivo_caduca,omitempty"` // un valor >= 0 = sesión caducada
+	PositivoCaduca bool      `json:"positivo_caduca,omitempty"` // un valor >= 0 = sesión caducada (salvo si la respuesta dice que hay enlace)
 	// CaducaSiContiene: si la respuesta contiene alguno de estos textos (p. ej. la página de
 	// login), la sesión ha caducado y hay que volver a entrar.
 	CaducaSiContiene []string `json:"caduca_si_contiene,omitempty"`
+	// EnlaceSiContiene: si la respuesta contiene alguno de estos textos, la antena está enlazada
+	// con la otra, aunque la cifra no sea válida (p. ej. «Connected to» de «iw dev wlan0 link»).
+	// Así la app distingue «sin enlace» de «enlace activo, lectura no válida».
+	EnlaceSiContiene []string `json:"enlace_si_contiene,omitempty"`
 }
 
 // Roles.

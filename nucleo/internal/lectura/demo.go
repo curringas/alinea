@@ -35,6 +35,7 @@ func (m *Medidor) ConectarDemo() {
 	m.receta, m.ip, m.usuario, m.clave, m.sesion = RecetaDemo, "", "", "", &recetas.Sesion{}
 	m.valor, m.cuando, m.relogin = nil, time.Time{}, time.Time{}
 	m.fallos, m.aviso = 0, ""
+	m.otra, m.otraVisto, m.otraMirada = "", false, time.Time{}
 	m.reiniciarLocked()
 	m.generacion++
 }

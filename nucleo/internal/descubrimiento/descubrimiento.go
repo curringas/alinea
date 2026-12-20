@@ -4,6 +4,7 @@ package descubrimiento
 
 import (
 	"context"
+	"errors"
 	"net"
 	"strconv"
 	"strings"
@@ -23,6 +24,7 @@ type Antena struct {
 	Mode     string `json:"mode,omitempty"` // "sta" | "ap" | ""
 	Measures bool   `json:"measures"`
 	Signal   *int   `json:"signal"`
+	Linked   bool   `json:"linked,omitempty"` // la antena dice que está enlazada (aunque no dé cifra)
 	Role     string `json:"role"`
 }
 
@@ -34,7 +36,10 @@ type Enlace struct {
 	Active    bool      `json:"active"`
 	Signal    *int      `json:"signal"`
 	Unknown   bool      `json:"unknown"`
-	Ptmp      bool      `json:"ptmp,omitempty"`
+	// Linked: se sabe que hay enlace aunque no haya cifra: lo dice la antena que mide, o se ven las
+	// dos puntas (desde una red se llega a las dos solo si una está al otro lado del radioenlace).
+	Linked bool `json:"linked,omitempty"`
+	Ptmp   bool `json:"ptmp,omitempty"`
 }
 
 // Analisis es la respuesta de /analyze.
@@ -128,20 +133,20 @@ func ordenarPorIP(as []*Antena) {
 
 // InfoRol devuelve el rol y la señal de una antena entrando con credenciales de fábrica.
 // Solo lee la señal si es la estación (leer en el AP perturba el enlace en Todaair).
-type InfoRol func(ctx context.Context, r *recetas.Receta, ip string) (rol string, señal *int)
+type InfoRol func(ctx context.Context, r *recetas.Receta, ip string) (rol string, señal *int, enlace bool)
 
 // Credencial: usuario y contraseña a probar.
 type Credencial struct{ Usuario, Clave string }
 
 // RolConFabrica es la InfoRol que solo prueba las credenciales de fábrica.
-func RolConFabrica(ctx context.Context, r *recetas.Receta, ip string) (string, *int) {
+func RolConFabrica(ctx context.Context, r *recetas.Receta, ip string) (string, *int, bool) {
 	return RolConCredenciales(ctx, r, ip, nil)
 }
 
 // RolConCredenciales prueba primero las credenciales dadas (p. ej. la guardada para esa
 // antena) y después las de fábrica; con la primera que entre, saca el rol y, si es la
-// estación, la señal.
-func RolConCredenciales(ctx context.Context, r *recetas.Receta, ip string, primero []Credencial) (string, *int) {
+// estación, la señal y si dice estar enlazada.
+func RolConCredenciales(ctx context.Context, r *recetas.Receta, ip string, primero []Credencial) (string, *int, bool) {
 	pruebas := append(append([]Credencial{}, primero...), Credencial{r.Fabrica.Usuario, r.Fabrica.Clave})
 	for i, c := range pruebas {
 		if i > 0 && c == pruebas[i-1] {
@@ -153,28 +158,36 @@ func RolConCredenciales(ctx context.Context, r *recetas.Receta, ip string, prime
 		}
 		rol := recetas.Rol(ctx, r, s)
 		if rol != recetas.RolEstacion {
-			return rol, nil
+			return rol, nil, false
 		}
-		return rol, LeerConPaciencia(ctx, r, s, ip, c.Usuario, c.Clave)
+		v, enlace := LeerConPaciencia(ctx, r, s, ip, c.Usuario, c.Clave)
+		return rol, v, enlace
 	}
-	return "", nil
+	return "", nil, false
 }
 
 // LeerConPaciencia intenta leer la señal varias veces con pausas (la antena a veces tarda o
 // responde mal un instante) y vuelve a entrar como mucho dos veces si la sesión caduca.
-func LeerConPaciencia(ctx context.Context, r *recetas.Receta, s *recetas.Sesion, ip, usuario, clave string) *int {
+// enlace dice si la antena está enlazada (con cifra válida, o porque lo dice aunque la cifra no
+// valga).
+func LeerConPaciencia(ctx context.Context, r *recetas.Receta, s *recetas.Sesion, ip, usuario, clave string) (*int, bool) {
 	reentradas := 0
+	enlace := false
 	for i := 0; i < 6; i++ {
 		if i > 0 {
 			select {
 			case <-ctx.Done():
-				return nil
+				return nil, enlace
 			case <-time.After(300 * time.Millisecond):
 			}
 		}
 		v, err := recetas.Leer(ctx, r, s)
 		if err == nil && v != nil && *v >= -95 && *v <= -25 {
-			return v
+			return v, true
+		}
+		if errors.Is(err, recetas.ErrLecturaNoValida) {
+			enlace = true // enlazada, pero esta lectura no vale: se reintenta sin volver a entrar
+			continue
 		}
 		if err != nil && reentradas < 2 {
 			reentradas++
@@ -183,7 +196,7 @@ func LeerConPaciencia(ctx context.Context, r *recetas.Receta, s *recetas.Sesion,
 			}
 		}
 	}
-	return nil
+	return nil, enlace
 }
 
 // Analizar agrupa las antenas en enlaces y detecta cuál mide.
@@ -207,12 +220,12 @@ func Analizar(ctx context.Context, encontradas []*Antena, receta func(id string)
 				wg.Add(1)
 				go func(a *Antena) {
 					defer wg.Done()
-					rol, sig := info(ctx, r, a.IP)
+					rol, sig, enlace := info(ctx, r, a.IP)
 					a.Online = true
 					a.Measures = rol == recetas.RolEstacion
 					switch rol {
 					case recetas.RolEstacion:
-						a.Mode, a.Signal, a.Role = "sta", sig, "estación"
+						a.Mode, a.Signal, a.Linked, a.Role = "sta", sig, enlace || sig != nil, "estación"
 					case recetas.RolAP:
 						a.Mode, a.Role = "ap", "punto de acceso"
 					default:
@@ -234,9 +247,14 @@ func Analizar(ctx context.Context, encontradas []*Antena, receta func(id string)
 			for _, a := range items {
 				if a.Measures {
 					ip := a.IP
-					e.MeasureIP, e.Active, e.Signal = &ip, true, a.Signal
+					e.MeasureIP, e.Active, e.Signal, e.Linked = &ip, true, a.Signal, a.Linked
 					break
 				}
+			}
+			// La estación y el punto de acceso contestan a la vez: hay enlace (una de las dos se
+			// alcanza a través de él), aunque la cifra no se haya podido leer.
+			if conRol && items[0].Mode != "" && items[1].Mode != "" && items[0].Mode != items[1].Mode {
+				e.Linked = true
 			}
 			res.Links = append(res.Links, e)
 		default:

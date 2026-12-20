@@ -5,10 +5,21 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 
 ## Red y detección
 
-- **Leer la señal en el AP perturba el enlace (Todaair/Gargoyle).** Consultar la intensidad en el
-  extremo AP devolvía valores sin sentido (−6, −12, 27) y estropeaba lecturas posteriores de la
-  estación. **Solución:** saber el rol con `uci get wireless.@wifi-iface[0].mode` (`sta`/`ap`),
-  que es determinista e inocuo, y **solo leer señal en la estación**.
+- **Todaair/Gargoyle: la cifra del driver es basura a menudo, en las dos puntas.** Al principio se
+  creyó que leer en el AP «perturbaba» el enlace y que por eso la estación daba 27; con el enlace
+  funcionando (2026-12-20) se vio que no: `update_strength.sh` y la línea `signal:` de `iw station
+  dump` dan positivos falsos (26 [22, 26, 6, 6]) en 27 de 30 lecturas, también sin tocar el AP.
+  El valor real y estable es `beacon signal avg` de la estación. Se sigue sabiendo el rol con
+  `uci get wireless.@wifi-iface[0].mode` y leyendo solo en la estación (el AP no da `beacon signal avg`).
+- **Un número malo no es «sin enlace» ni «sesión caducada».** La receta trataba un positivo como
+  sesión caducada (`positivo_caduca`): la app volvía a entrar sin parar y acababa diciendo «la antena
+  no responde» con el enlace funcionando. Ahora: el enlace se sabe por el **estado**
+  (`enlace_si_contiene`, p. ej. «Connected to»), las cifras positivas o fuera de rango se descartan
+  (y hay lecturas de respaldo), y la caducidad solo por la página de login (`caduca_si_contiene`).
+- **Si se ven las dos puntas, hay enlace.** Desde una red solo se llega a las dos antenas de un
+  enlace si una está al otro lado del radioenlace: nunca «no oye a la otra», como mucho «enlace
+  activo, lectura no válida». Y si la que mide deja de responder pero la otra sí, se ha cortado el
+  enlace al moverla (se alinea desde el otro lado): se dice «se ha cortado el enlace, vuelve atrás».
 - **Escaneo lento (24 s):** comprobar antes los puertos TCP en paralelo (128 hilos) y solo después
   la huella HTTP → ~1 s.
 - **Huella Gargoyle:** cabecera `Server: httpd_gargoyle/1.0`. Login: POST `password` a

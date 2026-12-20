@@ -5,6 +5,7 @@ package lectura
 import (
 	"context"
 	"errors"
+	"net"
 	"sync"
 	"time"
 
@@ -19,10 +20,20 @@ const (
 	ventanaHist   = 65 * time.Second // lo que guarda la gráfica compartida (muestra 60 s)
 )
 
-// Avisos cuando no hay cifra: la antena contesta pero no está enlazada con la otra, o no contesta.
+// Avisos cuando no hay cifra:
+//   - sin_enlace: la antena contesta pero no está enlazada con la otra.
+//   - sin_respuesta: la antena no contesta.
+//   - lectura_no_valida: hay enlace (lo dice la antena, o se ve también la otra punta), pero la
+//     cifra que da no sirve (positiva, fuera de rango o ninguna).
+//   - enlace_cortado: la antena que mide no contesta, pero la otra punta sí: se está alineando
+//     desde el otro lado y, al mover la antena, se ha cortado el enlace.
 const (
-	AvisoSinEnlace    = "sin_enlace"
-	AvisoSinRespuesta = "sin_respuesta"
+	AvisoSinEnlace       = "sin_enlace"
+	AvisoSinRespuesta    = "sin_respuesta"
+	AvisoLecturaNoValida = "lectura_no_valida"
+	AvisoEnlaceCortado   = "enlace_cortado"
+	esperaOtra           = 3 * time.Second // como mucho, una comprobación de la otra punta cada 3 s
+	tiempoOtra           = 800 * time.Millisecond
 )
 
 // Medidor lleva la antena activa.
@@ -47,10 +58,18 @@ type Medidor struct {
 	mejor   *int
 	hist    []punto
 
+	// La otra punta del enlace (si se conoce): si responde, hay enlace aunque la cifra falle, y
+	// si la que mide deja de responder y esta no, el enlace se ha cortado.
+	otra       string
+	otraVisto  bool
+	otraMirada time.Time
+
 	// Para pruebas: funciones del intérprete.
 	entrar func(ctx context.Context, r *recetas.Receta, ip, u, c string) (*recetas.Sesion, error)
 	leer   func(ctx context.Context, r *recetas.Receta, s *recetas.Sesion) (*int, error)
 	rol    func(ctx context.Context, r *recetas.Receta, s *recetas.Sesion) string
+	// responde: ¿contesta esta IP? (para la otra punta; en pruebas se sustituye)
+	responde func(ctx context.Context, ip string) bool
 }
 
 type punto struct {
@@ -74,7 +93,7 @@ type Estado struct {
 
 // Nuevo crea un medidor que usa el intérprete de recetas.
 func Nuevo() *Medidor {
-	return &Medidor{entrar: recetas.Entrar, leer: recetas.Leer, rol: recetas.Rol}
+	return &Medidor{entrar: recetas.Entrar, leer: recetas.Leer, rol: recetas.Rol, responde: respondeTCP}
 }
 
 // ErrEsAP: la IP es el punto de acceso del enlace (no la estación que mide).
@@ -98,9 +117,50 @@ func (m *Medidor) Conectar(ctx context.Context, r *recetas.Receta, ip, usuario, 
 	m.receta, m.ip, m.usuario, m.clave, m.sesion = r, ip, usuario, clave, s
 	m.valor, m.cuando, m.relogin = nil, time.Time{}, time.Time{}
 	m.fallos, m.aviso = 0, ""
+	m.otra, m.otraVisto, m.otraMirada = "", false, time.Time{}
 	m.reiniciarLocked()
 	m.generacion++
 	return nil
+}
+
+// FijarOtra indica la otra punta del enlace de la antena activa ("" si no se conoce).
+func (m *Medidor) FijarOtra(ip string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.otra, m.otraVisto, m.otraMirada = ip, false, time.Time{}
+}
+
+// otraResponde mira (como mucho cada 3 s) si la otra punta contesta en su panel web.
+func (m *Medidor) otraResponde(ctx context.Context) bool {
+	m.mu.Lock()
+	ip, visto, cuando := m.otra, m.otraVisto, m.otraMirada
+	m.mu.Unlock()
+	if ip == "" {
+		return false
+	}
+	if time.Since(cuando) < esperaOtra {
+		return visto
+	}
+	responde := m.responde
+	if responde == nil {
+		responde = respondeTCP
+	}
+	ok := responde(ctx, ip)
+	m.mu.Lock()
+	m.otraVisto, m.otraMirada = ok, time.Now()
+	m.mu.Unlock()
+	return ok
+}
+
+func respondeTCP(ctx context.Context, ip string) bool {
+	for _, p := range []string{"80", "443"} {
+		d := net.Dialer{Timeout: tiempoOtra}
+		if c, err := d.DialContext(ctx, "tcp", net.JoinHostPort(ip, p)); err == nil {
+			c.Close()
+			return true
+		}
+	}
+	return false
 }
 
 func (m *Medidor) pararLocked() {
@@ -154,6 +214,16 @@ func (m *Medidor) bucle(ctx context.Context, gen int) {
 
 		inicio := time.Now()
 		v, err := m.leerUna(ctx, r, ip, u, c, s, gen)
+		// Sin cifra: ¿contesta la otra punta? (solo cuando ya toca avisar)
+		otraOK := false
+		if (err != nil || v == nil) && !errors.Is(err, recetas.ErrLecturaNoValida) {
+			m.mu.Lock()
+			toca := m.fallos+1 >= fallosAviso
+			m.mu.Unlock()
+			if toca {
+				otraOK = m.otraResponde(ctx)
+			}
+		}
 
 		m.mu.Lock()
 		if m.generacion == gen {
@@ -167,10 +237,7 @@ func (m *Medidor) bucle(ctx context.Context, gen int) {
 					m.valor = nil
 				}
 				if m.fallos++; m.fallos >= fallosAviso {
-					m.aviso = AvisoSinEnlace // contesta, pero no da cifra: no está enlazada
-					if err != nil && !errors.Is(err, recetas.ErrNoLista) {
-						m.aviso = AvisoSinRespuesta
-					}
+					m.aviso = avisoPara(err, otraOK)
 					m.apuntarLocked(nil)
 				}
 			}
@@ -189,6 +256,24 @@ func (m *Medidor) bucle(ctx context.Context, gen int) {
 	}
 }
 
+// avisoPara decide qué decir cuando no hay cifra. Si se ve la otra punta del enlace, el enlace
+// funciona (se llega a una de las dos a través de él): nunca «sin enlace».
+func avisoPara(err error, otraResponde bool) string {
+	switch {
+	case errors.Is(err, recetas.ErrLecturaNoValida):
+		return AvisoLecturaNoValida
+	case err != nil && !errors.Is(err, recetas.ErrNoLista):
+		if otraResponde {
+			return AvisoEnlaceCortado // la que mide no contesta y la otra sí
+		}
+		return AvisoSinRespuesta
+	case otraResponde:
+		return AvisoLecturaNoValida // contesta sin cifra, pero se ven las dos: hay enlace
+	default:
+		return AvisoSinEnlace // contesta, pero no da cifra: no está enlazada
+	}
+}
+
 func (m *Medidor) leerUna(ctx context.Context, r *recetas.Receta, ip, u, c string, s *recetas.Sesion, gen int) (*int, error) {
 	if r.ID == IDDemo {
 		return lecturaDemo(), nil
@@ -199,7 +284,7 @@ func (m *Medidor) leerUna(ctx context.Context, r *recetas.Receta, ip, u, c strin
 	if err == nil {
 		return v, nil
 	}
-	if errors.Is(err, recetas.ErrNoLista) || ctx.Err() != nil {
+	if errors.Is(err, recetas.ErrNoLista) || errors.Is(err, recetas.ErrLecturaNoValida) || ctx.Err() != nil {
 		return nil, err
 	}
 	m.mu.Lock()
@@ -300,5 +385,6 @@ func (m *Medidor) Parar() {
 	m.generacion++
 	m.receta, m.sesion, m.valor, m.ip, m.usuario, m.clave = nil, nil, nil, "", "", ""
 	m.fallos, m.aviso = 0, ""
+	m.otra, m.otraVisto, m.otraMirada = "", false, time.Time{}
 	m.reiniciarLocked()
 }

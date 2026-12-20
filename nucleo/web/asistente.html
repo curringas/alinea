@@ -173,9 +173,10 @@ async function probarDemo(){
 
 // ---- diagrama del enlace
 function node(x){
-  var clase = x.measures ? (x.signal==null ? ' sorda' : ' mide') : '';   // mide pero no oye a la otra: rojo
+  var clase = x.measures ? (x.signal==null && !x.linked ? ' sorda' : ' mide') : '';   // mide pero no oye a la otra: rojo
   // Para un novato: qué hace cada antena, sin jerga (la IP va en pequeño).
-  var role = x.measures ? (x.signal==null ? 'Mide la señal · no oye a la otra' : 'Mide la señal')
+  var sorda = x.measures && x.signal==null && !x.linked;
+  var role = x.measures ? (sorda ? 'Mide la señal · no oye a la otra' : 'Mide la señal')
            : x.mode==='ap' ? 'La otra punta del enlace (no mide)' : 'Antena del enlace';
   return '<div class=node><div class="box'+clase+'">'+ico('antena')+'</div>'+
          '<div class=nm>'+esc(x.name||'Antena')+'</div><div class=ipx>'+esc(x.ip)+'</div>'+
@@ -183,12 +184,18 @@ function node(x){
 }
 function rfTag(lk){
   if(lk.signal!=null) return {t:lk.signal+' dBm', c:sigCol(lk.signal), on:true};
+  if(lk.linked)        return {t:'enlace activo', c:'#8fd14f', on:true};   // hay enlace, la cifra no se pudo leer
   if(lk.measure_ip)    return {t:'sin enlace', c:'#ff4b3e', on:false};
   if(lk.active===true) return {t:'transmitiendo', c:'#00a650', on:true};
   if(lk.unknown)       return {t:'detectado', c:'#ffffff', on:false};
   return {t:'sin señal', c:'#ff4b3e', on:false};
 }
 // La antena que mide contesta pero no da cifra: no oye a la otra.
+// Hay enlace pero la cifra no se ha podido leer en la búsqueda: no es «no oye a la otra».
+function avisoLecturaPendiente(){
+  return '<div class=texto>Las antenas están enlazadas, pero no he podido leer bien la señal ahora. '+
+    'Al medir lo sigo intentando cada segundo.</div>';
+}
 function avisoSinEnlace(){
   return '<div class=sinenlace><div class=tsin>'+ico('aviso')+'Esta antena no oye a la otra</div>'+
     'Responde, pero no recibe ninguna señal de la antena del otro lado. Suele ser por una de estas dos cosas:'+
@@ -203,8 +210,8 @@ function linkCard(lk,i){
     '<div class="tag chip" style="background:'+tg.c+'">'+esc(tg.t)+'</div></div>'+
     node(b)+'</div>';
   if(lk.measure_ip){
-    var sinEnl=lk.signal==null;
-    if(sinEnl) h+=avisoSinEnlace();
+    var sinEnl=lk.signal==null && !lk.linked;
+    if(sinEnl) h+=avisoSinEnlace(); else if(lk.signal==null) h+=avisoLecturaPendiente();
     h+='<button class=btn onclick="measureLink('+i+')">'+(sinEnl?'Continuar igualmente':'Comenzar medición')+'</button>';
   }else{
     h+='<div class=elige>'+
@@ -216,20 +223,20 @@ function linkCard(lk,i){
   return h+'</div>';
 }
 function singleCard(a,k){
-  var sinEnl=a.measures && a.signal==null;
+  var sinEnl=a.measures && a.signal==null && !a.linked;
   var sig='';
   if(a.measures && a.signal!=null) sig='<div class=senal><span class=chip style="background:'+sigCol(a.signal)+'">Señal: '+a.signal+' dBm</span></div>';
   return '<div class=linkwrap><div class=diag style="grid-template-columns:1fr">'+node(a)+'</div>'+sig+
     '<div class=elige>'+
     'Desde aquí solo veo esta antena. Es normal: la del otro lado no suele verse desde tu red.</div>'+
-    (sinEnl?avisoSinEnlace():'')+
+    (sinEnl?avisoSinEnlace():(a.measures&&a.signal==null?avisoLecturaPendiente():''))+
     '<button class=btn onclick="pickSingle('+k+')">'+(sinEnl?'Continuar igualmente':'Comenzar medición')+'</button></div>';
 }
 function showLinks(m){
   STATE.model=m; paso(2);
   var hayLink=(m.links&&m.links.length);
-  var sinEnl=(m.links||[]).some(function(lk){ return lk.measure_ip&&lk.signal==null; })||
-             (m.singles||[]).some(function(a){ return a.measures&&a.signal==null; });
+  var sinEnl=(m.links||[]).some(function(lk){ return lk.measure_ip&&lk.signal==null&&!lk.linked; })||
+             (m.singles||[]).some(function(a){ return a.measures&&a.signal==null&&!a.linked; });
   var titulo=(hayLink?'Enlace detectado':'Antena detectada')+(sinEnl?', <span style="color:var(--rojo)">pero sin enlace</span>':'');
   var sub=hayLink?'He encontrado las dos antenas de tu enlace. La que mide la señal va marcada.'
                  :'He encontrado una antena en tu red.';
@@ -248,6 +255,7 @@ function releer(i,intento){
     try{ var d=await (await fetch('/leer?ip='+encodeURIComponent(lk.measure_ip)+'&firmware='+encodeURIComponent(lk.firmware),{cache:'no-store'})).json();
       if(STATE.model.links[i]!==lk) return;
       if(d.dbm!=null){ lk.signal=d.dbm; lk.antennas.forEach(function(x){ if(x.ip===lk.measure_ip) x.signal=d.dbm; }); showLinks(STATE.model); return; }
+      if(d.enlace&&!lk.linked){ lk.linked=true; lk.antennas.forEach(function(x){ if(x.ip===lk.measure_ip) x.linked=true; }); }
     }catch(e){}
     if(intento<2) releer(i,intento+1); else { lk.leyendo=false; showLinks(STATE.model); }
   }, intento===0?300:1500);
@@ -259,16 +267,21 @@ function releerS(k,intento){
     try{ var d=await (await fetch('/leer?ip='+encodeURIComponent(a.ip)+'&firmware='+encodeURIComponent(a.firmware),{cache:'no-store'})).json();
       if(STATE.model.singles[k]!==a) return;
       if(d.dbm!=null){ a.signal=d.dbm; showLinks(STATE.model); return; }
+      if(d.enlace) a.linked=true;
     }catch(e){}
     if(intento<2) releerS(k,intento+1); else { a.leyendo=false; showLinks(STATE.model); }
   }, intento===0?300:1500);
 }
-function measureLink(i){ var lk=STATE.model.links[i]; connectIp(lk.measure_ip, lk.firmware); }
-function pickAnt(i,j){ var x=STATE.model.links[i].antennas[j]; connectIp(x.ip, x.firmware, x.name, x.verified); }
-function pickSingle(k){ var x=STATE.model.singles[k]; connectIp(x.ip, x.firmware, x.name, x.verified); }
+// La otra punta del enlace (si es de dos antenas): el núcleo la usa para saber si, sin cifra, el
+// enlace sigue (se ven las dos) o se ha cortado al mover la antena.
+function otraDe(lk,ip){ if(!lk||lk.ptmp||lk.antennas.length!==2) return ''; var o=lk.antennas.filter(function(x){ return x.ip!==ip; })[0]; return o?o.ip:''; }
+function measureLink(i){ var lk=STATE.model.links[i]; STATE.otra=otraDe(lk,lk.measure_ip); connectIp(lk.measure_ip, lk.firmware); }
+function pickAnt(i,j){ var lk=STATE.model.links[i], x=lk.antennas[j]; STATE.otra=otraDe(lk,x.ip); connectIp(x.ip, x.firmware, x.name, x.verified); }
+function pickSingle(k){ var x=STATE.model.singles[k]; STATE.otra=''; connectIp(x.ip, x.firmware, x.name, x.verified); }
 
 // ---- entrada manual
 function showManual(msg){
+  STATE.otra='';
   var opts='';
   for(var k in CAT){ opts+='<option value="'+k+'">'+esc(CAT[k].name)+'</option>'; }
   card.innerHTML=(msg?'<div class=err style="display:block;margin:0 0 14px">'+esc(msg)+'</div>':'')+
@@ -306,7 +319,7 @@ async function connectIp(ip, fw, name, verified){
   var nm=name||(CAT[fw]?CAT[fw].name:fw);
   try{
     var r=await (await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},
-         body:JSON.stringify({ip:ip,firmware:fw})})).json();
+         body:JSON.stringify({ip:ip,firmware:fw,otra:STATE.otra||''})})).json();
     if(r.ok){ go(); return; }
     if(r.notready){ notReady({ip:ip,name:nm,firmware:fw}, r); return; }
     if(r.ap){ apWarning({ip:ip,firmware:fw,name:nm}); return; }
@@ -328,7 +341,7 @@ async function forceMeasure(a){
   card.innerHTML='<div class=center><div class=spin></div><div class=tit2>Conectando…</div></div>';
   try{
     var r=await (await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},
-         body:JSON.stringify({ip:a.ip,firmware:a.firmware,force:true})})).json();
+         body:JSON.stringify({ip:a.ip,firmware:a.firmware,force:true,otra:STATE.otra||''})})).json();
     if(r.ok){ go(); return; }
     showManual('No pude medir en esa IP.');
   }catch(e){ showManual('No pude conectar.'); }
@@ -353,7 +366,7 @@ function creds(a){
 }
 async function doConnect(a){
   var cu=document.getElementById('cu'), cp=document.getElementById('cp');
-  var body={ip:a.ip, firmware:a.firmware, pw:cp.value, user:cu?cu.value:''};
+  var body={ip:a.ip, firmware:a.firmware, pw:cp.value, user:cu?cu.value:'', otra:STATE.otra||''};
   card.innerHTML='<div class=center><div class=spin></div><div class=tit2>Conectando…</div></div>';
   try{
     var r=await (await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},

@@ -16,6 +16,21 @@
         t: 'La antena no responde',
         d: 'Comprueba que siga encendida y que el cable esté bien conectado.',
         v: 'la antena no responde'
+      },
+      // Hay enlace (lo dice la antena o se ven las dos puntas), pero la cifra que da no sirve.
+      lectura_no_valida: {
+        t: 'Enlace activo · lectura no válida',
+        d: 'Las dos antenas están enlazadas, pero esta no da una cifra fiable ahora mismo. Sigue moviendo ' +
+           'despacio: en cuanto dé una lectura buena, vuelve la cifra.',
+        v: 'enlace activo, lectura no válida',
+        b: 'Leyendo la señal…'
+      },
+      // La que mide no responde y la otra punta sí: al mover la antena se ha cortado el enlace.
+      enlace_cortado: {
+        t: 'Se ha cortado el enlace',
+        d: 'La antena del otro lado ya no responde: al mover esta, se ha perdido el enlace. Vuelve ' +
+           'despacio hacia donde tenías la mejor señal hasta que vuelva la cifra.',
+        v: 'se ha cortado el enlace. Vuelve atrás despacio'
       }
     },
     hist: [],          // [{t: ms del reloj local, v: dBm o null}]
@@ -44,6 +59,10 @@
 
   M.buscandoHTML = '<div class=buscando><div class=radar><i></i><i></i><i></i><b></b></div>' +
     '<div class=bt>Buscando a la otra antena…</div><div class=bn></div></div>';
+  // Texto grande mientras no hay cifra, según el aviso.
+  M.textoBuscando = function (aviso) {
+    return (M.AVISOS[aviso] && M.AVISOS[aviso].b) || 'Buscando a la otra antena…';
+  };
   M.textoComprobacion = function () {
     return M.comprobaciones ? 'Comprobación n.º ' + M.comprobaciones + ' · una cada segundo' : 'Comprobando…';
   };

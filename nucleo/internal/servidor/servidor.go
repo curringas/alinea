@@ -82,7 +82,7 @@ func Nuevo(cfg Config) (*Servidor, error) {
 		cfg.Hosts = func() []string { return descubrimiento.Hosts(cfg.IPLocal()) }
 	}
 	if cfg.InfoRol == nil {
-		cfg.InfoRol = func(ctx context.Context, r *recetas.Receta, ip string) (string, *int) {
+		cfg.InfoRol = func(ctx context.Context, r *recetas.Receta, ip string) (string, *int, bool) {
 			// la contraseña guardada para esa antena (si la hay) antes que la de fábrica
 			var guardada []descubrimiento.Credencial
 			if c, err := cfg.Sistema.LeerCredencial(ip); err == nil && c != nil && c.Firmware == r.ID {
@@ -385,6 +385,7 @@ type peticionConectar struct {
 	User     *string `json:"user"`
 	Pw       *string `json:"pw"`
 	Force    bool    `json:"force"`
+	Otra     string  `json:"otra"` // la otra punta del enlace, si se conoce
 }
 
 func (s *Servidor) connect(w http.ResponseWriter, r *http.Request) {
@@ -407,6 +408,9 @@ func (s *Servidor) connect(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	user, pw := "", ""
 	responder := func(res map[string]any) {
+		if res["ok"] == true && ipValida(p.Otra) && p.Otra != p.IP {
+			s.medidor.FijarOtra(p.Otra)
+		}
 		s.ok(w, res)
 		s.informeTrasConectar(rc.ID, p.IP, pw, res)
 	}
@@ -588,7 +592,7 @@ func (s *Servidor) leerEstacion(w http.ResponseWriter, r *http.Request) {
 	ip, fw := r.URL.Query().Get("ip"), r.URL.Query().Get("firmware")
 	rc := s.cfg.Catalogo.Receta(fw)
 	if !ipValida(ip) || rc == nil || !rc.Lista() {
-		s.ok(w, map[string]any{"dbm": nil})
+		s.ok(w, map[string]any{"dbm": nil, "enlace": false})
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
@@ -602,7 +606,8 @@ func (s *Servidor) leerEstacion(w http.ResponseWriter, r *http.Request) {
 		s.ok(w, map[string]any{"dbm": nil})
 		return
 	}
-	s.ok(w, map[string]any{"dbm": descubrimiento.LeerConPaciencia(ctx, rc, ses, ip, user, pw)})
+	v, enlace := descubrimiento.LeerConPaciencia(ctx, rc, ses, ip, user, pw)
+	s.ok(w, map[string]any{"dbm": v, "enlace": enlace})
 }
 
 // soloLocal: rutas que solo puede usar el propio ordenador (p. ej. la contraseña de su Wi-Fi), no

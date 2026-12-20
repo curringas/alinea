@@ -73,6 +73,8 @@ func simGargoyleClave(rol, señal, clave string) *httptest.Server {
 			case strings.Contains(r.PostForm.Get("commands"), "uci get wireless"):
 				fmt.Fprintf(w, "%s\nSuccess", rol)
 			case strings.Contains(r.PostForm.Get("commands"), "update_strength"):
+				// señal: o bien una cifra (firmware sin «iw»: solo responde update_strength.sh),
+				// o bien la salida completa de los comandos «iw» (ver gargoyleEstacion…).
 				fmt.Fprintf(w, "%s\nSuccess", señal)
 			default:
 				http.Error(w, "?", 400)
@@ -122,6 +124,95 @@ func TestGargoyleAPyClaveMala(t *testing.T) {
 	var ea *recetas.ErrAcceso
 	if !errors.As(err, &ea) || ea.Mensaje != "Contraseña incorrecta" {
 		t.Fatalf("clave mala: %v", err)
+	}
+}
+
+// Respuestas reales de una estación TD63 (chip QCA, Gargoyle) con el enlace funcionando
+// (2026-12-20): «signal» del station dump da basura positiva casi siempre (26 [22, 26, 6, 6]),
+// mientras «beacon signal avg» da el valor real; «iw dev wlan0 link» dice «Connected to».
+// update_strength.sh, al final, devuelve también basura positiva (25).
+const gargoyleEstacionBasura = `Station 74:96:37:12:81:e4 (on wlan0)
+	inactive time:	20 ms
+	rx bytes:	9165231
+	rx packets:	31477
+	tx bytes:	3307456
+	tx packets:	14982
+	signal:  	26 [22, 26, 6, 6] dBm
+	signal avg:	93 dBm
+	beacon signal avg:	-67 dBm
+	tx bitrate:	45.0 MBit/s MCS 2
+	rx bitrate:	45.0 MBit/s MCS 2
+Connected to 74:96:37:12:81:e4 (on wlan0)
+	SSID: enlace
+	freq: 5745
+	signal: 26 dBm
+	tx bitrate: 45.0 MBit/s MCS 2
+25`
+
+// La misma estación en una de las lecturas buenas.
+const gargoyleEstacionBuena = `Station 74:96:37:12:81:e4 (on wlan0)
+	signal:  	-67 [-73, -68, -95, -95] dBm
+	signal avg:	-68 dBm
+	beacon signal avg:	-67 dBm
+Connected to 74:96:37:12:81:e4 (on wlan0)
+	signal: -67 dBm
+-66`
+
+// Enlazada, pero sin ninguna cifra válida (ni beacon signal avg).
+const gargoyleEstacionSinCifra = `Station 74:96:37:12:81:e4 (on wlan0)
+	signal:  	26 [22, 26, 6, 6] dBm
+	signal avg:	93 dBm
+Connected to 74:96:37:12:81:e4 (on wlan0)
+	signal: 26 dBm
+27`
+
+// Sin enlace: la estación no está asociada.
+const gargoyleEstacionSinEnlace = "Not connected.\n27"
+
+func TestGargoyleLecturasReales(t *testing.T) {
+	g := catalogoEmbebido(t)
+	for _, c := range []struct {
+		nombre, salida string
+		dbm            int // 0 = sin cifra
+		err            error
+	}{
+		{"signal negativo", gargoyleEstacionBuena, -67, nil},
+		{"signal basura: beacon signal avg", gargoyleEstacionBasura, -67, nil},
+		{"enlazada sin cifra válida", gargoyleEstacionSinCifra, 0, recetas.ErrLecturaNoValida},
+		{"sin enlace", gargoyleEstacionSinEnlace, 0, nil},
+		{"firmware sin iw: solo update_strength", "-63", -63, nil},
+		{"firmware sin iw y cifra basura", "25", 0, nil},
+	} {
+		t.Run(c.nombre, func(t *testing.T) {
+			srv := simGargoyle("sta", c.salida)
+			defer srv.Close()
+			r := g.Receta("gargoyle")
+			s, err := recetas.Entrar(ctx(t), r, objetivo(srv), "", "password")
+			if err != nil {
+				t.Fatal(err)
+			}
+			v, err := recetas.Leer(ctx(t), r, s)
+			if !errors.Is(err, c.err) && !(err == nil && c.err == nil) {
+				t.Fatalf("error = %v, quiero %v", err, c.err)
+			}
+			switch {
+			case c.dbm == 0 && v != nil:
+				t.Fatalf("no debía dar cifra: %d", *v)
+			case c.dbm != 0 && (v == nil || *v != c.dbm):
+				t.Fatalf("cifra = %v, quiero %d", v, c.dbm)
+			}
+		})
+	}
+}
+
+// Al escanear, una estación enlazada sin cifra válida cuenta como enlazada (no «no oye a la otra»).
+func TestGargoyleEscaneoEnlazadaSinCifra(t *testing.T) {
+	g := catalogoEmbebido(t)
+	srv := simGargoyle("sta", gargoyleEstacionSinCifra)
+	defer srv.Close()
+	rol, v, enlace := descubrimiento.RolConCredenciales(ctx(t), g.Receta("gargoyle"), objetivo(srv), nil)
+	if rol != recetas.RolEstacion || v != nil || !enlace {
+		t.Fatalf("rol=%q v=%v enlace=%v", rol, v, enlace)
 	}
 }
 
@@ -545,10 +636,10 @@ func TestEscaneoConContraseñaGuardada(t *testing.T) {
 	srv := simGargoyleClave("sta", "-64", "mi-clave")
 	defer srv.Close()
 	r := g.Receta("gargoyle")
-	if rol, v := descubrimiento.RolConCredenciales(ctx(t), r, objetivo(srv), nil); rol != "" || v != nil {
+	if rol, v, _ := descubrimiento.RolConCredenciales(ctx(t), r, objetivo(srv), nil); rol != "" || v != nil {
 		t.Fatalf("solo con la de fábrica no debía entrar: %q %v", rol, v)
 	}
-	rol, v := descubrimiento.RolConCredenciales(ctx(t), r, objetivo(srv), []descubrimiento.Credencial{{Usuario: "", Clave: "mi-clave"}})
+	rol, v, _ := descubrimiento.RolConCredenciales(ctx(t), r, objetivo(srv), []descubrimiento.Credencial{{Usuario: "", Clave: "mi-clave"}})
 	if rol != recetas.RolEstacion || v == nil || *v != -64 {
 		t.Fatalf("con la guardada: %q %v", rol, v)
 	}

@@ -15,7 +15,7 @@ solas cuando tengan conexión, sin sacar versión nueva.
 | `esquemas` | `https`/`http` a probar al entrar, en orden. |
 | `entrar` | Alternativas de login (se prueban en orden). Cada una: `pasos` con `peticion`, `extraer` variables, `exigir` y `errores` conocidos; `fijar` variables constantes si vale. |
 | `rol` | Opcional: cómo saber si es la estación o el AP (`reglas`: texto → `estacion`/`ap`). |
-| `leer` | Cómo leer la señal: `peticion`, `valor` (rutas `json` o `regex`), `divisor`, `rango`, `solo_en: estacion`, `caduca_si_contiene`, `positivo_caduca`. |
+| `leer` | Cómo leer la señal: `peticion`, `valor` (rutas `json` o `regex`), `divisor`, `rango`, `solo_en: estacion`, `caduca_si_contiene`, `positivo_caduca` (un positivo = sesión caducada, salvo si hay enlace), `enlace_si_contiene` (textos que dicen que la antena está enlazada aunque la cifra no valga: la app dirá «enlace activo, lectura no válida» y no «sin enlace»). Las alternativas de `valor` se prueban en orden y solo cuentan las cifras negativas dentro de `rango`. |
 | `rol_al_escanear` | Entrar con la clave de fábrica al escanear para mostrar rol y señal (solo si es inocuo). |
 | `intervalo_min_ms` | Mínimo entre lecturas (la app lee cada 1 s como mínimo). |
 

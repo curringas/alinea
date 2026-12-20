@@ -239,7 +239,7 @@ async function tick(){
      document.getElementById('u').style.visibility='hidden';
      vivo('Comprobando cada segundo','#ff4b3e');
      if(!da.querySelector('.buscando')) da.innerHTML=MD.buscandoHTML;
-     da.querySelector('.bn').textContent=MD.textoComprobacion();
+     da.querySelector('.bn').textContent=MD.textoComprobacion(); fijar(da.querySelector('.bt'),MD.textoBuscando(aviso_));
      MD.alerta(document.getElementById('q'),a.t);
      fijar(ce,a.d); ce.classList.add('avisotxt'); ce.dataset.aviso='1';
      if(nueva) MD.latir(document.getElementById('dot'),'latido');
