@@ -14,6 +14,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -120,6 +121,16 @@ func (s *Servidor) Handler() http.Handler {
 	m.HandleFunc("GET /qrcode.min.js", s.archivo("qrcode.min.js", "application/javascript"))
 	m.HandleFunc("GET /informe.js", s.archivo("informe.js", "application/javascript"))
 	m.HandleFunc("GET /medicion.js", s.archivo("medicion.js", "application/javascript"))
+	m.HandleFunc("GET /estilo.css", s.archivo("estilo.css", "text/css; charset=utf-8"))
+	m.HandleFunc("GET /iconos.svg", s.archivo("iconos.svg", "image/svg+xml"))
+	m.HandleFunc("GET /fuentes/{f}", func(w http.ResponseWriter, r *http.Request) {
+		f := r.PathValue("f")
+		if !strings.HasSuffix(f, ".woff2") || strings.ContainsAny(f, "/\\") {
+			http.NotFound(w, r)
+			return
+		}
+		s.archivo("fuentes/"+f, "font/woff2")(w, r)
+	})
 	m.HandleFunc("POST /captura/cancelar", func(w http.ResponseWriter, _ *http.Request) {
 		s.captura.Terminar()
 		s.ok(w, map[string]any{"ok": true})
@@ -179,7 +190,7 @@ func (s *Servidor) archivo(nombre, tipo string) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", tipo)
-		if nombre == "icono.svg" || nombre == "qrcode.min.js" { // no cambian entre versiones
+		if nombre == "icono.svg" || nombre == "qrcode.min.js" || strings.HasPrefix(nombre, "fuentes/") { // no cambian entre versiones
 			w.Header().Set("Cache-Control", "max-age=3600")
 		} // el resto (páginas y scripts de la app) se revalida siempre: no-store del middleware
 		_, _ = w.Write(b)
@@ -500,12 +511,12 @@ func (s *Servidor) paginaMedir(w http.ResponseWriter, _ *http.Request) {
 	if ssid != "" {
 		redtxt = "la red <b>“" + html.EscapeString(ssid) + "”</b>"
 	}
-	sit := fmt.Sprintf("🖥️ Tu ordenador está conectado %s a %s (<b>%s</b>).", conn, redtxt, html.EscapeString(e.Lan))
+	sit := fmt.Sprintf("Tu ordenador está conectado %s a %s (<b>%s</b>).", conn, redtxt, html.EscapeString(e.Lan))
 	if conn == "" {
-		sit = fmt.Sprintf("🖥️ Tu ordenador está conectado a %s (<b>%s</b>).", redtxt, html.EscapeString(e.Lan))
+		sit = fmt.Sprintf("Tu ordenador está conectado a %s (<b>%s</b>).", redtxt, html.EscapeString(e.Lan))
 	}
 	if e.Sharing {
-		sit += " &nbsp;·&nbsp; 📡 Además está <b>compartiendo su propia Wi-Fi</b>."
+		sit += " &nbsp;·&nbsp; Además está <b>compartiendo su propia Wi-Fi</b>."
 	} else if s.cfg.Sistema.Nombre() == "mac" {
 		sit += " &nbsp;·&nbsp; No está compartiendo ninguna Wi-Fi propia."
 	}

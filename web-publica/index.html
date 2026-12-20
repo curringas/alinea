@@ -7,7 +7,7 @@
 <meta name="description" content="Alinea antenas WiFi punto a punto (Ubiquiti, MikroTik, TP-Link, Cambium…) con el móvil y unos auriculares: pita más rápido cuanto mejor es la señal en dBm. Gratis, para Windows y Mac.">
 <link rel="canonical" href="https://alinea.palabrea.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#d7f500">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="https://alinea.palabrea.com/llms.txt" title="Resumen para agentes de IA">
 <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://alinea.palabrea.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Alinea: un móvil muestra -58 dBm, señal excelente">
+<meta property="og:image:alt" content="Alinea: el medidor muestra -58 dBm, señal excelente">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -85,104 +85,243 @@
   ]
 }
 </script>
+<link rel="preload" href="fuentes/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#0b1220;--card:#131c2e;--card2:#1b2740;--line:#24324d;--accent:#38bdf8;
-  --text:#eef2f8;--muted:#9aa7bd;--ok:#30d158;--warn:#ffd60a;--blue:#0a84ff}
+/* Mismo mundo que la app («Chaleco de obra»): fondo claro, tinta negra, bordes cosidos y el
+   amarillo flúor solo en el panel de la portada y en lo activo. Fuentes servidas desde esta web. */
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fuentes/barlow-500-latin.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(fuentes/barlow-700-latin.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fuentes/barlow-condensed-800-latin.woff2) format("woff2")}
+:root{--tinta:#0d0d0d;--tinta2:#3a3c37;--fondo:#f4f6f2;--papel:#fff;--papel2:#e9ece4;--fluor:#d7f500;--fluor2:#c3df00;
+  --plata:#c8ccd0;--rojo:#d0003c;--rojo-fondo:#ffe3e6;--costura:3px;--radio:4px;
+  --letra:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--rotulo:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;background:var(--bg)}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--text);
-  background:var(--bg) radial-gradient(1400px 600px at 50% -10%,#16233d 0,var(--bg) 60%) no-repeat;line-height:1.55;min-height:100vh}
-a{color:var(--accent)}
-.wrap{max-width:980px;margin:0 auto;padding:0 20px}
-header{display:flex;align-items:center;gap:12px;padding:22px 0}
-header img{width:44px;height:44px}
-header b{font-size:20px}
-header nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
-header nav a{color:var(--muted);text-decoration:none}
-header nav a:hover{color:var(--text)}
-.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;padding:40px 0 56px}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em}
-h1 span{background:linear-gradient(90deg,#38bdf8,#0a84ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:18px;color:var(--muted);margin:0 0 26px;max-width:520px}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:200px;padding:14px 20px;border-radius:14px;font-weight:700;
-  text-decoration:none;color:#fff;background:linear-gradient(145deg,#0a84ff,#0040d0);box-shadow:0 10px 26px rgba(10,132,255,.3)}
-.btn.sec{background:var(--card2);border:1px solid var(--line);box-shadow:none}
-.beta{font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:999px;
-  background:rgba(255,214,10,.15);color:var(--warn);border:1px solid rgba(255,214,10,.35)}
-.aviso{margin:0 0 22px;padding:12px 14px;border-radius:12px;background:rgba(255,214,10,.08);
-  border:1px solid rgba(255,214,10,.25);color:#e9dca0;font-size:14px;max-width:520px}
-.btn small{display:block;font-weight:500;font-size:12px;opacity:.8}
-.btn.off{opacity:.5;cursor:default;box-shadow:none}
-.note{font-size:13px;color:var(--muted);margin-top:14px}
-.phone{justify-self:center;width:260px;height:470px;border-radius:38px;background:#111;border:8px solid #222;
-  box-shadow:0 30px 70px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative}
-.phone .q{font-weight:800;font-size:22px;color:#30d158}
-.phone .v{font-weight:800;font-size:84px;line-height:1;color:#30d158}
-.phone .u{color:#888;font-size:16px}
-.phone .b{color:#ddd;font-size:15px;margin-top:8px}
-.waves{position:absolute;top:56px;display:flex;gap:6px}
-.waves i{width:6px;border-radius:3px;background:#30d158;animation:w 1s ease-in-out infinite}
-.waves i:nth-child(2){animation-delay:.15s}.waves i:nth-child(3){animation-delay:.3s}.waves i:nth-child(4){animation-delay:.45s}
-@keyframes w{0%,100%{height:8px;opacity:.4}50%{height:26px;opacity:1}}
-section{padding:46px 0;border-top:1px solid var(--line)}
-h2{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 0 26px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
-.card .n{width:34px;height:34px;border-radius:50%;background:var(--card2);border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);margin-bottom:12px}
-.card h3{margin:0 0 6px;font-size:17px}
-.card p{margin:0;color:var(--muted);font-size:15px}
-.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 10px}
-.faq summary{cursor:pointer;font-weight:700;font-size:16px}.faq details p{margin:10px 0 0;color:var(--muted);font-size:15px}
-.card p+p,.card ul+p{margin-top:10px}.card ul{color:var(--muted);font-size:15px;padding-left:20px;margin:10px 0}.card ul li{margin:6px 0}
-h2 small{font-size:.55em;color:var(--muted);font-weight:500}footer a{color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:13px}
-td small{color:var(--muted)}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.t-ok{background:rgba(48,209,88,.15);color:var(--ok)}
-.t-lee{background:rgba(56,189,248,.14);color:var(--accent)}
-.t-det{background:rgba(255,214,10,.13);color:var(--warn)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card ol{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:15px}
-.card ol li{margin:6px 0}
-.card ol b{color:var(--text)}
-form .fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
-input,textarea,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0e1626;
-  color:#fff;font-size:15px;font-family:inherit}
-textarea{min-height:130px;resize:vertical}
+html{scroll-behavior:smooth;background:var(--fondo);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:500 18px/1.55 var(--letra);font-variant-numeric:tabular-nums}
+::selection{background:var(--fluor);color:var(--tinta)}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+a{color:var(--tinta);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{background:var(--fluor)}
+b{font-weight:700}
+.ico{width:1.2em;height:1.2em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.salto{position:absolute;left:-9999px}.salto:focus{left:16px;top:16px;z-index:9;background:var(--papel);padding:8px 12px;border:3px solid var(--tinta)}
+
+/* Cabecera */
+header{position:sticky;top:0;z-index:5;background:var(--fluor);border-bottom:var(--costura) solid var(--tinta)}
+.barra{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;min-height:64px;padding:0 24px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 28px/1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase}
+.marca:hover{background:none}
+.marca img{width:40px;height:40px}
+.beta{padding:1px 7px;border:2px solid var(--tinta);border-radius:var(--radio);font:800 14px/1.3 var(--rotulo);letter-spacing:.08em}
+header nav{margin-left:auto;display:flex;gap:4px 22px;flex-wrap:wrap;justify-content:flex-end}
+header nav a{font-weight:700;font-size:16px;text-decoration:none;padding:2px 0;border-bottom:2px solid transparent}
+header nav a:hover{background:none;border-bottom-color:var(--tinta)}
+
+/* Portada: la valla */
+.valla{background:var(--fluor);border-bottom:var(--costura) solid var(--tinta)}
+.reflectante{height:18px;border-block:2px solid var(--tinta);background:repeating-linear-gradient(90deg,var(--plata) 0 3px,#eef0f1 3px 8px)}
+.valla .dentro{max-width:1240px;margin:0 auto;padding:40px 24px 44px;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"titulo medidor" "notas medidor";gap:0 48px;align-items:start}
+.valla .titulo{grid-area:titulo}.valla .medidor{grid-area:medidor;margin-top:8px}.valla .notas{grid-area:notas}
+h1{margin:0;font:800 clamp(50px,6.2vw,88px)/.9 var(--rotulo);letter-spacing:.005em;text-transform:uppercase;text-wrap:balance}
+.lead{margin:20px 0 24px;max-width:700px;font-size:21px;line-height:1.5}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:14px;min-width:270px;min-height:78px;padding:12px 22px;border:var(--costura) solid var(--tinta);border-radius:var(--radio);
+  background:var(--tinta);color:var(--fluor);text-decoration:none;font:700 22px/1.15 var(--letra);transition:background-color .15s,color .15s}
+.btn .ico{width:30px;height:30px}
+.btn small{display:block;font-weight:500;font-size:15px;color:inherit;opacity:.9}
+.btn:hover{background:var(--tinta2)}
+.btn.sec{background:var(--papel);color:var(--tinta)}
+.btn.sec:hover{background:var(--papel2)}
+.btn.off{opacity:.55;cursor:default;pointer-events:none}
+.notas{margin-top:20px;font-size:16px;line-height:1.55;max-width:680px}
+.notas p{margin:6px 0}
+
+/* El medidor (simulación) */
+.medidor{background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow:hidden}
+.medidor .cab{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:var(--costura) solid var(--tinta);font-weight:700;font-size:15px}
+.medidor .cab .punto{width:13px;height:13px;border-radius:50%;border:2px solid var(--tinta);background:var(--fluor)}
+.medidor .cab span:last-child{margin-left:auto;color:var(--tinta2);font-weight:500}
+.cifra{background:var(--fondo);text-align:center;transition:background-color .25s cubic-bezier(.2,.8,.2,1)}
+.cifra .reflectante{visibility:hidden}
+.cifra.enmejor{background:var(--fluor)}.cifra.enmejor .reflectante{visibility:visible}
+.cifra .in{padding:16px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:250px;justify-content:center}
+.enmejortxt{visibility:hidden;font:800 21px/1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase}
+.enmejor .enmejortxt{visibility:visible}
+.chip{display:inline-block;padding:3px 12px;border:2px solid var(--tinta);border-radius:var(--radio);font:800 18px/1.2 var(--rotulo);letter-spacing:.05em}
+.enmejor .chip{background:var(--tinta)!important;color:var(--fluor)}
+.num{font:800 132px/.86 var(--rotulo)}.num small{font-size:32px;margin-left:6px}
+.mejor{font-weight:700;font-size:18px}
+.escala{padding:16px 16px 12px;border-top:var(--costura) solid var(--tinta)}
+.zonas{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--costura);height:26px;background:var(--tinta);border:var(--costura) solid var(--tinta)}
+.zonas i{background:var(--papel)}
+.zonas .m{position:absolute;top:-9px;bottom:-9px;width:10px;margin-left:-5px;background:var(--tinta);border:2px solid var(--papel);transition:left .35s cubic-bezier(.2,.8,.2,1)}
+.zonas .b{position:absolute;top:-12px;bottom:-12px;width:6px;margin-left:-3px;background:var(--rojo);transition:left .35s}
+.nombres{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;text-align:center;font:800 14px/1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase}
+.medidor .pie{padding:10px 16px;border-top:2px solid var(--tinta);font-size:14px;color:var(--tinta2)}
+
+/* Franja bajo la portada: el texto largo del inicio, tal cual */
+.cierre .dentro2{max-width:1240px;margin:0 auto;padding:44px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:20px 40px}
+.cierre h2{margin:0}.cierre p{margin:0;font-weight:700;flex-basis:100%}
+.franja{background:var(--papel);border-bottom:var(--costura) solid var(--tinta)}
+.franja .dentro{max-width:1240px;margin:0 auto;padding:26px 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px}
+.franja h2{font-size:26px;margin:0}
+.franja p{margin:0;font-size:17px;max-width:880px}
+
+/* Secciones */
+main section{border-bottom:var(--costura) solid var(--tinta)}
+main section>.dentro{max-width:1240px;margin:0 auto;padding:60px 24px}
+h2{margin:0 0 10px;font:800 clamp(34px,4vw,48px)/1 var(--rotulo);text-transform:uppercase;letter-spacing:.02em}
+h2 small{font:500 18px var(--letra);text-transform:none;letter-spacing:0;color:var(--tinta2)}
+h3{margin:0 0 8px;font:800 26px/1.05 var(--rotulo);text-transform:uppercase;letter-spacing:.03em}
+.sub{margin:0 0 28px;max-width:820px;font-size:19px}
+.note{font-size:16px;color:var(--tinta2)}
+
+/* Cómo funciona: una tira cosida, no tarjetas sueltas */
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--costura);background:var(--tinta);border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow:hidden}
+.paso{background:var(--papel);padding:26px 26px 28px}
+.paso .n{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;margin-bottom:16px;border-radius:50%;background:var(--tinta);color:var(--fluor);font:800 32px/1 var(--rotulo)}
+.paso p{margin:0}
+
+/* Marcas */
+.tbl{border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow-x:auto;background:var(--papel)}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{text-align:left;padding:14px 18px;vertical-align:top;border-bottom:2px solid var(--tinta)}
+tbody tr:last-child td{border-bottom:0}
+th{background:var(--tinta);color:var(--papel);font:800 17px var(--rotulo);letter-spacing:.06em;text-transform:uppercase}
+td small{font-size:15px;color:var(--tinta2)}
+.tag{display:inline-block;padding:2px 10px;border:2px solid var(--tinta);border-radius:var(--radio);font:800 15px/1.3 var(--rotulo);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.t-ok{background:var(--fluor)}.t-lee{background:var(--papel)}.t-det{background:var(--papel2)}
+.leyenda{margin-top:14px;font-size:16px;line-height:1.9}
+
+/* Primera vez */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--costura);background:var(--tinta);border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow:hidden}
+.so{background:var(--papel);padding:26px}
+.so ol{margin:0;padding:0;list-style:none;counter-reset:p}
+.so li{counter-increment:p;position:relative;padding:0 0 14px 44px;font-size:17px}
+.so li:before{content:counter(p);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;background:var(--tinta);color:var(--papel);
+  display:flex;align-items:center;justify-content:center;font:800 17px/1 var(--rotulo)}
+
+/* Preguntas */
+.faq{border:var(--costura) solid var(--tinta);border-radius:var(--radio);background:var(--papel)}
+.faq details+details{border-top:2px solid var(--tinta)}
+.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 22px;cursor:pointer;list-style:none;font-weight:700;font-size:19px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"";flex:none;width:14px;height:14px;border-right:3px solid var(--tinta);border-bottom:3px solid var(--tinta);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+.faq details[open] summary{background:var(--fluor)}
+.faq details[open] summary:after{transform:rotate(-135deg) translate(-3px,-3px)}
+.faq summary:hover{background:var(--papel2)}.faq details[open] summary:hover{background:var(--fluor2)}
+.faq details p{margin:0;padding:4px 22px 20px;max-width:860px;font-size:17px}
+
+/* Formulario */
+form.card{background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio);padding:26px;max-width:880px}
+form .fila{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;margin:16px 0 6px;font-weight:700;font-size:16px}
+input,textarea,select{width:100%;min-height:50px;padding:10px 14px;border:2px solid var(--tinta);border-radius:var(--radio);background:var(--papel);color:var(--tinta);font:500 17px var(--letra)}
+input[type=file]{padding:10px}
+textarea{min-height:140px;resize:vertical}
 .trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-#fmsg{margin-top:14px;font-size:15px;display:none}
-button.btn{border:0;cursor:pointer;font-size:16px;margin-top:18px}
-@media (max-width:760px){form .fila{grid-template-columns:1fr}}
-footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
-@media (max-width:760px){
-  .hero{grid-template-columns:1fr;padding-top:16px}
-  .phone{width:220px;height:380px}
-  .phone .v{font-size:68px}
-  .steps,.two{grid-template-columns:1fr}
-  header nav{display:none}
-  .tbl{overflow-x:auto}
+button.btn{margin-top:22px;cursor:pointer;justify-content:center;min-height:60px;background:var(--fluor);color:var(--tinta)}
+button.btn:hover{background:var(--fluor2)}
+button.btn:disabled{opacity:.55;cursor:default}
+#fmsg{display:none;margin-top:16px;padding:12px 14px;border:2px solid var(--tinta);border-radius:var(--radio);font-weight:700}
+#fmsg.ok{background:var(--fluor)}#fmsg.mal{background:var(--rojo-fondo);border-color:var(--rojo)}
+
+/* Privacidad y firma */
+.texto{background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio);padding:26px;max-width:980px;font-size:17px}
+.texto p{margin:0}.texto p+p,.texto ul+p{margin-top:12px}
+.texto ul{margin:12px 0;padding-left:22px}.texto li{margin:8px 0}
+
+footer{background:var(--tinta);color:var(--papel)}
+footer .dentro{max-width:1240px;margin:0 auto;padding:30px 24px 44px;font-size:16px;line-height:1.8}
+footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--tinta)}
+
+@media (max-width:980px){
+  .valla .dentro{grid-template-columns:1fr;grid-template-areas:"titulo" "medidor" "notas";gap:28px;padding-top:40px}
+  .valla .medidor{margin-top:0}
+  .medidor{max-width:480px}
+  .franja .dentro{grid-template-columns:1fr;gap:10px}
 }
+@media (max-width:760px){
+  header nav{display:none}
+  .barra{padding:0 16px}
+  .valla .dentro,main section>.dentro,.franja .dentro,footer .dentro{padding-left:16px;padding-right:16px}
+  .btn{min-width:0;width:100%}
+  .num{font-size:108px}
+  .pasos,.two{grid-template-columns:1fr}
+  .tbl{overflow:visible}
+  .tbl thead{display:none}
+  .tbl tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start;padding:14px 16px;border-bottom:2px solid var(--tinta)}
+  .tbl tbody tr:last-child{border-bottom:0}
+  .tbl td{display:block;padding:0;border:0}
+  .tbl td:nth-child(2){grid-column:1/-1;order:3}
+  form .fila{grid-template-columns:1fr}
+  main section>.dentro{padding-top:44px;padding-bottom:44px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <img src="icono.svg" alt="">
-    <b>Alinea</b> <span class="beta">BETA</span>
-    <nav><a href="#como">Cómo funciona</a><a href="#marcas">Antenas compatibles</a><a href="#primera">Instalar</a><a href="#preguntas">Preguntas</a><a href="#ayuda">Contacta</a></nav>
-  </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 3v13M6.5 10.5 12 16l5.5-5.5M4 20.5h16"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header>
+  <div class="barra">
+    <a class="marca" href="#"><img src="icono.svg" alt="">Alinea</a> <span class="beta">BETA</span>
+    <nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#marcas">Antenas compatibles</a><a href="#primera">Instalar</a><a href="#preguntas">Preguntas</a><a href="#ayuda">Contacta</a></nav>
+  </div>
+</header>
 
-  <main>
-  <div class="hero">
-    <div>
-      <h1>Alinea tus antenas punto a punto <span>guiándote por el sonido</span></h1>
-      <p class="aviso"><b>Versión beta.</b> Probada a fondo con antenas Todaair y con Ubiquiti
+<main id="contenido">
+  <div class="valla">
+    <div class="reflectante"></div>
+    <div class="dentro">
+      <div class="titulo">
+        <h1>Alinea tus antenas punto a punto guiándote por el sonido</h1>
+        <p class="lead">Para llevar internet a otra casa, una nave o una casa de campo con dos antenas.
+          La app encuentra tus antenas sola y el móvil pita más rápido cuanto mejor es la señal:
+          alineas en lo alto del mástil, con auriculares y sin mirar ninguna pantalla.</p>
+        <div class="btns" id="descargas">
+          <a class="btn" href="descargas/Alinea-Instalador.exe" data-archivo="Alinea-Instalador.exe"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Windows<small>Instalador · Windows 10 y 11</small></span></a>
+          <a class="btn sec" href="descargas/Alinea-Mac.zip" data-archivo="Alinea-Mac.zip"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Mac<small>macOS 13 o posterior</small></span></a>
+        </div>
+      </div>
+      <div class="notas">
+          <p>¿Prefieres no instalar nada en Windows? <a href="descargas/Alinea-Windows.zip">Versión portable (.zip)</a>.</p>
+          <p><b>Versión beta:</b> probada a fondo con antenas Todaair y Ubiquiti; el resto de marcas, según su documentación y aún sin probar con equipo real.</p>
+          <p>Firma de código de Windows: <i>Free code signing provided by
+            <a href="https://about.signpath.io/">SignPath.io</a>, certificate by
+            <a href="https://signpath.org/">SignPath Foundation</a></i> (solicitada) ·
+            <a href="#firma">Política de firma de código</a> · <a href="#privacidad">Privacidad</a></p>
+          <p>Gratis y sin publicidad. Funciona sin internet: se usa junto a la antena.
+            <span id="version">Versión __VERSION__.</span></p>
+      </div>
+      <figure class="medidor" aria-label="Simulación del medidor de Alinea: la señal sube hasta −61 dBm, excelente">
+        <div class="cab" aria-hidden="true"><span class="punto"></span><span>Midiendo en directo</span><span>Simulación</span></div>
+        <div class="cifra" id="demo" aria-hidden="true">
+          <div class="reflectante"></div>
+          <div class="in">
+            <div class="enmejortxt">Estás en tu mejor señal</div>
+            <span class="chip" id="dq" style="background:#00a650">EXCELENTE</span>
+            <div class="num"><span id="dv">−61</span><small>dBm</small></div>
+            <div class="mejor" id="db">Mejor: −61</div>
+          </div>
+          <div class="reflectante"></div>
+        </div>
+        <div class="escala" aria-hidden="true">
+          <div class="zonas"><i></i><i></i><i></i><i></i><span class="b" id="dmb" style="left:89%"></span><span class="m" id="dm" style="left:89%"></span></div>
+          <div class="nombres"><span>Floja</span><span>Justa</span><span>Buena</span><span>Excelente</span></div>
+        </div>
+        <figcaption class="pie">Así se ve en el móvil: cuanto más alta la cifra, más rápido pita.</figcaption>
+      </figure>
+    </div>
+    <div class="reflectante"></div>
+  </div>
+
+  <div class="franja">
+    <div class="dentro">
+      <h2>Sin ánimo de lucro</h2>
+      <p><b>Versión beta.</b> Probada a fondo con antenas Todaair y con Ubiquiti
         en Windows; el resto de marcas está integrado según su documentación y aún sin probar con
         equipo real. Si algo falla,
         tu ayuda nos sirve para arreglarlo.<br><br>
@@ -192,41 +331,24 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
         o conecta y un aviso de uso al día (sin tus contraseñas ni direcciones IP); se pueden
         desactivar con un clic. Si quieres aportar o colaborar, escríbenos desde el
         <a href="#ayuda">formulario de contacto</a>. Espero que te sea útil.</p>
-      <p class="lead">Para llevar internet a otra casa, una nave o una casa de campo con dos antenas.
-        La app encuentra tus antenas sola y el móvil pita más rápido cuanto mejor es la señal:
-        alineas en lo alto del mástil, con auriculares y sin mirar ninguna pantalla.</p>
-      <div class="btns" id="descargas">
-        <a class="btn" href="descargas/Alinea-Instalador.exe" data-archivo="Alinea-Instalador.exe">⬇ Windows<small>Instalador · Windows 10 y 11</small></a>
-        <a class="btn sec" href="descargas/Alinea-Mac.zip" data-archivo="Alinea-Mac.zip">⬇ Mac<small>macOS 13 o posterior</small></a>
-      </div>
-      <p class="note" style="margin-top:10px">¿Prefieres no instalar nada en Windows? <a href="descargas/Alinea-Windows.zip">Versión portable (.zip)</a>.</p>
-      <p class="note">Firma de código de Windows: <i>Free code signing provided by
-        <a href="https://about.signpath.io/">SignPath.io</a>, certificate by
-        <a href="https://signpath.org/">SignPath Foundation</a></i> (solicitada) ·
-        <a href="#firma">Política de firma de código</a> · <a href="#privacidad">Privacidad</a></p>
-      <p class="note">Gratis y sin publicidad. Funciona sin internet: se usa junto a la antena.
-        <span id="version">Versión __VERSION__.</span></p>
-    </div>
-    <div class="phone" aria-hidden="true">
-      <div class="waves"><i></i><i></i><i></i><i></i></div>
-      <div class="q">EXCELENTE</div><div class="v">-58</div><div class="u">dBm</div><div class="b">mejor: -57</div>
     </div>
   </div>
 
-  <section id="como">
+  <div class="reflectante"></div>
+  <section id="como"><div class="dentro">
     <h2>Cómo funciona</h2>
     <p class="sub">Necesitas un ordenador conectado a la red de las antenas y un móvil.</p>
-    <div class="steps">
-      <div class="card"><div class="n">1</div><h3>Abre la app en el ordenador</h3>
+    <div class="pasos">
+      <div class="paso"><div class="n">1</div><h3>Abre la app en el ordenador</h3>
         <p>Busca las antenas en tu red, reconoce la marca y te enseña el enlace: cuál es cada antena y cuál mide.</p></div>
-      <div class="card"><div class="n">2</div><h3>Escanea el QR con el móvil</h3>
+      <div class="paso"><div class="n">2</div><h3>Escanea el QR con el móvil</h3>
         <p>El medidor se abre en el navegador del móvil. Si junto a la antena no hay Wi‑Fi, el ordenador puede crear una y te dice cómo.</p></div>
-      <div class="card"><div class="n">3</div><h3>Mueve la antena escuchando</h3>
+      <div class="paso"><div class="n">3</div><h3>Mueve la antena escuchando</h3>
         <p>Más pitidos y más agudos = mejor señal. La app recuerda el mejor valor y avisa si se pierde la conexión.</p></div>
     </div>
-  </section>
+  </div></section>
 
-  <section id="marcas">
+  <section id="marcas"><div class="dentro">
     <h2>Antenas compatibles</h2>
     <p class="sub">Comprueba si la tuya está en la lista. Una sola app para varias marcas, y la lista se
       actualiza sola en la app cuando tiene internet. ¿No está la tuya? Con «Ayúdanos a añadir tu antena»,
@@ -235,18 +357,19 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
       <thead><tr><th>Marca</th><th>Modelos</th><th>Estado</th></tr></thead>
       <tbody id="tabla"><!--MARCAS--></tbody>
     </table></div>
-    <p class="note"><span class="tag t-ok">probada</span> verificada con antenas reales ·
+    <p class="leyenda"><span class="tag t-ok">probada</span> verificada con antenas reales ·
       <span class="tag t-lee">lee la señal</span> integrada según la documentación del fabricante, aún sin probar con equipo real ·
       <span class="tag t-det">solo detecta</span> la reconoce y abre su panel web.</p>
-  </section>
+  </div></section>
 
-  <section id="primera">
+  <div class="reflectante"></div>
+  <section id="primera"><div class="dentro">
     <h2>La primera vez que la abres</h2>
     <p class="sub">Alinea es un proyecto personal y gratuito, sin la firma de pago de Microsoft o Apple.
       Por eso tu navegador y tu ordenador avisan al descargarla y la primera vez que la abres: no han
       encontrado nada malo, solo que aún la ha descargado poca gente. Solo hay que hacerlo una vez.</p>
     <div class="two">
-      <div class="card"><h3>Windows</h3>
+      <div class="so"><h3>Windows</h3>
         <ol>
           <li>Descarga <b>Alinea-Instalador.exe</b>. Si el navegador dice que la descarga es sospechosa o poco habitual: en Edge pulsa <b>…</b> › <b>Conservar</b> › <b>Mostrar más</b> › <b>Conservar de todos modos</b>; en Chrome, <b>Conservar</b>.</li>
           <li>Ábrelo. Si sale «Windows protegió su PC», pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.</li>
@@ -256,7 +379,7 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
           <li>Se abre en su propia ventana. Para cerrarla, cierra la ventana.</li>
           <li>Cuando haya una versión nueva, la app te avisa: pulsa <b>Actualizar ahora</b> y, cuando Windows pregunte, <b>Sí</b>. Se cierra y se vuelve a abrir sola, ya actualizada.</li>
         </ol></div>
-      <div class="card"><h3>Mac</h3>
+      <div class="so"><h3>Mac</h3>
         <ol>
           <li>Abre <b>Alinea-Mac.zip</b> y arrastra la app a la carpeta Aplicaciones.</li>
           <li>Ábrela. Si macOS dice que no puede comprobar el desarrollador, pulsa <b>Aceptar</b>.</li>
@@ -265,9 +388,9 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
           <li>Cuando haya una versión nueva, la app te avisa: pulsa <b>Actualizar ahora</b>. Se cierra y se vuelve a abrir sola, ya actualizada.</li>
         </ol></div>
     </div>
-  </section>
+  </div></section>
 
-  <section id="preguntas">
+  <section id="preguntas"><div class="dentro">
     <h2>Preguntas frecuentes</h2>
     <div class="faq">
       <details open><summary>¿Cómo se alinea una antena punto a punto con Alinea?</summary>
@@ -301,9 +424,22 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
           pensada para quien alinea un enlace por primera vez: te guía paso a paso y te deja alinear
           escuchando, sin mirar la pantalla.</p></details>
     </div>
-  </section>
+  </div></section>
 
-  <section id="ayuda">
+  <div class="valla cierre">
+    <div class="reflectante"></div>
+    <div class="dentro2">
+      <h2>Descarga Alinea</h2>
+      <div class="btns">
+        <a class="btn" href="descargas/Alinea-Instalador.exe" data-archivo="Alinea-Instalador.exe"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Windows<small>Instalador · Windows 10 y 11</small></span></a>
+        <a class="btn sec" href="descargas/Alinea-Mac.zip" data-archivo="Alinea-Mac.zip"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Mac<small>macOS 13 o posterior</small></span></a>
+      </div>
+      <p>Gratis y sin publicidad. Funciona sin internet: se usa junto a la antena.</p>
+    </div>
+    <div class="reflectante"></div>
+  </div>
+
+  <section id="ayuda"><div class="dentro">
     <h2>Contacta: soporte y colaboración</h2>
     <p class="sub">¿Algo no funciona, quieres colaborar o tienes una idea? Escríbenos.
       Si la app no encuentra tu antena, no conecta o no lee la señal, lo más útil es pulsar
@@ -331,15 +467,15 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
       <div class="trampa" aria-hidden="true"><label>No rellenes esto <input name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
       <input type="hidden" name="token" id="ftoken">
       <button class="btn" type="submit" id="fenviar">Enviar</button>
-      <div id="fmsg"></div>
+      <div id="fmsg" role="status"></div>
     </form>
-  </section>
+  </div></section>
 
-  <section id="privacidad">
+  <section id="privacidad"><div class="dentro">
     <h2>Privacidad</h2>
     <p class="sub">Alinea no configura tus antenas: solo lee la señal. Las contraseñas que escribes se
       quedan en tu ordenador (en el llavero del Mac o en el Administrador de credenciales de Windows).</p>
-    <div class="card">
+    <div class="texto">
       <p>Para mejorar la app, Alinea envía a este servidor (alinea.palabrea.com):</p>
       <ul>
         <li><b>Informes técnicos</b> cuando no encuentra antenas, cuando no reconoce la marca de una
@@ -365,11 +501,11 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
         <b>Desactivar</b>. Además, la app consulta esta web para avisarte de versiones nuevas y
         actualizar la lista de marcas.</p>
     </div>
-  </section>
+  </div></section>
 
-  <section id="firma">
+  <section id="firma"><div class="dentro">
     <h2>Política de firma de código <small>(Code signing policy)</small></h2>
-    <div class="card">
+    <div class="texto">
       <p>Los programas de Windows (<b>Alinea.exe</b> y <b>Alinea-Instalador.exe</b>) se compilan en
         GitHub Actions directamente desde el <a href="https://github.com/curringas/alinea">código
         público</a>, sin cambios a mano. Hemos solicitado la firma gratuita para proyectos de código
@@ -381,28 +517,46 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
       <p><b>Privacidad:</b> ver <a href="#privacidad">Privacidad</a>. La política completa de firma está en
         <a href="https://github.com/curringas/alinea/blob/main/docs/FIRMA.md">docs/FIRMA.md</a>.</p>
     </div>
-  </section>
+  </div></section>
+</main>
 
-  </main>
-
-  <footer>
+<footer>
+  <div class="dentro">
     Alinea · proyecto personal, gratuito y sin ánimo de lucro. No configura tus antenas: solo lee la señal.
     Las contraseñas que escribes se quedan en tu ordenador.<br>
     <a href="#privacidad">Privacidad</a> · <a href="#firma">Política de firma de código</a> ·
     <a href="https://github.com/curringas/alinea">Código fuente</a>
-  </footer>
-</div>
+  </div>
+</footer>
 <script>
 (function(){
+  // Simulación del medidor: la señal sube al girar la antena hasta el mejor valor y se viste de flúor.
+  var demo=document.getElementById('demo'), dv=document.getElementById('dv'), dq=document.getElementById('dq'),
+      db=document.getElementById('db'), dm=document.getElementById('dm'), dmb=document.getElementById('dmb');
+  var Z=[[-90,-72,'FLOJA','#ff4b3e'],[-72,-68,'JUSTA','#ffb400'],[-68,-63,'BUENA','#8fd14f'],[-63,-50,'EXCELENTE','#00a650']];
+  function pct(v){ for(var i=0;i<4;i++){ var z=Z[i]; if(v<z[1]||i===3){ var f=Math.max(0,Math.min(1,(v-z[0])/(z[1]-z[0]))); return (i+f)*25; } } return 100; }
+  function zona(v){ for(var i=0;i<4;i++){ if(v<Z[i][1]||i===3) return Z[i]; } }
+  var SEC=[-79,-76,-73,-70,-71,-67,-65,-66,-63,-62,-61,-61,-61,-61,-61,-64,-62,-61,-61,-61], k=0, mejor=null;
+  function pintar(v){
+    if(mejor===null||v>mejor) mejor=v;
+    var z=zona(v), zs=demo.parentNode.querySelectorAll('.zonas i'); for(var i=0;i<4;i++) zs[i].style.background=(Z[i]===z)?z[3]:'';
+    dv.textContent=String(v).replace('-','−'); dq.textContent=z[2]; dq.style.background=z[3];
+    db.textContent='Mejor: '+String(mejor).replace('-','−'); dm.style.left=pct(v)+'%'; dmb.style.left=pct(mejor)+'%';
+    demo.classList.toggle('enmejor', v>=mejor-1 && v>=-63);
+  }
+  var quieto=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(quieto){ mejor=-61; pintar(-61); }
+  else { pintar(SEC[0]); setInterval(function(){ k=(k+1)%SEC.length; if(k===0) mejor=null; pintar(SEC[k]); },900); }
+
   function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
   fetch('descargas/version.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
     if(v.version) document.getElementById('version').textContent='Versión '+v.version+(v.fecha?' · '+v.fecha:'')+'.';
-    (v.faltan||[]).forEach(function(f){ var a=document.querySelector('[data-archivo="'+f+'"]'); if(a){ a.removeAttribute('href'); a.classList.add('off'); var sm=a.querySelector('small'); if(sm) sm.textContent='Próximamente'; } });
+    (v.faltan||[]).forEach(function(f){ document.querySelectorAll('[data-archivo="'+f+'"]').forEach(function(a){ a.removeAttribute('href'); a.classList.add('off'); var sm=a.querySelector('small'); if(sm) sm.textContent='Próximamente'; }); });
   }).catch(function(){});
   // Formulario de ayuda
   var f=document.getElementById('fayuda'), msg=document.getElementById('fmsg'), btn=document.getElementById('fenviar');
   function token(){ return fetch('api/token.php',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ document.getElementById('ftoken').value=d.token||''; }).catch(function(){}); }
-  function aviso(t,ok){ msg.style.display='block'; msg.style.color=ok?'#30d158':'#ff453a'; msg.textContent=t; }
+  function aviso(t,ok){ msg.style.display='block'; msg.className=ok?'ok':'mal'; msg.textContent=t; }
   token();
   f.addEventListener('submit',function(e){
     e.preventDefault();

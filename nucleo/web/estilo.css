@@ -1,0 +1,190 @@
+/* Alinea · estilo común de la app (asistente, medidor del ordenador y medidor del móvil).
+   Pensado para verse a pleno sol y de reojo: fondo claro, tinta negra, bordes gruesos y el
+   amarillo flúor reservado para lo que está activo («ahora», «en tu mejor», el paso actual,
+   la acción principal). Las fuentes van dentro de la app: funciona sin internet. */
+
+@font-face{font-family:"Barlow";font-weight:500;font-style:normal;font-display:swap;src:url(/fuentes/barlow-500-latin.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:swap;src:url(/fuentes/barlow-700-latin.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:normal;font-display:swap;src:url(/fuentes/barlow-condensed-800-latin.woff2) format("woff2")}
+
+:root{
+  --tinta:#0d0d0d;          /* texto, bordes y fondo de lo pulsado */
+  --tinta2:#3a3c37;         /* texto secundario (nunca gris claro) */
+  --fondo:#f4f6f2;          /* suelo de la pantalla */
+  --papel:#ffffff;          /* paneles y botones */
+  --papel2:#e9ece4;         /* paso por encima (hover) y zonas apagadas */
+  --fluor:#d7f500;          /* tejido del chaleco: solo lo activo */
+  --fluor2:#c3df00;         /* flúor al pasar por encima */
+  --plata:#c8ccd0;          /* banda reflectante */
+  --rojo:#d0003c;           /* marca del mejor, errores */
+  --rojo-fondo:#ffe3e6;
+  --ambar:#ffb400;          /* confirmar / atención */
+  --ambar-fondo:#fff1cc;
+  --verde:#00703c;          /* texto «bien» sobre claro */
+  --costura:3px;            /* borde de paneles y botones */
+  --radio:4px;
+  --letra:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --rotulo:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:500 16px/1.45 var(--letra);font-variant-numeric:tabular-nums}
+b,strong{font-weight:700;color:inherit}
+::selection{background:var(--fluor);color:var(--tinta)}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--tinta);text-underline-offset:3px;text-decoration-thickness:2px}
+
+/* Iconos: un solo trazo, del color del texto. */
+.ico{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Cabecera flúor (el chaleco). */
+.barra{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 20px;background:var(--fluor);
+  border-bottom:var(--costura) solid var(--tinta);width:100%}
+.marca{font:800 26px/1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase;margin:0}
+.barra .estado{margin-left:auto;display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+.punto{width:13px;height:13px;border-radius:50%;background:var(--papel);border:2px solid var(--tinta);flex:none}
+
+/* Rótulos: mayúsculas condensadas, como las etiquetas de la ropa de trabajo. */
+.rotulo{font:800 20px/1.1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase;margin:0}
+h1,h2,h3{font-family:var(--rotulo);font-weight:800;letter-spacing:.02em;line-height:1.1;margin:0}
+
+/* Panel: papel blanco cosido con borde negro. */
+.panel,.card{background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio);padding:22px}
+
+/* Botones. */
+.btn,.boton{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:16px;padding:12px 18px;
+  background:var(--fluor);color:var(--tinta);border:var(--costura) solid var(--tinta);border-radius:var(--radio);
+  font:700 17px/1.3 var(--letra);cursor:pointer;text-align:center;text-decoration:none;transition:background-color .15s}
+.btn:hover{background:var(--fluor2)}
+.btn.sec{background:var(--papel)}
+.btn.sec:hover{background:var(--papel2)}
+.btn:active,.boton:active{transform:translateY(1px)}
+.btn:disabled,.boton:disabled{opacity:.5;cursor:not-allowed}
+button.link,.link{display:inline;background:none;border:0;padding:0;margin:0;color:var(--tinta);font:700 15px/1.4 var(--letra);
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer;text-align:left}
+button.link:hover,.link:hover{background:var(--fluor)}
+.enlaces{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px}
+
+/* Botonera del medidor: módulos cosidos; lo pulsado va en negro con letra flúor. */
+.botonera{display:grid;grid-template-columns:1fr 1fr;border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow:hidden;background:var(--tinta);gap:var(--costura)}
+.botonera button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:58px;padding:10px 12px;border:0;border-radius:0;
+  background:var(--papel);color:var(--tinta);font:700 17px/1.15 var(--letra);cursor:pointer}
+.botonera button:hover{background:var(--papel2)}
+.botonera button.on{background:var(--tinta);color:var(--fluor)}
+.botonera button.iniciar{background:var(--fluor);color:var(--tinta)}
+.botonera button.iniciar:hover{background:var(--fluor2)}
+.botonera button:focus-visible{outline-offset:-6px;outline-color:var(--tinta);box-shadow:inset 0 0 0 3px var(--papel)}
+.botonera button.on:focus-visible{outline-color:var(--fluor)}
+button.confirmar,.botonera button.confirmar{background:var(--ambar)!important;color:var(--tinta)!important}
+
+/* Formularios. */
+label{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+input,select{width:100%;min-height:50px;padding:10px 14px;background:var(--papel);color:var(--tinta);border:2px solid var(--tinta);border-radius:var(--radio);font-size:17px}
+input:focus-visible,select:focus-visible{outline-offset:2px}
+input::placeholder{color:#6b6e66}
+.ayuda{color:var(--tinta2);font-size:14px;margin-top:6px;line-height:1.45}
+.err{display:none;margin-top:12px;padding:10px 12px;background:var(--rojo-fondo);border:2px solid var(--rojo);border-radius:var(--radio);color:var(--tinta);font-weight:700;font-size:15px}
+
+/* Chapas de estado (calidad de la señal y avisos). */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:2px solid var(--tinta);border-radius:var(--radio);
+  font:800 15px/1.2 var(--rotulo);letter-spacing:.05em;background:var(--papel);color:var(--tinta);white-space:nowrap}
+
+/* Banda reflectante: separa el bloque de la cifra cuando estás en tu mejor señal. */
+.reflectante{height:16px;border-block:2px solid var(--tinta);
+  background:repeating-linear-gradient(90deg,var(--plata) 0 3px,#eef0f1 3px 8px)}
+
+/* Bloque de la cifra (ordenador y móvil): en tu mejor señal se viste de flúor entre dos bandas
+   reflectantes, para verlo de reojo. */
+.cifra{background:var(--fondo);text-align:center;transition:background-color .25s cubic-bezier(.2,.8,.2,1)}
+.cifra .reflectante{visibility:hidden}
+.cifra.enmejor{background:var(--fluor)}
+.cifra.enmejor .reflectante{visibility:visible}
+.cifrain{display:flex;flex-direction:column;align-items:center}
+.enmejortxt{display:none;font:800 22px/1.05 var(--rotulo);letter-spacing:.04em;text-transform:uppercase}
+.enmejor .enmejortxt{display:block}
+#q{min-height:1.2em}
+#q.alerta{color:var(--rojo);font:800 24px/1.1 var(--rotulo);letter-spacing:.03em;text-transform:uppercase}
+.num{display:flex;align-items:baseline;justify-content:center;gap:8px}
+#dbm{font:800 120px/.88 var(--rotulo);letter-spacing:-.01em}
+#u{font:800 26px/1 var(--rotulo)}
+#best{font-weight:700;font-size:19px}
+#pausainfo{display:none;align-items:center;gap:8px;padding:6px 12px;background:var(--papel);border:2px solid var(--tinta);border-radius:var(--radio);font-weight:700;font-size:15px}
+.pausa #pausainfo{display:inline-flex}
+/* En pausa la lectura no es actual: la escala se queda sin relleno (sin bajar la tinta). */
+.pausa .escala .zona.on{background:var(--papel)!important}
+.pausa .escala .marca2{display:none!important}
+.pausa .radar i{animation:none}
+.msgdbm{font:800 32px/1.1 var(--rotulo);letter-spacing:.02em;text-transform:uppercase}
+/* Mensajes en el sitio de la cifra (buscando, esperando): ocupan todo el ancho y no heredan la letra de la cifra. */
+.num:has(.buscando),.num:has(.msgdbm){display:block;width:100%}
+.num:has(.buscando) #u,.num:has(.msgdbm) #u{display:none}
+#dbm:has(.buscando),#dbm:has(.msgdbm){display:block;font-size:16px;line-height:1.3}
+#dbm .buscando{font:500 16px/1.35 var(--letra);letter-spacing:normal}
+.buscando .bn{font-family:var(--letra);font-weight:700}
+.perdido #pausainfo,.perdido .msgdbm,.perdido .num{display:none!important}
+/* En tu mejor señal, la chapa va en negro con letra flúor (sobre el flúor no cabe otro color). */
+.enmejor #q.chip{background:var(--tinta)!important;color:var(--fluor)}
+
+/* Escala de calidad (la misma en el ordenador y en el móvil). */
+.escala{width:100%;max-width:600px;margin:18px auto 0;text-align:left}
+.escala .barra2{position:relative;display:flex;height:30px;border:var(--costura) solid var(--tinta);background:var(--tinta);gap:var(--costura)}
+.escala .zona{height:100%;background:var(--papel)!important}
+.escala .zona.on{background:var(--zona)!important}
+.escala .marca2{position:absolute;top:-10px;bottom:-10px;width:10px;margin-left:-5px;background:var(--tinta);border:2px solid var(--papel);transition:left .3s cubic-bezier(.2,.8,.2,1)}
+.escala .mejor{position:absolute;top:-14px;bottom:-14px;width:6px;margin-left:-3px;background:var(--rojo);transition:left .3s}
+.escala .nombres{display:flex;margin-top:8px;font:800 15px/1.1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase}
+.escala .nombres span{text-align:center}
+.escala .pista{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--tinta2);margin-top:4px}
+.escala .leyenda{display:inline-flex;align-items:center;gap:6px}
+.escala .leyenda i{display:inline-block;width:6px;height:14px;background:var(--rojo)}
+
+/* Gráfica de los últimos 60 s. */
+.graf{width:100%;max-width:600px}
+.graf canvas{display:block;width:100%;background:var(--papel);border:2px solid var(--tinta);border-radius:var(--radio)}
+.graf .pie{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--tinta2);margin-top:4px}
+
+/* Avisos dentro del medidor. */
+.avisotxt{font-weight:500!important;line-height:1.45;max-width:560px;margin-left:auto;margin-right:auto}
+.fin{display:none;max-width:560px;margin:12px auto 0;padding:12px 14px;background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio);
+  font-weight:700;line-height:1.4;text-align:left}
+.fin.on{display:flex;gap:10px;align-items:flex-start}
+.fin.on:before{content:"";flex:none;width:22px;height:22px;margin-top:1px;background:var(--fluor);border:2px solid var(--tinta);border-radius:50%}
+
+/* Buscando a la otra antena: ondas en rojo. */
+.buscando{display:flex;flex-direction:column;align-items:center;gap:14px}
+.radar{position:relative;width:72px;height:72px}
+.radar i{position:absolute;inset:0;border-radius:50%;border:3px solid var(--rojo);opacity:0;animation:onda 2s cubic-bezier(.2,.8,.2,1) infinite}
+.radar i:nth-child(2){animation-delay:.66s}.radar i:nth-child(3){animation-delay:1.33s}
+.radar b{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:var(--rojo)}
+@keyframes onda{0%{transform:scale(.2);opacity:1}100%{transform:scale(1);opacity:0}}
+.buscando .bt{font:800 26px/1.1 var(--rotulo);text-transform:uppercase;letter-spacing:.03em}
+.buscando .bn{font-size:15px;font-weight:700;color:var(--tinta2)}
+
+/* Cargando. */
+.spin{width:40px;height:40px;margin:14px auto;border:4px solid var(--papel2);border-top-color:var(--tinta);border-radius:50%;animation:gira .9s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+.latido{animation:latido .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes latido{0%{transform:scale(1.7)}100%{transform:scale(1)}}
+.pulso{animation:pulso .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pulso{0%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+/* Ventanas (ayuda, informe). */
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(13,13,13,.6)}
+.modal .box{width:100%;max-width:580px;max-height:84vh;overflow:auto;padding:22px;background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio)}
+.modal .box:focus,.modal .box:focus-visible{outline:none}
+kbd{padding:1px 7px;border:2px solid var(--tinta);border-bottom-width:3px;border-radius:var(--radio);background:var(--papel);font:700 13px var(--letra)}
+
+/* Pie. */
+.foot{color:var(--tinta2);font-size:14px;line-height:1.7;text-align:center}
+.foot button.link{font-size:14px}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  .radar i,.latido,.pulso,.spin{animation:none!important}
+  .radar i{opacity:.6;transform:scale(.7)}
+  .radar i:nth-child(2),.radar i:nth-child(3){display:none}
+}

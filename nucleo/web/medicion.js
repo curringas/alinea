@@ -22,7 +22,8 @@
     mejor: null,
     pausado: false,
     comprobaciones: 0,
-    color: function (v) { return v >= -63 ? '#30d158' : v >= -68 ? '#9ae600' : v >= -72 ? '#ffd60a' : '#ff453a'; },
+    // Colores de relleno de cada zona (sobre ellos el texto va siempre en negro).
+    color: function (v) { return v >= -63 ? '#00a650' : v >= -68 ? '#8fd14f' : v >= -72 ? '#ffb400' : '#ff4b3e'; },
     label: function (v) { return v >= -63 ? 'EXCELENTE' : v >= -68 ? 'BUENA' : v >= -72 ? 'JUSTA' : 'FLOJA'; }
   };
   var ultimaEdad = null, ultimoLargo = 0;
@@ -66,28 +67,78 @@
     var now = M.pausado && hist.length ? hist[hist.length - 1].t + 500 : Date.now();
     var X = function (t) { return W - (now - t) / VENTANA * W; };
     var Y = function (v) { return H - 6 - (v - lo) / (hi - lo) * (H - 12); };
-    g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(13,13,13,.1)'; g.lineWidth = 1;
     for (var k = 1; k < 6; k++) { var x = W * k / 6; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
     if (best !== null) {
-      g.setLineDash([5, 5]); g.strokeStyle = 'rgba(255,255,255,.4)';
+      g.setLineDash([6, 5]); g.strokeStyle = '#d0003c'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(0, Y(best)); g.lineTo(W, Y(best)); g.stroke(); g.setLineDash([]);
-      g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '12px system-ui'; g.fillText('mejor ' + best, 6, Math.max(13, Y(best) - 4));
+      g.fillStyle = '#d0003c'; g.font = '700 13px Barlow, system-ui'; g.fillText('mejor ' + best, 6, Math.max(14, Y(best) - 5));
     }
     g.lineWidth = grosor || 2.5; g.lineJoin = 'round';
     var prev = null;
     hist.forEach(function (p) {
       if (p.v == null) { prev = null; return; }
       var x = X(p.t), y = Y(p.v);
-      if (prev) { g.strokeStyle = M.color(p.v); g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(x, y); g.stroke(); }
+      if (prev) { g.strokeStyle = '#0d0d0d'; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(x, y); g.stroke(); }
       prev = [x, y];
     });
-    var sinSen = false; g.fillStyle = '#ff453a';
+    var sinSen = false; g.fillStyle = '#d0003c';
     hist.forEach(function (p) { if (p.v != null) return; sinSen = true; g.beginPath(); g.arc(X(p.t), H - 10, 3.5, 0, 7); g.fill(); });
     var ult = hist.length ? hist[hist.length - 1] : null;
-    if (sinSen && ult && ult.v == null) { g.fillStyle = 'rgba(255,69,58,.85)'; g.font = '600 12px system-ui'; g.fillText('sin señal', 8, H - 20); }
+    if (sinSen && ult && ult.v == null) { g.fillStyle = '#d0003c'; g.font = '700 13px Barlow, system-ui'; g.fillText('sin señal', 8, H - 20); }
     var u = null;
     for (var i = hist.length - 1; i >= 0; i--) { if (hist[i].v != null) { u = hist[i]; break; } }
-    if (u && now - u.t < 3000) { g.fillStyle = M.color(u.v); g.beginPath(); g.arc(X(u.t), Y(u.v), 4.5, 0, 7); g.fill(); }
+    if (u && now - u.t < 3000) { g.fillStyle = M.color(u.v); g.strokeStyle = '#0d0d0d'; g.lineWidth = 2; g.beginPath(); g.arc(X(u.t), Y(u.v), 6, 0, 7); g.fill(); g.stroke(); }
+  };
+
+  // seguir compara cada lectura con el mejor valor y devuelve lo que conviene avisar por sonido:
+  //  - nuevoMejor: se ha superado el mejor (no al empezar ni tras borrarlo).
+  //  - alejado: la señal ha caído 3 dB o más por debajo del mejor (una vez por cada caída).
+  //  - estable: lleva 20 s a 1 dB o menos del mejor: se puede apretar el soporte (una vez).
+  // Así el oído sabe si va bien o mal respecto a su propio máximo, no solo en valor absoluto.
+  var seg = { prev: null, ultAviso: 0, lejos: false, cercaDesde: 0, avisadoFin: false };
+  M.seguir = function (v) {
+    var ev = {}, b = M.mejor, now = Date.now();
+    if (b == null || v == null) { seg.prev = b; seg.cercaDesde = 0; if (b == null) { seg.lejos = false; seg.avisadoFin = false; } return ev; }
+    if (seg.prev != null && b > seg.prev && now - seg.ultAviso > 1500) { ev.nuevoMejor = b; seg.ultAviso = now; seg.avisadoFin = false; }
+    if (seg.prev != null && b > seg.prev) seg.avisadoFin = false;
+    seg.prev = b;
+    if (v <= b - 3) { if (!seg.lejos) { seg.lejos = true; ev.alejado = true; } }
+    else if (v >= b - 1) seg.lejos = false;
+    if (v >= b - 1) {
+      if (!seg.cercaDesde) seg.cercaDesde = now;
+      if (!seg.avisadoFin && now - seg.cercaDesde >= 20000) { seg.avisadoFin = true; ev.estable = true; }
+    } else seg.cercaDesde = 0;
+    return ev;
+  };
+  M.TEXTO_ESTABLE = 'Llevas un rato en tu mejor señal. Si ya has girado a los dos lados, aprieta el soporte.';
+  M.VOZ_ESTABLE = 'Estable en tu mejor señal. Si ya has girado a los dos lados, puedes apretar el soporte.';
+
+  // notas toca una secuencia corta de tonos (avisos distintos de los pitidos de la señal).
+  M.notas = function (ac, frecs, dur) {
+    if (!ac) return;
+    frecs.forEach(function (f, i) {
+      var t = ac.currentTime + i * (dur + 0.03), o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.28, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.start(t); o.stop(t + dur + 0.02);
+    });
+  };
+  M.SUBE = [784, 1046, 1318];   // nuevo mejor / reanudar
+  M.BAJA = [660, 440];          // te alejas del mejor / pausa
+  M.FIN = [1046, 1318, 1568, 2093];
+
+  // confirmarDoble: la primera pulsación pide confirmación en el propio botón; la segunda, en
+  // menos de 4 s, ejecuta. Sirve con una mano y no depende de ventanas del sistema.
+  M.confirmarDoble = function (btn, pregunta, accion) {
+    if (btn.dataset.confirmar) {
+      clearTimeout(+btn.dataset.confirmar); delete btn.dataset.confirmar;
+      btn.innerHTML = btn.dataset.texto; btn.classList.remove('confirmar'); accion(); return;
+    }
+    btn.dataset.texto = btn.innerHTML; btn.innerHTML = M.ico('aviso') + '<span>' + pregunta + '</span>'; btn.classList.add('confirmar');
+    btn.dataset.confirmar = String(setTimeout(function () {
+      delete btn.dataset.confirmar; btn.innerHTML = btn.dataset.texto; btn.classList.remove('confirmar');
+    }, 4000));
   };
 
   // latir reinicia una animación CSS (punto de estado o cifra) cada vez que llega una lectura.
@@ -96,38 +147,55 @@
   // Escala de calidad: barra con las cuatro zonas, marca de la señal actual y del mejor.
   // Le dice al novato qué significa la cifra y hacia dónde mejora (más cerca de 0 = mejor).
   var MIN = -90, MAX = -50, ZONAS = [
-    { hasta: -72, t: 'Floja', c: '#ff453a' }, { hasta: -68, t: 'Justa', c: '#ffd60a' },
-    { hasta: -63, t: 'Buena', c: '#9ae600' }, { hasta: MAX, t: 'Excelente', c: '#30d158' }];
-  function pct(v) { return Math.max(0, Math.min(100, (v - MIN) / (MAX - MIN) * 100)); }
-  (function estilos() {
-    var st = document.createElement('style');
-    st.textContent =
-      '#escala{width:100%;max-width:560px}.escala{width:100%;margin:16px auto 4px;text-align:left}' +
-      '.escala .barra{position:relative;height:14px;border-radius:999px;display:flex;overflow:visible}' +
-      '.escala .zona{height:100%;opacity:.28;transition:opacity .2s}.escala .zona:first-child{border-radius:999px 0 0 999px}' +
-      '.escala .zona:last-child{border-radius:0 999px 999px 0}.escala .zona.on{opacity:1}' +
-      '.escala .marca{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;' +
-        'background:#fff;border:4px solid #0b1220;box-shadow:0 0 0 2px #fff,0 4px 12px rgba(0,0,0,.5);transition:left .35s ease}' +
-      '.escala .mejor{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:rgba(255,255,255,.7);transition:left .35s}' +
-      '.escala .nombres{display:flex;font-size:12px;font-weight:600;margin-top:8px;opacity:.85}' +
-      '.escala .nombres span{text-align:center}' +
-      '.avisotxt{font-weight:500!important;color:#ffb4ad!important;line-height:1.45;max-width:520px;margin-left:auto;margin-right:auto}' +
-      '.escala .pista{display:flex;justify-content:space-between;font-size:11.5px;opacity:.55;margin-top:2px}';
-    document.head.appendChild(st);
-  })();
+    { hasta: -72, t: 'Floja', c: '#ff4b3e' }, { hasta: -68, t: 'Justa', c: '#ffb400' },
+    { hasta: -63, t: 'Buena', c: '#8fd14f' }, { hasta: MAX, t: 'Excelente', c: '#00a650' }];
+  // Las cuatro zonas se dibujan del mismo ancho (es una escala de calidad, no de dB) y la marca
+  // se coloca de forma proporcional dentro de su zona.
+  function pct(v) {
+    var ant = MIN;
+    for (var i = 0; i < ZONAS.length; i++) {
+      var z = ZONAS[i];
+      if (v < z.hasta || i === ZONAS.length - 1) {
+        var f = Math.max(0, Math.min(1, (v - ant) / (z.hasta - ant)));
+        return (i + f) * 100 / ZONAS.length;
+      }
+      ant = z.hasta;
+    }
+    return 100;
+  }
+  // Los estilos de la escala, la gráfica y los avisos están en /estilo.css.
+
+  // ico devuelve un icono del juego de /iconos.svg (un solo trazo, del color del texto).
+  M.ico = function (n) { return '<svg class=ico aria-hidden=true><use href="/iconos.svg#' + n + '"/></svg>'; };
+  // boton pone icono y texto a un botón sin repetir el cambio al lector de pantalla.
+  M.boton = function (b, ico, texto) { var h = M.ico(ico) + '<span>' + texto + '</span>'; if (b.innerHTML !== h) b.innerHTML = h; };
+  // calidad pinta la chapa de calidad (Floja, Justa, Buena, Excelente) con el color de su zona.
+  M.calidad = function (el, v) {
+    if (v == null) { el.textContent = ''; el.className = ''; el.style.background = ''; return; }
+    if (el.textContent !== M.label(v)) el.textContent = M.label(v);
+    el.className = 'chip'; el.style.background = M.color(v);
+  };
+  // alerta pinta un aviso en rojo en el sitio de la chapa (sin enlace, sin ordenador…).
+  M.alerta = function (el, texto) { if (el.textContent !== texto) el.textContent = texto; el.className = 'alerta'; el.style.background = ''; };
+  // num escribe la cifra con el signo menos tipográfico.
+  M.num = function (v) { return v == null ? '--' : String(v).replace('-', '\u2212'); };
+  // enMejor: la lectura está en el mejor valor (a 1 dB o menos): el bloque de la cifra se viste de flúor.
+  M.enMejor = function (v) { return v != null && M.mejor != null && v >= M.mejor - 1; };
+
   M.escalaHTML = function () {
-    var h = '<div class=escala><div class=barra>', ant = MIN, n = '';
+    var h = '<div class=escala><div class=barra2>', ant = MIN, n = '';
     ZONAS.forEach(function (z, i) {
-      var w = (z.hasta - ant) / (MAX - MIN) * 100; ant = z.hasta;
-      h += '<div class=zona data-i=' + i + ' style="width:' + w + '%;background:' + z.c + '"></div>';
-      n += '<span style="width:' + w + '%;color:' + z.c + '">' + z.t + '</span>';
+      var w = 100 / ZONAS.length; ant = z.hasta;
+      h += '<div class=zona data-i=' + i + ' style="flex:' + w + ' 1 0;--zona:' + z.c + '"></div>';
+      n += '<span style="width:' + w + '%">' + z.t + '</span>';
     });
-    return h + '<div class=mejor style="display:none"></div><div class=marca style="display:none"></div></div>' +
-      '<div class=nombres>' + n + '</div><div class=pista><span>‹ peor</span><span>más cerca de 0 = mejor ›</span></div></div>';
+    return h + '<div class=mejor style="display:none"></div><div class=marca2 style="display:none"></div></div>' +
+      '<div class=nombres>' + n + '</div><div class=pista><span>‹ peor</span>' +
+      '<span class=leyenda><i></i>tu mejor</span><span>más cerca de 0 = mejor ›</span></div></div>';
   };
   M.pintarEscala = function (el, v, mejor) {
     if (!el) return;
-    var mk = el.querySelector('.marca'), mj = el.querySelector('.mejor');
+    var mk = el.querySelector('.marca2'), mj = el.querySelector('.mejor');
     if (v == null) { mk.style.display = 'none'; } else { mk.style.display = ''; mk.style.left = pct(v) + '%'; }
     if (mejor == null) { mj.style.display = 'none'; } else { mj.style.display = ''; mj.style.left = pct(mejor) + '%'; }
     var zi = -1; if (v != null) { for (var i = 0; i < ZONAS.length; i++) { if (v < ZONAS[i].hasta || i === ZONAS.length - 1) { zi = i; break; } } }

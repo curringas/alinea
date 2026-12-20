@@ -1,119 +1,157 @@
 <!doctype html><html lang=es><head>
-<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">
-<meta name=apple-mobile-web-app-capable content=yes><title>Alinear antena</title>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=theme-color content="#d7f500"><title>Alinear antena</title>
+<link rel=stylesheet href="/estilo.css">
 <style>
- :focus-visible{outline:3px solid #38bdf8;outline-offset:2px;border-radius:10px}
+ /* --u escala con la pantalla; los max() ponen un mínimo legible (al sol y en horizontal). */
+ :root{--u:min(1vw,0.55vh)}
+ body{-webkit-user-select:none;user-select:none}
+ #wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+ #wrap>.barra{min-height:58px;padding:0 16px;padding-top:env(safe-area-inset-top)}
+ .barra .estado{font-size:max(calc(3.8*var(--u)),15px);text-align:right;line-height:1.2}
 
- :root{--u:min(1vw,0.55vh)}   /* tamaño que cabe tanto en móvil como en ordenador */
- html,body{margin:0;height:100%;font-family:-apple-system,system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#16233d 0,#0b1220 65%) fixed #0b1220;color:#fff;
-   -webkit-user-select:none;user-select:none;text-align:center}
- #wrap{display:flex;flex-direction:column;height:100%;justify-content:center;align-items:center;gap:8px}
- #dbm{font-size:calc(30*var(--u));font-weight:800;line-height:1;transition:color .2s}
- #u{font-size:calc(6*var(--u));opacity:.6;margin-top:calc(-2*var(--u))}
- #q{font-size:calc(9*var(--u));font-weight:700}
- #best{font-size:calc(6*var(--u));opacity:.85}
- #con{font-size:calc(4.6*var(--u));min-height:calc(5*var(--u));font-weight:700}
- #con.avisotxt{font-size:calc(3.9*var(--u));padding:0 6%}
- .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
- button{font-size:calc(4.6*var(--u));padding:12px 18px;border:0;border-radius:14px;background:#1b2740;color:#fff;font-weight:600}
- button.on{background:rgba(10,132,255,.25);box-shadow:inset 0 0 0 1px #0a84ff}
- .row button{border:1px solid #24324d}
- button.parar{background:rgba(255,69,58,.16);border-color:rgba(255,69,58,.55);color:#ff9a90}
- button.iniciar{background:rgba(48,209,88,.18);border-color:rgba(48,209,88,.6);color:#8ff0a8}
- .pausa #q,.pausa #dbm,.pausa #best,.pausa .graf,.pausa #escala{opacity:.4}
- .pausa .radar i{animation:none}
- #pausainfo{display:none;padding:8px 14px;border-radius:999px;background:rgba(154,167,189,.14);border:1px solid #24324d;font-weight:700;font-size:calc(3.8*var(--u))}
- .pausa #pausainfo{display:inline-block}
- #vivo{display:flex;align-items:center;gap:8px;font-size:calc(3.8*var(--u));opacity:.8;font-weight:600}
- #vivo .dot{width:calc(2.4*var(--u));height:calc(2.4*var(--u));border-radius:50%;background:#9aa7bd}
- .latido{animation:latido .6s ease-out}
- @keyframes latido{0%{transform:scale(1.9)}100%{transform:scale(1)}}
- .pulso{animation:pulso .35s ease-out}
- @keyframes pulso{0%{transform:scale(1.04)}100%{transform:scale(1)}}
- .graf{width:min(92vw,560px)}
- .graf canvas{width:100%;height:calc(24*var(--u));display:block;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid #24324d}
- .graf .pie{display:flex;justify-content:space-between;font-size:calc(3.2*var(--u));opacity:.55;margin-top:4px}
- .buscando{display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--u))}
- .radar{position:relative;width:calc(18*var(--u));height:calc(18*var(--u))}
- .radar i{position:absolute;inset:0;border-radius:50%;border:3px solid #ff453a;opacity:0;animation:onda 2s ease-out infinite}
- .radar i:nth-child(2){animation-delay:.66s}.radar i:nth-child(3){animation-delay:1.33s}
- .radar b{position:absolute;left:50%;top:50%;width:calc(3.4*var(--u));height:calc(3.4*var(--u));transform:translate(-50%,-50%);border-radius:50%;background:#ff453a}
- @keyframes onda{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
- .buscando .bt{font-size:calc(6*var(--u));font-weight:700;color:#fff}
- .buscando .bn{font-size:calc(3.8*var(--u));font-weight:500;opacity:.65;font-variant-numeric:tabular-nums}
- #start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;
-   gap:18px;padding:24px 22px;overflow:auto;text-align:center;
-   background:radial-gradient(900px 500px at 50% -10%,#16233d 0,#0b1220 65%)}
- #start .logo{width:76px;height:76px;filter:drop-shadow(0 10px 24px rgba(10,132,255,.45))}
- #start h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em}
- #start .lema{margin:-10px 0 4px;color:#9aa7bd;font-size:15px}
- #start .tips{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;text-align:left}
- #start .tip{display:flex;gap:12px;align-items:center;background:#131c2e;border:1px solid #24324d;border-radius:16px;
-   padding:12px 14px;font-size:14.5px;line-height:1.4;color:#c5cfdf}
- #start .tip .ic{font-size:24px;flex:0 0 auto;width:34px;text-align:center}
- #start .tip b{color:#fff}
- #start .empezar{width:100%;max-width:380px;font-size:19px;font-weight:800;padding:17px;border-radius:16px;border:0;color:#fff;
-   background:linear-gradient(145deg,#0a84ff,#0040d0);box-shadow:0 12px 30px rgba(10,132,255,.35)}
- #start .nota{font-size:12.5px;color:#7f8aa1;max-width:380px;line-height:1.5}
+ .cifra{border-bottom:var(--costura) solid var(--tinta)}
+ .cifrain{gap:max(calc(1.6*var(--u)),6px);padding:max(calc(3*var(--u)),10px) 16px}
+ .enmejortxt{font-size:max(calc(5.8*var(--u)),21px)}
+ #q.chip{font-size:max(calc(4.8*var(--u)),18px);padding:4px 12px}
+ #q.alerta{font-size:max(calc(6*var(--u)),22px)}
+ .num{gap:max(calc(1.5*var(--u)),6px)}
+ #dbm{font-size:max(calc(42*var(--u)),76px)}
+ #u{font-size:max(calc(8*var(--u)),24px)}
+ #best{font-size:max(calc(5*var(--u)),18px)}
+ #pausainfo{font-size:max(calc(3.8*var(--u)),15px)}
+
+ .cuerpo{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(calc(3*var(--u)),12px) 16px 16px;text-align:center}
+ #escala{width:100%;max-width:600px}
+ #escala .escala{margin-top:10px}
+ .graf canvas{height:max(calc(22*var(--u)),70px)}
+ #con{width:100%;max-width:600px;font-weight:700;font-size:max(calc(4.4*var(--u)),16px);line-height:1.4}
+ #con:empty{display:none}
+ #con.avisotxt{font-size:max(calc(4*var(--u)),15px)}
+ #hint{display:none;width:100%;max-width:600px;padding:10px 12px;background:var(--ambar-fondo);border:2px solid var(--tinta);border-radius:var(--radio);
+   font-weight:700;font-size:max(calc(3.6*var(--u)),15px);line-height:1.4;text-align:left}
+
+ /* Botonera pegada abajo: siempre a mano. */
+ #wrap>.botonera{position:sticky;bottom:0;border-width:var(--costura) 0 0;border-radius:0;padding-bottom:env(safe-area-inset-bottom);background:var(--tinta)}
+ #wrap>.botonera button{font-size:max(calc(4.4*var(--u)),17px);min-height:max(calc(15*var(--u)),58px)}
+
+ .buscando .bt{font-size:max(calc(6.4*var(--u)),22px)}
+ .buscando .bn{font-size:max(calc(3.8*var(--u)),14px)}
+ .radar{width:max(calc(18*var(--u)),64px);height:max(calc(18*var(--u)),64px)}
+ .msgdbm{font-size:max(calc(8*var(--u)),28px);padding:0 4%}
+
+ /* Sin ordenador: solo importa el aviso; lo demás se atenúa y la escala y la gráfica se ocultan. */
+ .perdido #escala,.perdido .graf,.perdido #best,.perdido #u{display:none}
+ .perdido #con{padding:12px 14px;background:var(--rojo-fondo);border:var(--costura) solid var(--rojo);border-radius:var(--radio);text-align:left;font-weight:500}
+ .esperando #escala,.esperando .graf,.esperando #best,.esperando #u{display:none}
+ .esperando #bparar,.esperando #bborrar,.perdido #bparar,.perdido #bborrar{display:none}
+
+ /* Pantalla de entrada. */
+ #start{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--fondo)}
+ #start .barra{padding-top:env(safe-area-inset-top)}
+ .startin{max-width:460px;margin:0 auto;padding:22px 16px 28px}
+ .startin h1{font-size:34px;text-transform:uppercase;letter-spacing:.03em}
+ .tips{list-style:none;margin:16px 0 0;padding:0;background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio)}
+ .tips li{display:flex;gap:14px;align-items:flex-start;padding:14px;font-size:17px;line-height:1.4}
+ .tips li+li{border-top:2px solid var(--tinta)}
+ .tips .ico{width:30px;height:30px;margin-top:-2px}
+ .empezar{min-height:66px;font-size:21px;margin-top:18px}
+ .empezar .ico{width:24px;height:24px}
+ .startin .nota{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--tinta2)}
+
+ /* Móvil en horizontal: se quita la gráfica para que quepa lo importante (y se puede desplazar). */
+ @media (orientation:landscape) and (max-height:520px){
+   .graf,.escala .pista,.enmejortxt{display:none!important} .cuerpo{gap:6px;padding-top:8px}
+   #wrap>.barra{min-height:44px} .marca{font-size:22px}
+   .cifrain{gap:4px;padding-block:6px}
+   #dbm{font-size:max(calc(30*var(--u)),64px)}
+   #wrap>.botonera{grid-template-columns:repeat(4,1fr)}
+   #wrap>.botonera button{min-height:52px}
+ }
 </style></head><body>
 <div id=start>
-  <img class=logo src="/icono.svg" alt="">
-  <h1>Alinea</h1>
-  <div class=lema>El medidor, en tu móvil</div>
-  <div class=tips>
-    <div class=tip><span class=ic>🔊</span><span><b>Sube el volumen</b> o ponte auriculares: así alineas sin mirar la pantalla.</span></div>
-    <div class=tip><span class=ic>🎵</span><span><b>Pita más rápido</b> cuanto mejor es la señal. Gira la antena despacio y quédate donde más pite.</span></div>
-    <div class=tip><span class=ic>🤝</span><span>Va a la par con el ordenador: si <b>paras o reinicias</b> en uno, vale para los dos.</span></div>
+  <header class=barra><span class=marca>Alinea</span><span class=estado>El medidor, en tu móvil</span></header>
+  <div class=startin>
+    <h1>Antes de subir</h1>
+    <ul class=tips>
+      <li><svg class=ico aria-hidden=true><use href="/iconos.svg#sonido"/></svg><span><b>Sube el volumen</b> o ponte auriculares: así alineas sin mirar la pantalla.</span></li>
+      <li><svg class=ico aria-hidden=true><use href="/iconos.svg#girar"/></svg><span><b>Pita más rápido</b> cuanto mejor es la señal. Gira la antena despacio y quédate donde más pite. Oirás un <b>«ding‑ding»</b> cada vez que superes tu mejor señal.</span></li>
+      <li><svg class=ico aria-hidden=true><use href="/iconos.svg#ordenador"/></svg><span>Va a la par con el ordenador: si <b>paras o borras el mejor</b> en uno, vale para los dos, y te lo dirá en voz alta.</span></li>
+    </ul>
+    <button class="btn empezar" onclick="go()"><svg class=ico aria-hidden=true><use href="/iconos.svg#play"/></svg>Empezar a medir</button>
+    <p class=nota id=notapantalla></p>
   </div>
-  <button class=empezar onclick="go()">Empezar a medir</button>
-  <div class=nota>Para que la pantalla no se apague: <b>Ajustes › Pantalla y brillo › Bloqueo automático › Nunca</b>.</div>
 </div>
 <div id=wrap>
- <div id=vivo><span class=dot id=dot></span><span id=vivotxt>Conectando…</span></div>
- <div id=pausainfo>⏸ En pausa · pulsa ▶ Iniciar para seguir</div>
- <div id=q>—</div><div id=dbm>--</div><div id=u>dBm</div>
- <div id=best>mejor: --</div>
- <div id=escala style="width:min(92vw,560px)"></div>
- <div class=graf><canvas id=graf></canvas><div class=pie><span>hace 60 s</span><span>una lectura cada segundo</span><span>ahora</span></div></div>
- <div id=con></div>
- <div id=hint style="display:none;font-size:calc(3.4*var(--u));color:#ffd60a;opacity:.85;padding:0 8%;line-height:1.4"></div>
- <div class=row><button id=bparar class=parar onclick="tgPausa()">⏹ Parar</button>
-   <button id=bsonido class=on onclick="tg()">🔊 Sonido</button>
-   <button id=bvoz onclick="tv()">🗣️ Voz</button>
-   <button onclick="rst()">↺ Reiniciar</button></div>
+ <header class=barra><span class=marca>Alinea</span><span class=estado><span class=punto id=dot></span><span id=vivotxt role=status>Conectando…</span></span></header>
+ <section class=cifra id=cifra>
+  <div class=reflectante></div>
+  <div class=cifrain>
+   <div id=pausainfo><svg class=ico aria-hidden=true><use href="/iconos.svg#pausa"/></svg>En pausa · pulsa Iniciar para seguir</div>
+   <div class=enmejortxt>Estás en tu mejor señal</div>
+   <div id=q></div>
+   <div class=num><span id=dbm>--</span><span id=u>dBm</span></div>
+   <div id=best>Mejor: --</div>
+  </div>
+  <div class=reflectante></div>
+ </section>
+ <div class=cuerpo>
+  <div id=escala></div>
+  <div class=graf><canvas id=graf aria-hidden=true></canvas><div class=pie><span>hace 60 s</span><span>una lectura cada segundo</span><span>ahora</span></div></div>
+  <div id=con role=status aria-live=polite></div>
+  <div class=fin id=fin role=status></div>
+  <div id=hint></div>
+ </div>
+ <div class=botonera><button id=bparar onclick="tgPausa()"><svg class=ico aria-hidden=true><use href="/iconos.svg#pausa"/></svg><span>Parar</span></button>
+   <button id=bsonido class=on aria-pressed=true onclick="tg()"><svg class=ico aria-hidden=true><use href="/iconos.svg#sonido"/></svg><span>Sonido</span></button>
+   <button id=bvoz aria-pressed=false onclick="tv()"><svg class=ico aria-hidden=true><use href="/iconos.svg#voz"/></svg><span>Voz</span></button>
+   <button id=bborrar onclick="rst(this)"><svg class=ico aria-hidden=true><use href="/iconos.svg#borrar"/></svg><span>Borrar el mejor</span></button></div>
 </div>
 <script src="/medicion.js"></script><script>
 let best=null, ac=null, sound=true, voz=false, last=0, wake=null;
-let lastV=null, connected=true, fails=0, lastSpoke=0, spokeV=null;
+let lastV=null, lastVt=0, connected=true, fails=0, lastSpoke=0, spokeV=null;
+// Cómo evitar que se apague la pantalla, según el móvil (el bloqueo automático solo se puede
+// evitar desde la página con HTTPS, y aquí la app se sirve por la red local).
+var UA=navigator.userAgent||'';
+var RUTA_PANTALLA=/android/i.test(UA)?'Ajustes › Pantalla › Tiempo de espera de la pantalla › el máximo'
+  :/iphone|ipad|ipod/i.test(UA)?'Ajustes › Pantalla y brillo › Bloqueo automático › Nunca'
+  :'en los ajustes de pantalla del móvil, pon el bloqueo o tiempo de espera de la pantalla al máximo';
+document.getElementById('notapantalla').innerHTML='Para que la pantalla no se apague: <b>'+RUTA_PANTALLA+'</b>.';
 async function keepAwake(){   // evita que el móvil se duerma durante la medición
   var ok=false;
   try{ if('wakeLock' in navigator){ wake=await navigator.wakeLock.request('screen'); ok=!!wake; } }catch(e){ ok=false; }
-  var h=document.getElementById('hint');   // el wake lock solo va en HTTPS; si no, avisamos
+  var h=document.getElementById('hint');
   if(h){ h.style.display=ok?'none':'block';
-    if(!ok) h.textContent='⚠ Para que la pantalla no se apague: Ajustes › Pantalla y brillo › Bloqueo automático › Nunca.'; }
+    if(!ok) h.textContent='Para que la pantalla no se apague: '+RUTA_PANTALLA+'.'; }
 }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') keepAwake(); });
 function go(){document.getElementById('start').style.display='none'; keepAwake();
+  // En iPhone, que el sonido salga aunque el interruptor de silencio esté puesto.
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   ac=new (window.AudioContext||window.webkitAudioContext)(); loop();}
-function tg(){sound=!sound;var b=document.getElementById('bsonido');b.className=sound?'on':'';b.textContent=sound?'🔊 Sonido':'🔇 Silencio';}
-function tv(){voz=!voz;var b=document.getElementById('bvoz');b.className=voz?'on':'';
+function tg(){sound=!sound;var b=document.getElementById('bsonido');b.className=sound?'on':'';b.setAttribute('aria-pressed',sound);MD.boton(b,sound?'sonido':'silencio',sound?'Sonido':'Silencio');}
+function tv(){voz=!voz;var b=document.getElementById('bvoz');b.className=voz?'on':'';b.setAttribute('aria-pressed',voz);
   if(!voz&&window.speechSynthesis)speechSynthesis.cancel(); else say('voz activada');}
 // Estado compartido con el ordenador (pausa, mejor, gráfica y contador): lo lleva el núcleo.
-var MD=window.Medicion, pausaPintada=null;
+var MD=window.Medicion, pausaPintada=null, cifra=document.getElementById('cifra');
+function enMejor(on){ cifra.classList.toggle('enmejor',!!on); }
 document.getElementById('escala').innerHTML=MD.escalaHTML(); var escala=document.getElementById('escala').firstChild;
-function grafica(){ MD.dibujar(document.getElementById('graf'),3); }
-setInterval(grafica,100); window.addEventListener('resize',grafica);
-function vivo(txt,col){ document.getElementById('vivotxt').textContent=txt; document.getElementById('dot').style.background=col; }
+function grafica(){ if(document.hidden||!ac) return; MD.dibujar(document.getElementById('graf'),3); }
+setInterval(grafica,250); window.addEventListener('resize',grafica);
+function fijar(el,t){ if(el.textContent!==t) el.textContent=t; }   // sin repetir avisos al lector de pantalla
+function vivo(txt,col){ var t=document.getElementById('vivotxt'); if(t.textContent!==txt) t.textContent=txt; document.getElementById('dot').style.background=col; }
 function pintarPausa(p){
   if(p===pausaPintada) return; pausaPintada=p; var b=document.getElementById('bparar'), w=document.getElementById('wrap');
-  if(p){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} b.className='iniciar'; b.textContent='▶ Iniciar'; w.classList.add('pausa'); }
-  else { b.className='parar'; b.textContent='⏹ Parar'; w.classList.remove('pausa'); }
+  if(p){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} b.className='iniciar'; MD.boton(b,'play','Iniciar'); w.classList.add('pausa'); }
+  else { b.className=''; MD.boton(b,'pausa','Parar'); w.classList.remove('pausa'); }
 }
-// Parar / Iniciar y Reiniciar valen también para el ordenador.
-function tgPausa(){ var p=!MD.pausado; pintarPausa(p); MD.pausar(p).then(tick); }
-function rst(){ spokeV=null; best=null; document.getElementById('best').textContent='mejor: --';
-  var de=document.getElementById('dbm'); de.textContent='…'; de.style.color=''; document.getElementById('q').textContent='—';
-  pintarPausa(false); MD.reiniciar().then(tick); grafica(); }
+// Parar / Iniciar y Borrar el mejor valen también para el ordenador.
+var accionLocal=0;
+function tgPausa(){ accionLocal=Date.now(); var p=!MD.pausado; pintarPausa(p); MD.pausar(p).then(tick); }
+function rst(btn){ MD.confirmarDoble(btn,'¿Borrar el mejor? Toca otra vez',function(){
+  accionLocal=Date.now(); spokeV=null; best=null; document.getElementById('best').textContent='Mejor: --';
+  var de=document.getElementById('dbm'); de.textContent='…'; MD.calidad(document.getElementById('q'),null); enMejor(false);
+  pintarFin(false); pintarPausa(false); MD.reiniciar().then(tick); grafica(); }); }
 function beep(rate){ if(!sound||!ac)return;
   const o=ac.createOscillator(),g=ac.createGain();
   o.frequency.value=500+rate*900; o.connect(g); g.connect(ac.destination);
@@ -121,62 +159,96 @@ function beep(rate){ if(!sound||!ac)return;
   g.gain.exponentialRampToValueAtTime(.3,ac.currentTime+.01);
   g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.08);
   o.start(); o.stop(ac.currentTime+.09);}
+// Los avisos de estado (tonos graves y voz) suenan siempre, aunque «Silencio» quite los pitidos:
+// quien está en el mástil no mira la pantalla.
 function tone(f,dur){ if(!ac)return; const o=ac.createOscillator(),g=ac.createGain();
   o.frequency.value=f; o.connect(g); g.connect(ac.destination);
   g.gain.setValueAtTime(.001,ac.currentTime); g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);
   g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur); o.start(); o.stop(ac.currentTime+dur+.02);}
 function say(t){ if(!window.speechSynthesis)return; try{ var u=new SpeechSynthesisUtterance(t);
   u.lang='es-ES'; u.rate=1.1; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function aviso(frecs,texto){ MD.notas(ac,frecs,.12); setTimeout(function(){ say(texto); },450); lastSpoke=Date.now(); }
+function pintarFin(on){ var f=document.getElementById('fin'); f.classList.toggle('on',!!on); f.textContent=on?MD.TEXTO_ESTABLE:''; }
 function setConn(ok){
   if(ok===connected)return; connected=ok;
-  var c=document.getElementById('con');
-  if(ok){ c.textContent=''; tone(900,.12); if(voz)say('conectado'); }
-  else{ c.textContent='⚠ sin conexión con el ordenador'; c.style.color='#ff453a'; tone(200,.28); if(voz)say('sin conexión'); }
+  var c=document.getElementById('con'), w=document.getElementById('wrap');
+  if(ok){ c.textContent=''; w.classList.remove('perdido'); tone(900,.12); say('conectado de nuevo con el ordenador'); }
+  else{ w.classList.add('perdido'); c.classList.remove('avisotxt'); delete c.dataset.aviso;
+    tone(200,.28); say('se ha perdido la conexión con el ordenador'); }
+}
+// Cambios que llegan del ordenador (pausa, borrar el mejor, dejar de medir): se anuncian con
+// sonido y voz, porque en el mástil el silencio no se distingue de «la señal se ha caído».
+var estadoAnt=null, mejorAnt=null;
+function anunciarCambios(estado){
+  var remoto=Date.now()-accionLocal>2500, ant=estadoAnt; estadoAnt=estado;
+  if(ant===null||ant===estado||!remoto) return;
+  if(estado==='pausa') aviso(MD.BAJA,'medición en pausa desde el ordenador');
+  else if(estado==='parado') aviso(MD.BAJA,'el ordenador ha dejado de medir. Elige la antena en el ordenador');
+  else if(ant==='pausa') aviso(MD.SUBE,'medición reanudada');
+  else if(ant==='parado') aviso(MD.SUBE,'el ordenador vuelve a medir');
 }
 var avisoDicho='', avisoTono=0;
 async function tick(){
- var v=null, ok=false, parado=false, aviso='', d=null;
+ var v=null, ok=false, parado=false, aviso_='', d=null;
  try{
   const ctl=new AbortController(); const to=setTimeout(function(){ctl.abort();},1500);
   const r=await fetch('/signal',{cache:'no-store',signal:ctl.signal}); clearTimeout(to);
-  d=await r.json(); v=d.dbm; aviso=d.aviso||''; ok=true;
+  d=await r.json(); v=d.dbm; aviso_=d.aviso||''; ok=true;
   parado=!!d.parado;   // no hay antena activa en el ordenador
  }catch(e){ ok=false; }
+ var w=document.getElementById('wrap');
  if(ok){ fails=0; setConn(true);
    var ce=document.getElementById('con'), da=document.getElementById('dbm');
-   if(parado){ vivo('Sin antena activa','#9aa7bd'); document.getElementById('u').style.visibility=''; da.textContent='—'; document.getElementById('q').textContent='';
-     ce.textContent='⏸ Elige la antena en el ordenador'; ce.style.color='#ffd60a'; ce.dataset.aviso='1'; return; }
-   var nueva=MD.aplicar(d); pintarPausa(MD.pausado); best=MD.mejor;
-   document.getElementById('best').textContent='mejor: '+(best==null?'--':best);
+   if(parado){ anunciarCambios('parado'); w.classList.add('esperando'); pintarFin(false); enMejor(false);
+     vivo('Sin antena activa','#fff'); if(!da.querySelector('.msgdbm')) da.innerHTML='<div class=msgdbm>Esperando al ordenador</div>';
+     MD.calidad(document.getElementById('q'),null);
+     fijar(ce,'Elige la antena en el ordenador'); ce.classList.remove('avisotxt'); ce.dataset.aviso='1'; return; }
+   w.classList.remove('esperando');
+   var nueva=MD.aplicar(d); pintarPausa(MD.pausado);
+   if(mejorAnt!=null && MD.mejor==null && Date.now()-accionLocal>2500){ pintarFin(false); aviso(MD.BAJA,'se ha borrado el mejor valor desde el ordenador'); }
+   mejorAnt=MD.mejor; best=MD.mejor;
+   fijar(document.getElementById('best'),'Mejor: '+MD.num(best));
    MD.pintarEscala(escala, v, best);
-   if(MD.pausado){ vivo('En pausa · pulsa Iniciar aquí o en el ordenador','#9aa7bd'); return; }
-   if(v===null && MD.AVISOS[aviso]){ var a=MD.AVISOS[aviso], now0=Date.now();
-     da.style.color=''; document.getElementById('u').style.visibility='hidden';
-     vivo('Comprobando cada segundo','#ff453a');
+   if(MD.pausado){ anunciarCambios('pausa'); vivo('En pausa','#fff'); return; }
+   anunciarCambios('midiendo');
+   if(v===null && MD.AVISOS[aviso_]){ var a=MD.AVISOS[aviso_], now0=Date.now(); pintarFin(false); enMejor(false);
+     document.getElementById('u').style.visibility='hidden';
+     vivo('Comprobando cada segundo','#ff4b3e');
      if(!da.querySelector('.buscando')) da.innerHTML=MD.buscandoHTML;
      da.querySelector('.bn').textContent=MD.textoComprobacion();
-     var qa=document.getElementById('q'); qa.textContent=a.t; qa.style.color='#ff453a';
-     ce.textContent=a.d; ce.style.color=''; ce.classList.add('avisotxt'); ce.dataset.aviso='1';
+     MD.alerta(document.getElementById('q'),a.t);
+     fijar(ce,a.d); ce.classList.add('avisotxt'); ce.dataset.aviso='1';
      if(nueva) MD.latir(document.getElementById('dot'),'latido');
      if(now0-avisoTono>3000){ avisoTono=now0; tone(200,.28); }
-     if(voz && avisoDicho!==aviso){ avisoDicho=aviso; say(a.v); }
+     if(avisoDicho!==aviso_){ avisoDicho=aviso_; say(a.v); }
      return; }
    avisoDicho=''; document.getElementById('u').style.visibility='';
    if(ce.dataset.aviso){ ce.textContent=''; ce.classList.remove('avisotxt'); delete ce.dataset.aviso; }
-   if(v===null){ vivo('Leyendo la antena…','#ffd60a'); da.textContent='…'; da.style.color=''; return; }
-   lastV=v; vivo('Midiendo en directo · cada segundo',MD.color(v));
+   if(v===null){ vivo('Leyendo la antena…','#ffb400'); da.textContent='…'; MD.calidad(document.getElementById('q'),null); enMejor(false); return; }
+   lastV=v; lastVt=Date.now(); vivo('Midiendo en directo',MD.color(v));
    if(nueva){ MD.latir(document.getElementById('dot'),'latido'); MD.latir(da,'pulso'); }
-   const c=MD.color(v);
-   da.textContent=v; da.style.color=c;
-   const qe=document.getElementById('q'); qe.textContent=MD.label(v); qe.style.color=c;
+   fijar(da,MD.num(v)); MD.calidad(document.getElementById('q'),v); enMejor(MD.enMejor(v));
+   const now=Date.now();
+   // Respecto al mejor propio: «ding‑ding» al superarlo, dos tonos bajando al alejarse y aviso
+   // de fin cuando la señal se queda quieta en el mejor.
+   var ev=MD.seguir(v);
+   if(ev.nuevoMejor!=null){ pintarFin(false); if(sound) MD.notas(ac,MD.SUBE,.08);
+     if(voz){ lastSpoke=now; spokeV=v; setTimeout(function(){ say('nuevo mejor, menos '+Math.abs(ev.nuevoMejor)); },300); } }
+   else if(ev.alejado){ pintarFin(false); if(sound) MD.notas(ac,MD.BAJA,.1); }
+   if(ev.estable){ pintarFin(true); MD.notas(ac,MD.FIN,.1); setTimeout(function(){ say(MD.VOZ_ESTABLE); },600); lastSpoke=now+6000; }
    let rate=(v+80)/25; rate=Math.max(0,Math.min(1,rate));
-   const interval=900-rate*750, now=Date.now();
-   if(now-last>interval){ last=now; beep(rate); }
-   if(voz && (spokeV===null || Math.abs(v-spokeV)>=2 || now-lastSpoke>3000)){
+   const interval=900-rate*750;
+   if(now-last>interval && ev.nuevoMejor==null && !ev.alejado){ last=now; beep(rate); }
+   if(voz && now>lastSpoke && (spokeV===null || Math.abs(v-spokeV)>=2 || now-lastSpoke>3000)){
      lastSpoke=now; spokeV=v; say('menos '+Math.abs(v)); }
  } else {
    fails++;
-   if(fails>=3){ setConn(false); vivo('Sin conexión con el ordenador','#ff453a');
+   if(fails>=3){ setConn(false); pintarFin(false); enMejor(false);
+     vivo('Sin conexión','#ff4b3e');
+     MD.alerta(document.getElementById('q'),'Se ha perdido el ordenador');
+     var dp=document.getElementById('dbm'); if(dp.querySelector('.buscando')) dp.textContent=MD.num(lastV);
+     var cp=document.getElementById('con'); var tx='Comprueba que el móvil siga en la misma Wi‑Fi que el ordenador y que el ordenador no se haya dormido.'+
+       (lastV!=null?' Última lectura: '+lastV+' dBm.':''); if(cp.textContent!==tx) cp.textContent=tx;
      const now=Date.now(); if(now-last>1500){ last=now; tone(200,.1); } }   // recordatorio grave
  }
 }
