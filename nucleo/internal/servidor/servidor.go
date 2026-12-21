@@ -337,14 +337,31 @@ func (s *Servidor) catalog(w http.ResponseWriter, _ *http.Request) {
 	_, _ = w.Write(b.Bytes())
 }
 
-func (s *Servidor) escanear(ctx context.Context) []*descubrimiento.Antena {
-	ctx, cancel := context.WithTimeout(ctx, 25*time.Second)
+// escanear busca las antenas y devuelve también cuántos equipos de la red tienen panel web.
+// Si no responde ninguno (ni el router), repite una vez tras una pausa: en el iPhone la
+// primera búsqueda sale vacía mientras se acepta el permiso de Red local, y la WiFi puede
+// estar despertando.
+func (s *Servidor) escanear(ctx context.Context) ([]*descubrimiento.Antena, int, int) {
+	ctx, cancel := context.WithTimeout(ctx, 40*time.Second)
 	defer cancel()
-	return descubrimiento.Escanear(ctx, s.cfg.Hosts(), s.cfg.Catalogo.Actual().Marcas)
+	hosts := s.cfg.Hosts()
+	marcas := s.cfg.Catalogo.Actual().Marcas
+	found, vivos := descubrimiento.Escanear(ctx, hosts, marcas)
+	if vivos == 0 && len(hosts) > 0 {
+		select {
+		case <-time.After(esperaReintentoBusqueda):
+			found, vivos = descubrimiento.Escanear(ctx, hosts, marcas)
+		case <-ctx.Done():
+		}
+	}
+	return found, vivos, len(hosts)
 }
 
+// esperaReintentoBusqueda: pausa antes de repetir una búsqueda en la que no respondió nadie.
+var esperaReintentoBusqueda = 3 * time.Second
+
 func (s *Servidor) scan(w http.ResponseWriter, r *http.Request) {
-	found := s.escanear(r.Context())
+	found, _, _ := s.escanear(r.Context())
 	if found == nil {
 		found = []*descubrimiento.Antena{}
 	}
@@ -354,9 +371,11 @@ func (s *Servidor) scan(w http.ResponseWriter, r *http.Request) {
 func (s *Servidor) analyze(w http.ResponseWriter, r *http.Request) {
 	s.analizando.Lock()
 	defer s.analizando.Unlock()
-	found := s.escanear(r.Context())
+	found, vivos, probadas := s.escanear(r.Context())
 	if len(found) == 0 {
-		s.informeAuto("No encuentra antenas al buscar", peticionPreparar{})
+		s.informeAuto("No encuentra antenas al buscar", peticionPreparar{
+			Error: fmt.Sprintf("%d equipos con panel web de %d direcciones probadas", vivos, probadas),
+		})
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()

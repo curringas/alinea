@@ -209,3 +209,8 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
 - **Para saber cuántas personas usan la app, mejor el aviso de uso que las descargas:** cada
   instalación tiene su número al azar; una IP no es una persona (móviles que cambian, oficinas que
   comparten).
+- **Un informe «No encuentra antenas» vacío no dice nada:** no se sabía si no respondía ningún
+  equipo (permiso de Red local del iPhone sin aceptar, WiFi despertando, otra red) o si había
+  equipos de una marca desconocida. Desde la 0.2.19 el resumen dice cuántos equipos con panel web
+  respondieron y cuántas direcciones se probaron, y si no responde ninguno la búsqueda se repite
+  una vez a los 3 segundos.

@@ -132,6 +132,14 @@ Login según Metasploit `epmp.rb` (ver receta en el catálogo); lectura en `/adm
   **señal objetivo** `.2.1.2.6.7.0` (dB, sin ÷10; útil para alinear), modo `.2.1.2.4.1.0`
   (1 AP, 2 estación). Fuentes: MIB LibreNMS, plantilla Zabbix C5c.
 
+## Wavlink outdoor (WN570HA1…) ⚪ sin receta — visto en un informe el 2026-12-21
+
+Apareció en un informe automático «No encuentra antenas» (Android): panel en `lighttpd` con
+login solo de contraseña (`#login_pwd`, contraseña en MD5 con `jquery.md5.js`), un medidor
+(`gaugeMeter`) y `js/theme_WN570HA1B_<n>.js`. Es un extensor/punto de acceso de exterior de Wavlink
+que también hace de puente. Sin equipo ni documentación de su API no hay receta; si llegan más
+informes o alguien lo envía con «Ayúdanos a añadir tu antena», investigarlo.
+
 ## Decisión de integración
 - **HTTP real integrado:** Todaair (probado), airOS, MikroTik. Son las 3 marcas WISP más comunes.
 - **Detección + abrir panel web:** TP-Link, Cambium, EnGenius, LigoWave, Tenda, Mimosa

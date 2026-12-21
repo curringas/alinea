@@ -2,6 +2,7 @@ package servidor
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -83,6 +84,10 @@ func TestInformeAutomaticoAlNoEncontrarAntenas(t *testing.T) {
 	d := rf.recibidos[0]
 	if d["tipo"] != "automatico" || !strings.HasPrefix(d["comentario"].(string), "Automático: No encuentra antenas") {
 		t.Fatalf("informe inesperado: tipo=%v comentario=%v", d["tipo"], d["comentario"])
+	}
+	// dice cuántos equipos respondieron, para distinguir «nadie responde» de «marca desconocida»
+	if r := fmt.Sprint(d["datos"].(map[string]any)["resumen"]); !strings.Contains(r, "0 equipos con panel web de 0 direcciones probadas") {
+		t.Fatalf("resumen sin el recuento de equipos: %q", r)
 	}
 	// el mismo motivo no se repite en la misma sesión
 	get(t, app.URL+"/analyze")

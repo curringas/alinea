@@ -74,7 +74,8 @@ func tcpAbierto(ctx context.Context, host string, puerto string) bool {
 
 // Escanear busca, entre los hosts, los que tienen panel web y los reconoce.
 // Paso 1: puertos 80/443 en paralelo (128 a la vez). Paso 2: huella HTTP (32 a la vez).
-func Escanear(ctx context.Context, hosts []string, marcas []recetas.Receta) []*Antena {
+// Devuelve también cuántos equipos tienen panel web (reconocidos o no), para los informes.
+func Escanear(ctx context.Context, hosts []string, marcas []recetas.Receta) ([]*Antena, int) {
 	vivos := paralelo(hosts, 128, func(h string) bool {
 		return tcpAbierto(ctx, h, "80") || tcpAbierto(ctx, h, "443")
 	})
@@ -89,7 +90,7 @@ func Escanear(ctx context.Context, hosts []string, marcas []recetas.Receta) []*A
 		return false
 	})
 	ordenarPorIP(res)
-	return res
+	return res, len(vivos)
 }
 
 // paralelo aplica f a cada elemento con n trabajadores y devuelve, en orden, los que dan true.

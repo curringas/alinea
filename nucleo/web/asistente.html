@@ -113,6 +113,7 @@ function openSharing(){ if(inApp()) appMsg('sharing');
 <script>
 // En la app del móvil (un solo aparato): sin «cierra esta ventana» y textos del móvil.
 var SOLO=!!(window.ALINEA&&window.ALINEA.movil);
+var IOS=SOLO&&window.ALINEA.sistema==='ios';
 if(SOLO) document.getElementById('salir').style.display='none';
 var CAT=null, STATE={};
 var card=document.getElementById('card');
@@ -147,6 +148,7 @@ function notFound(){
     '<ul class=check><li>'+ico('luz')+'<span>Que la antena esté <b>encendida</b>: su alimentador (la cajita del cable) tiene una luz.</span></li>'+
     (SOLO?'<li>'+ico('wifi')+'<span>Que este móvil esté conectado a la <b>Wi‑Fi de la red de la antena</b> (normalmente, la de tu casa). Si allí no llega la Wi‑Fi, usa un <b>adaptador de USB a cable de red</b> enchufado al alimentador.</span></li>'
           :'<li>'+ico('enchufe')+'<span>Que este ordenador esté en la <b>misma red</b> que la antena: tu Wi‑Fi de casa, o un cable al alimentador.</span></li>')+
+    (IOS?'<li>'+ico('escudo')+'<span>Que Alinea tenga permiso de <b>Red local</b>: si el iPhone te lo ha preguntado, pulsa <b>Permitir</b> y reintenta. Si dijiste que no: Ajustes › Privacidad y seguridad › Red local › Alinea.</span></li>':'')+
     '<li>'+ico('reloj')+'<span>Si acabas de encenderla, espera un minuto: tarda en arrancar.</span></li></ul>'+
     '<button class=btn onclick="rescan()">Reintentar escaneo</button>'+
     '<button class="btn sec" style="margin-top:10px" onclick="showManual(String())">Escribir la dirección de la antena a mano</button>'+

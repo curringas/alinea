@@ -1,6 +1,7 @@
 package servidor
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -8,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"alinea/internal/catalogo"
 	"alinea/internal/sistema"
@@ -202,5 +204,32 @@ func TestSoloMovil(t *testing.T) {
 	// Con ordenador, igual que siempre.
 	if js := get(t, nuevo(t, "").URL+"/plataforma.js"); !strings.Contains(js, `"movil":false`) {
 		t.Fatalf("plataforma.js (ordenador) = %q", js)
+	}
+}
+
+// Si en la búsqueda no responde nadie (p. ej. el iPhone aún pide el permiso de Red local),
+// se repite una vez tras una pausa.
+func TestBusquedaVaciaSeRepiteUnaVez(t *testing.T) {
+	antes := esperaReintentoBusqueda
+	esperaReintentoBusqueda = 50 * time.Millisecond
+	t.Cleanup(func() { esperaReintentoBusqueda = antes })
+	llamadas := 0
+	cat, err := catalogo.Nuevo("", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := Nuevo(Config{Puerto: 8101, Version: "test", Catalogo: cat, Sistema: sisFalso{},
+		IPLocal: func() string { return "10.9.8.7" },
+		Hosts:   func() []string { llamadas++; return []string{"127.0.0.1"} }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	inicio := time.Now()
+	found, vivos, probadas := s.escanear(context.Background())
+	if len(found) != 0 || probadas != 1 || llamadas != 1 {
+		t.Fatalf("found=%d probadas=%d llamadas=%d", len(found), probadas, llamadas)
+	}
+	if vivos == 0 && time.Since(inicio) < esperaReintentoBusqueda {
+		t.Fatal("no ha esperado para repetir la búsqueda")
 	}
 }
