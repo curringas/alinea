@@ -36,7 +36,7 @@
       "description": "App gratuita y de código abierto para alinear enlaces inalámbricos punto a punto de cualquier marca guiándose por el sonido: encuentra las antenas en la red local, lee la señal (dBm) y el móvil pita más rápido cuanto mejor es.",
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "Alineación de antenas inalámbricas",
-      "operatingSystem": "Windows 10, Windows 11, macOS 13 o posterior",
+      "operatingSystem": "Windows 10, Windows 11, macOS 13 o posterior, iOS 16 o posterior, Android 8 o posterior",
       "softwareVersion": "__VERSION__",
       "dateModified": "__FECHA__",
       "inLanguage": "es",
@@ -94,7 +94,7 @@
         { "@type": "Question", "name": "¿Alinea cambia la configuración de mi antena?",
           "acceptedAnswer": { "@type": "Answer", "text": "No. Solo entra en el panel de la antena con tu usuario y contraseña para leer la señal. Las contraseñas se quedan en tu ordenador o tu móvil." } },
         { "@type": "Question", "name": "¿Puedo alinear solo con el móvil, sin ordenador?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sí, con la app de Android (en pruebas; pronto también en Google Play y para iPhone en la App Store). El móvil busca las antenas, mide y pita él solo. Tiene que estar conectado a la red de las antenas: la WiFi de tu casa o, si allí no llega, un adaptador de USB a cable de red enchufado al alimentador. Si no tienes la antena a mano, la app trae una antena de demostración para probarla." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Sí, con la app para iPhone (en la App Store) o la de Android (en pruebas; pronto en Google Play). El móvil busca las antenas, mide y pita él solo. Tiene que estar conectado a la red de las antenas: la WiFi de tu casa o, si allí no llega, un adaptador de USB a cable de red enchufado al alimentador. Si no tienes la antena a mano, la app trae una antena de demostración para probarla." } },
         { "@type": "Question", "name": "¿En qué se diferencia de las apps de los fabricantes?",
           "acceptedAnswer": { "@type": "Answer", "text": "Las apps de los fabricantes solo sirven para su marca. Alinea es una sola app para varias marcas, pensada para quien alinea un enlace por primera vez: te guía paso a paso y te deja alinear escuchando, sin mirar la pantalla." } }
       ]
@@ -150,6 +150,9 @@ h1{margin:0;font:800 clamp(50px,6.2vw,88px)/.9 var(--rotulo);letter-spacing:.005
 .btn.sec{background:var(--papel);color:var(--tinta)}
 .btn.sec:hover{background:var(--papel2)}
 .btn.off{opacity:.55;cursor:default;pointer-events:none}
+.tiendas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px;font-size:16px;font-weight:500}
+.tienda{display:inline-block;line-height:0;border-radius:9px}
+.tienda img{display:block;height:56px;width:auto}
 .notas{margin-top:20px;font-size:16px;line-height:1.55;max-width:680px}
 .notas p{margin:6px 0}
 
@@ -302,12 +305,17 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
           <a class="btn" href="descargas/Alinea-Instalador.exe" data-archivo="Alinea-Instalador.exe"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Windows<small>Instalador · Windows 10 y 11</small></span></a>
           <a class="btn sec" href="descargas/Alinea-Mac.zip" data-archivo="Alinea-Mac.zip"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Mac<small>macOS 13 o posterior</small></span></a>
         </div>
+        <div class="tiendas">
+          <a class="tienda" href="https://apps.apple.com/app/id6849973914"><img src="app-store.svg" alt="Consíguelo en el App Store" width="168" height="56"></a>
+          <span>Para iPhone: alinea solo con el móvil, sin ordenador.</span>
+        </div>
       </div>
       <div class="notas">
           <p>¿Prefieres no instalar nada en Windows? <a href="descargas/Alinea-Windows.zip">Versión portable (.zip)</a>.</p>
-          <p id="android"><b>Nuevo, solo con el móvil:</b> app de Android en pruebas, sin ordenador ·
-            <a href="descargas/Alinea-Android.apk" data-archivo="Alinea-Android.apk">Descargar para Android (.apk, beta)</a> ·
-            <a href="#movil">Cómo instalarla</a>. Pronto en Google Play y en la App Store.</p>
+          <p id="android"><b>Nuevo, solo con el móvil, sin ordenador:</b>
+            <a href="https://apps.apple.com/app/id6849973914">iPhone, en la App Store</a> ·
+            <a href="descargas/Alinea-Android.apk" data-archivo="Alinea-Android.apk">Android (.apk, beta)</a> ·
+            <a href="#movil">Cómo instalarla</a>. Pronto en Google Play.</p>
           <p><b>Versión beta:</b> probada a fondo con antenas Todaair y Ubiquiti; el resto de marcas, según su documentación y aún sin probar con equipo real.</p>
           <p>Los programas de Windows aún no van firmados: se compilan en GitHub desde el código público ·
             <a href="#firma">Política de firma de código</a> · <a href="#privacidad">Privacidad</a></p>
@@ -356,7 +364,7 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
   <section id="como"><div class="dentro">
     <h2>Cómo funciona</h2>
     <p class="sub">Necesitas un ordenador conectado a la red de las antenas y un móvil (o solo el móvil,
-      con la <a href="#movil">app de Android</a>). El móvil tiene que tener WiFi allí donde vas a alinear.</p>
+      con la <a href="#movil">app del móvil</a>). El móvil tiene que tener WiFi allí donde vas a alinear.</p>
     <div class="pasos">
       <div class="paso"><div class="n">1</div><h3>Abre la app en el ordenador</h3>
         <p>Busca las antenas en tu red, reconoce la marca y te enseña el enlace: cuál es cada antena y cuál mide.</p></div>
@@ -472,10 +480,14 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
         <p>No. Solo entra en el panel de la antena con tu usuario y contraseña para leer la señal. Las
           contraseñas se quedan en tu ordenador o tu móvil.</p></details>
       <details id="movil"><summary>¿Puedo alinear solo con el móvil, sin ordenador?</summary>
-        <p>Sí, con la app de Android (en pruebas; pronto también en Google Play y para iPhone en la App Store).
+        <p>Sí, con la app para iPhone (<a href="https://apps.apple.com/app/id6849973914">en la App Store</a>) o la de Android (en pruebas; pronto
+          en Google Play).
           El móvil busca las antenas, mide y pita él solo. Tiene que estar conectado a la red de las antenas: la
           WiFi de tu casa o, si allí no llega, un adaptador de USB a cable de red enchufado al alimentador.
           Si la WiFi llega cerca pero no hasta el mástil, deja el móvil abajo y sube con auriculares Bluetooth.</p>
+        <p class="tiendas"><a class="tienda" href="https://apps.apple.com/app/id6849973914"><img src="app-store.svg" alt="Consíguelo en el App Store" width="168" height="56"></a></p>
+        <p><b>En iPhone:</b> instálala desde la App Store. La primera vez que busque las antenas, el iPhone
+          pedirá acceso a la red local: pulsa «Permitir».</p>
         <p><b>Instalar el .apk:</b> descárgalo desde el móvil, ábrelo y, si Android lo pide, permite instalar
           apps de tu navegador («Instalar apps desconocidas»). Si no tienes la antena a mano, la app trae una
           <b>antena de demostración</b> para probarla.</p></details>

@@ -352,7 +352,11 @@ Estado al 2026-12-20 (versión publicada: 0.2.18). Lo del producto (requisitos y
   sin `iw` (usa `update_strength.sh` de respaldo).
 
 **Esperando a terceros:**
-- **App Store:** 0.2.18 enviada a revisión el 2026-12-21. GitHub ya sube las compilaciones de iPhone
+- **App Store:** 0.2.18 **aprobada y publicada** (2026-12-21, «Ready for Distribution»):
+  https://apps.apple.com/es/app/alinea-alinear-antenas/id6849973914. Sin China continental (pide
+  evaluación de seguridad y declaración AIGC: si aparece marcada en Disponibilidad, quitarla). En la web
+  (2026-12-22): insignia «Consíguelo en el App Store» (`web-publica/app-store.svg`, la oficial con la
+  primera línea en español) junto a las descargas y en la pregunta del móvil. GitHub ya sube las compilaciones de iPhone
   (secretos `ASC_*` puestos; primera subida, la ejecución 11 del flujo «Móvil»). Antes de abril de
   2027 hay que compilar con el SDK de iOS 27 (Xcode 27): cambiar la versión de Xcode en `movil.yml`
   cuando GitHub la ofrezca.
