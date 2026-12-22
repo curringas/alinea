@@ -6,9 +6,12 @@ options:
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
+  # Idiomas: inglés (el de reserva) y español. Textos en Alinea/Localizable.xcstrings y, los del
+  # Info.plist (permiso de Red local), en Alinea/InfoPlist.xcstrings.
+  developmentLanguage: en
 settings:
   base:
-    MARKETING_VERSION: "0.2.18"
+    MARKETING_VERSION: "0.2.19"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: CR6CKJ247R
     CODE_SIGN_STYLE: Automatic
@@ -49,7 +52,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIStatusBarStyle: UIStatusBarStyleDarkContent
-        NSLocalNetworkUsageDescription: Para buscar tus antenas en la red y leer su señal.
+        NSLocalNetworkUsageDescription: To find your antennas on the network and read their signal.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        CFBundleDevelopmentRegion: es
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, es]

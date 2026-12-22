@@ -34,7 +34,7 @@ final class VistaWeb: UIViewController, WKNavigationDelegate, WKUIDelegate, WKSc
             web.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
 
-        espera.text = "Abriendo Alinea…"
+        espera.text = String(localized: "Opening Alinea…", comment: "Mientras arranca el núcleo")
         espera.font = .preferredFont(forTextStyle: .title2)
         espera.textAlignment = .center
         espera.numberOfLines = 0
@@ -59,14 +59,46 @@ final class VistaWeb: UIViewController, WKNavigationDelegate, WKUIDelegate, WKSc
             let ok = ALNucleoIniciar(carpeta.path, version, PlataformaIOS.compartida, &puerto, &error)
             DispatchQueue.main.async {
                 guard ok, puerto > 0 else {
-                    self.espera.text = "Alinea no ha podido arrancar. Ciérrala y vuelve a abrirla."
+                    self.espera.text = String(localized: "Alinea couldn’t start. Close it and open it again.",
+                                                    comment: "El núcleo no arranca")
                     return
                 }
                 self.base = "http://127.0.0.1:\(puerto)"
                 self.espera.removeFromSuperview()
-                self.web.load(URLRequest(url: URL(string: self.base + "/")!))
+                self.prepararIdioma {
+                    self.web.load(URLRequest(url: URL(string: self.base + "/")!))
+                }
             }
         }
+    }
+
+    /// La interfaz sale en el idioma que WKWebView manda en Accept-Language, que es el de la app
+    /// (inglés o español, según los idiomas del iPhone). Con el iPhone en catalán, gallego o euskera
+    /// la regla de Alinea pide español, pero la app saldría en inglés: entonces se pone la cookie del
+    /// idioma solo para esta sesión, salvo que ya haya una (elegida a mano con «English» / «Español»).
+    private func prepararIdioma(_ hecho: @escaping () -> Void) {
+        guard Self.idiomaDelMovil() == "es", Bundle.main.preferredLocalizations.first != "es",
+              let host = URL(string: base)?.host else { return hecho() }
+        let galletas = web.configuration.websiteDataStore.httpCookieStore
+        galletas.getAllCookies { todas in
+            guard !todas.contains(where: { $0.name == "alinea_idioma" }),
+                  let c = HTTPCookie(properties: [.name: "alinea_idioma", .value: "es", .domain: host, .path: "/"])
+            else { return hecho() }
+            galletas.setCookie(c) { hecho() }
+        }
+    }
+
+    /// Idioma con la regla de la app (docs/TRADUCCION.md): la lista de idiomas preferidos, en orden;
+    /// español si sale antes español, catalán, gallego o euskera; inglés si no.
+    static func idiomaDelMovil() -> String {
+        for l in Locale.preferredLanguages {
+            switch l.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) {
+            case "es", "ca", "gl", "eu": return "es"
+            case "en": return "en"
+            default: continue
+            }
+        }
+        return "en"
     }
 
     // MARK: mensajes de la página (window.webkit.messageHandlers.app)
@@ -116,15 +148,15 @@ final class VistaWeb: UIViewController, WKNavigationDelegate, WKUIDelegate, WKSc
     func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String,
                  initiatedByFrame f: WKFrameInfo, completionHandler: @escaping () -> Void) {
         let a = UIAlertController(title: nil, message: m, preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "Aceptar", style: .default) { _ in completionHandler() })
+        a.addAction(UIAlertAction(title: String(localized: "OK"), style: .default) { _ in completionHandler() })
         present(a, animated: true)
     }
 
     func webView(_ w: WKWebView, runJavaScriptConfirmPanelWithMessage m: String,
                  initiatedByFrame f: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         let a = UIAlertController(title: nil, message: m, preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in completionHandler(false) })
-        a.addAction(UIAlertAction(title: "Aceptar", style: .default) { _ in completionHandler(true) })
+        a.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in completionHandler(false) })
+        a.addAction(UIAlertAction(title: String(localized: "OK"), style: .default) { _ in completionHandler(true) })
         present(a, animated: true)
     }
 
@@ -155,8 +187,8 @@ final class Panel: UIViewController, WKNavigationDelegate {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Panel de la antena"
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Cerrar", style: .done, target: self, action: #selector(cerrar))
+        title = String(localized: "Antenna settings page", comment: "Título del panel web de la antena")
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: String(localized: "Close"), style: .done, target: self, action: #selector(cerrar))
         web.navigationDelegate = self
         web.frame = view.bounds
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -172,14 +204,15 @@ final class Panel: UIViewController, WKNavigationDelegate {
         let ns = e as NSError
         guard ns.domain == NSURLErrorDomain, ns.code <= NSURLErrorSecureConnectionFailed,
               ns.code >= NSURLErrorClientCertificateRequired else { return }
-        let a = UIAlertController(title: "Conexión segura",
-                                  message: "Este panel usa una conexión segura que solo se puede abrir en Safari.",
+        let a = UIAlertController(title: String(localized: "Secure connection"),
+                                  message: String(localized: "This page uses a secure connection that can only be opened in Safari.",
+                                                  comment: "Panel de antena con HTTPS y certificado propio"),
                                   preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "Abrir en Safari", style: .default) { _ in
+        a.addAction(UIAlertAction(title: String(localized: "Open in Safari"), style: .default) { _ in
             UIApplication.shared.open(self.url)
             self.dismiss(animated: true)
         })
-        a.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in self.dismiss(animated: true) })
+        a.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in self.dismiss(animated: true) })
         present(a, animated: true)
     }
 }

@@ -85,7 +85,7 @@
    <div class=tit2>Escaneando tu red en busca de antenas…</div>
    <div class=sub3>Un momento, reviso la red y compruebo el enlace.</div></div></main>
 
- <div class=foot><span id=salir>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; </span><button type=button class=link onclick="appRestart()">Reiniciar la app</button> &nbsp;·&nbsp; <button type=button class=link onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})">Enviar informe</button> &nbsp;·&nbsp; <button type=button class=link onclick="alineaAcerca()">Acerca de</button></div><div class=foot id=infauto style="margin-top:6px;display:none"></div>
+ <div class=foot><span id=salir>Para <b>salir de la app</b>: cierra esta ventana. &nbsp;·&nbsp; </span><button type=button class=link onclick="appRestart()">Reiniciar la app</button> &nbsp;·&nbsp; <button type=button class=link onclick="alineaInforme({pantalla:document.title+' · '+location.pathname})">Enviar informe</button> &nbsp;·&nbsp; <button type=button class=link onclick="alineaAcerca()">Acerca de</button> &nbsp;·&nbsp; <button type=button class=link lang=en onclick="alineaIdioma()">English</button></div><div class=foot id=infauto style="margin-top:6px;display:none"></div>
  </div><script>
 function inApp(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app)||typeof window.alineaApp==='function'; }
 function appMsg(m){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.app) window.webkit.messageHandlers.app.postMessage(m); else window.alineaApp(m); }

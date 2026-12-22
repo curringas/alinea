@@ -13,6 +13,7 @@ if ($esApp) {
 } else {
     $d = $_POST;
 }
+idioma((string)($d['idioma'] ?? ''));   // 'en' desde la web en inglés: respuestas en inglés
 
 // 1) Trampa para bots: campo oculto que una persona nunca rellena.
 if (!empty($d['sitio_web'])) { responder(['ok' => true]); }   // fingimos éxito
@@ -31,7 +32,7 @@ $motivo = $motivos[(string)($d['motivo'] ?? '')] ?? 'Soporte';
 if (!$esApp) {
     // 3) Pregunta sencilla (solo web).
     $resp = mb_strtolower(trim((string)($d['pregunta'] ?? '')));
-    if (!in_array($resp, ['2', 'dos'], true)) { responder(['ok' => false, 'error' => 'Revisa la respuesta a la pregunta: ¿cuántas antenas tiene un enlace punto a punto?'], 400); }
+    if (!in_array($resp, ['2', 'dos', 'two'], true)) { responder(['ok' => false, 'error' => 'Revisa la respuesta a la pregunta: ¿cuántas antenas tiene un enlace punto a punto?'], 400); }
     if (mb_strlen($comentario) < 10) { responder(['ok' => false, 'error' => 'Cuéntanos un poco más (al menos 10 caracteres).'], 400); }
 }
 // 4) Publicidad.
@@ -78,10 +79,10 @@ if ($esApp) {
             $adjuntos[] = [$nombre, $info['mime'], $bin];
         }
     }
-    $registro = ['id' => $id, 'fecha' => date('c'), 'origen' => 'web', 'motivo' => $motivo, 'marca' => $marca, 'email' => $email,
-                 'mensaje' => $comentario, 'imagenes' => $guardadas];
+    $registro = ['id' => $id, 'fecha' => date('c'), 'origen' => 'web', 'idioma' => idioma(), 'motivo' => $motivo, 'marca' => $marca,
+                 'email' => $email, 'mensaje' => $comentario, 'imagenes' => $guardadas];
     file_put_contents("$dir/$id.json", json_encode($registro, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    $titulo = "$motivo · mensaje desde la web";
+    $titulo = "$motivo · mensaje desde la web" . (idioma() === 'en' ? ' en inglés' : '');
     $texto = "$titulo\n\nMarca/modelo: " . ($marca ?: '(no indicado)') . "\nCorreo para responder: " . ($email ?: '(no lo ha dado)')
         . "\nImágenes: " . count($guardadas) . "\n\nMensaje:\n$comentario";
 }

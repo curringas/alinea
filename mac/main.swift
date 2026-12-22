@@ -9,6 +9,20 @@ import CoreWLAN
 
 let PORT = 8101   // 8101 en desarrollo: el prototipo anterior usa 8100 y no deben chocar
 
+// Idioma de los textos de la ventana (menú, avisos): español si el primer idioma del sistema es
+// español, catalán, gallego o euskera; si no, inglés. Solo el primero porque es el único que la
+// WebView manda a la interfaz en Accept-Language (comprobado: con «francés, español» manda solo
+// «fr-FR,fr»), y así la ventana y la página salen siempre en el mismo idioma (ver
+// docs/TRADUCCION.md). Los textos de los permisos (Info.plist) van en es.lproj y en.lproj.
+let enEspanol: Bool = {
+    let primero = Locale.preferredLanguages.first?.lowercased() ?? ""
+    let primario = primero.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? ""
+    return ["es", "ca", "gl", "eu"].contains(primario)
+}()
+
+/// Texto en español o en inglés según el idioma del sistema.
+func tr(_ es: String, _ en: String) -> String { return enEspanol ? es : en }
+
 // WebView que acepta el primer clic aunque la ventana no esté activa.
 // Sin esto, el primer clic solo activa la ventana y hay que pulsar los botones dos veces.
 final class ClickWebView: WKWebView {
@@ -126,9 +140,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                     }
                 } else {
                     self.web.loadHTMLString(
-                        "<body style='font-family:sans-serif;padding:40px'>" +
-                        "<h2>No pude arrancar el medidor</h2>" +
-                        "<p>Pulsa ⌘R para reintentar. Si sigue igual, vuelve a descargar la app.</p></body>", baseURL: nil)
+                        "<html lang='\(tr("es", "en"))'><body style='font-family:sans-serif;padding:40px'>" +
+                        "<h2>" + tr("No pude arrancar el medidor", "Couldn’t start the meter") + "</h2>" +
+                        "<p>" + tr("Pulsa ⌘R para reintentar. Si sigue igual, vuelve a descargar la app.",
+                                   "Press ⌘R to try again. If it still doesn’t work, download the app again.") +
+                        "</p></body></html>", baseURL: nil)
                 }
             }
         }
@@ -141,17 +157,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         main.addItem(appItem)
         let appMenu = NSMenu()
         appItem.submenu = appMenu
-        let acerca = NSMenuItem(title: "Acerca de Alinea", action: #selector(acercaDe), keyEquivalent: "")
+        let acerca = NSMenuItem(title: tr("Acerca de Alinea", "About Alinea"), action: #selector(acercaDe), keyEquivalent: "")
         acerca.target = self
         appMenu.addItem(acerca)
         appMenu.addItem(NSMenuItem.separator())
-        let r = NSMenuItem(title: "Reiniciar medidor", action: #selector(restartMeter), keyEquivalent: "r")
+        let r = NSMenuItem(title: tr("Reiniciar medidor", "Restart meter"), action: #selector(restartMeter), keyEquivalent: "r")
         r.target = self
         appMenu.addItem(r)
         appMenu.addItem(NSMenuItem.separator())
-        appMenu.addItem(withTitle: "Ocultar Alinea", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: tr("Ocultar Alinea", "Hide Alinea"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(NSMenuItem.separator())
-        appMenu.addItem(withTitle: "Salir de Alinea", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: tr("Salir de Alinea", "Quit Alinea"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         NSApp.mainMenu = main
     }
 
@@ -167,9 +183,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         server?.terminate()
         killStaleServer()
         startServer()
-        web.loadHTMLString("<body style='background:#0b1220;color:#cbd5e1;font-family:-apple-system,sans-serif;" +
+        web.loadHTMLString("<html lang='\(tr("es", "en"))'><body style='background:#0b1220;color:#cbd5e1;font-family:-apple-system,sans-serif;" +
             "display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-size:18px'>" +
-            "↻ Reiniciando el medidor…</body>", baseURL: nil)
+            "↻ " + tr("Reiniciando el medidor…", "Restarting the meter…") + "</body></html>", baseURL: nil)
         loadWhenReady(attempts: 0)
     }
 

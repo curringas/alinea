@@ -214,3 +214,9 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   equipos de una marca desconocida. Desde la 0.2.19 el resumen dice cuántos equipos con panel web
   respondieron y cuántas direcciones se probaron, y si no responde ninguno la búsqueda se repite
   una vez a los 3 segundos.
+- **Traducciones dentro del código:** el inglés se mete sustituyendo frases en el código de las
+  páginas, así que una comilla recta en una traducción («don't») rompe el JavaScript, y una clave
+  corta («voz», «Iniciar») puede cambiar un nombre de variable. Se usan ’ “ ”, las claves cortas
+  llevan sus comillas o etiqueta, y `probar.sh` comprueba el JavaScript de las páginas en inglés.
+- **La ventana del Mac (WKWebView) solo manda el primer idioma del sistema** en `Accept-Language`
+  (con «francés, español» manda `fr-FR,fr`): no se puede contar con el segundo idioma de la lista.

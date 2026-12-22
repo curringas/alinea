@@ -12,10 +12,14 @@
 		5A8391B1410D1EFE95C44B11 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6F1125C7C5163B62404F6737 /* PrivacyInfo.xcprivacy */; };
 		7318BB57207E510FE79E53AB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1CEA53C02CCADC929610508D /* Assets.xcassets */; };
 		A455D35406770830E74E7F58 /* Nucleo.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = C36164C195C42A1D5151F486 /* Nucleo.xcframework */; };
+		A9F7381E2C5776D849DD324F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 10232FFB46AB360EBF091F08 /* InfoPlist.xcstrings */; };
 		C2A959949DDAD72E3AFFA0AC /* Plataforma.swift in Sources */ = {isa = PBXBuildFile; fileRef = 435E65C93C9AA91BAFF87B0F /* Plataforma.swift */; };
+		F744537854C06F2C50589FC0 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0DE012B63128B0B16C1CD73E /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0DE012B63128B0B16C1CD73E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		10232FFB46AB360EBF091F08 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		1CEA53C02CCADC929610508D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2E1E7558E5285DB401FEEAB1 /* Alinea.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Alinea.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		435E65C93C9AA91BAFF87B0F /* Plataforma.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plataforma.swift; sourceTree = "<group>"; };
@@ -44,6 +48,8 @@
 				D16AF597D100646F52DE441F /* AlineaApp.swift */,
 				1CEA53C02CCADC929610508D /* Assets.xcassets */,
 				62068110153B8CFFC5B18CD8 /* Info.plist */,
+				10232FFB46AB360EBF091F08 /* InfoPlist.xcstrings */,
+				0DE012B63128B0B16C1CD73E /* Localizable.xcstrings */,
 				435E65C93C9AA91BAFF87B0F /* Plataforma.swift */,
 				6F1125C7C5163B62404F6737 /* PrivacyInfo.xcprivacy */,
 				BEEEEB2CDAD7700F6C21ACCE /* VistaWeb.swift */,
@@ -119,6 +125,7 @@
 			knownRegions = (
 				Base,
 				en,
+				es,
 			);
 			mainGroup = 977C47A6DE8529732327FCCD;
 			minimizedProjectReferenceProxies = 1;
@@ -138,6 +145,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				7318BB57207E510FE79E53AB /* Assets.xcassets in Resources */,
+				A9F7381E2C5776D849DD324F /* InfoPlist.xcstrings in Resources */,
+				F744537854C06F2C50589FC0 /* Localizable.xcstrings in Resources */,
 				5A8391B1410D1EFE95C44B11 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -213,7 +222,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 0.2.18;
+				MARKETING_VERSION = 0.2.19;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -274,7 +283,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 0.2.18;
+				MARKETING_VERSION = 0.2.19;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

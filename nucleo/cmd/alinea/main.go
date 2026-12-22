@@ -143,8 +143,13 @@ func main() {
 // avisoConsola explica en la ventana negra de Windows cómo cerrar la app.
 func avisoConsola() {
 	if runtime.GOOS == "windows" {
-		fmt.Println("Alinea está funcionando en tu navegador.")
-		fmt.Println("Para cerrarla, cierra esta ventana.")
+		if sistema.IdiomaSistema() == "es" {
+			fmt.Println("Alinea está funcionando en tu navegador.")
+			fmt.Println("Para cerrarla, cierra esta ventana.")
+		} else {
+			fmt.Println("Alinea is running in your browser.")
+			fmt.Println("To close it, close this window.")
+		}
 	}
 }
 

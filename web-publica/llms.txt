@@ -1,6 +1,6 @@
 # Alinea
 
-> Alinea es una app gratuita y de código abierto (GPL-3.0) para alinear enlaces inalámbricos punto a punto de cualquier marca guiándose por el sonido. Encuentra las antenas en la red local, lee la señal en dBm de la antena que mide y el móvil pita más rápido y más agudo cuanto mejor es la señal. Para Windows 10/11 y macOS 13 o posterior, y app del móvil que funciona sin ordenador: iPhone (App Store: https://apps.apple.com/app/id6849973914) y Android (beta, APK; pronto en Google Play). Interfaz en español. Versión __VERSION__ (beta), actualizada el __FECHA__.
+> Alinea es una app gratuita y de código abierto (GPL-3.0) para alinear enlaces inalámbricos punto a punto de cualquier marca guiándose por el sonido. Encuentra las antenas en la red local, lee la señal en dBm de la antena que mide y el móvil pita más rápido y más agudo cuanto mejor es la señal. Para Windows 10/11 y macOS 13 o posterior, y app del móvil que funciona sin ordenador: iPhone (App Store: https://apps.apple.com/app/id6849973914) y Android (beta, APK; pronto en Google Play). Interfaz en español e inglés (web en inglés: https://alinea.palabrea.com/en/). Versión __VERSION__ (beta), actualizada el __FECHA__.
 
 ## Datos clave
 
@@ -37,7 +37,38 @@ Si una antena no está en la lista, la app tiene «Ayúdanos a añadir tu antena
 - [Código fuente en GitHub](https://github.com/curringas/alinea)
 - [Privacidad](https://alinea.palabrea.com/#privacidad): envía informes técnicos (sin contraseñas ni direcciones IP) y un aviso de uso anónimo al día, desactivables.
 - [Contacto y soporte](https://alinea.palabrea.com/#ayuda)
+- [Web en inglés](https://alinea.palabrea.com/en/)
 
 ## In English
 
-Alinea is a free, open-source (GPL-3.0) desktop app for Windows and macOS that helps beginners align point-to-point wireless links of any brand by sound: it discovers the antennas on the local network, reads the signal level (dBm) and a phone beeps faster as the signal improves. Supports Ubiquiti airOS, MikroTik RouterOS, TP-Link Pharos, Cambium ePMP, EnGenius, LigoWave, Mimosa and Todaair. The user interface is in Spanish.
+Alinea is a free, open-source (GPL-3.0) app that helps beginners align point-to-point wireless links of any brand by sound. It finds the antennas on the local network, reads the signal level (dBm) of the measuring antenna, and a phone beeps faster and higher as the signal gets better. For Windows 10/11 and macOS 13 or later, plus a phone app that works without a computer: iPhone (App Store: https://apps.apple.com/app/id6849973914) and Android (beta, APK; coming soon to Google Play). Interface in English and Spanish. Version __VERSION__ (beta), updated __FECHA__. English website: https://alinea.palabrea.com/en/
+
+### Key facts
+
+- What it's for: aligning (aiming) two outdoor Wi-Fi antennas that form a point-to-point link, for example to bring internet to another house, a workshop or a cabin.
+- Who it's for: people aligning a link for the first time (no technical knowledge needed), and installers too.
+- How it works: 1) open the app on a computer connected to the antennas' network; it finds them on its own; 2) scan a QR code with your phone, which becomes the meter; 3) move the antenna while listening to the beeps (with headphones, without looking at the screen). It remembers the best value and warns you if the link drops. The phone needs Wi-Fi where you align; if the Wi-Fi doesn't reach the mast, leave the phone below and climb up with Bluetooth headphones.
+- Phone only (iPhone or Android app): the phone finds the antennas, measures and beeps on its own; it has to be on the antennas' network (their Wi-Fi or a USB to Ethernet adapter). It includes a demo antenna to try it without hardware.
+- Signal scale: -63 dBm or higher, excellent; -64 to -68, good; -69 to -72, fair; below -72, weak.
+- No internet needed to measure: the computer and the phone just need to be on the same network as the antennas (the computer can create a Wi-Fi hotspot if there isn't one).
+- It doesn't change the antennas' settings: it only reads the signal, using the username and password the user enters.
+- Price: free, no ads, nonprofit.
+- Tested with real antennas: __PROBADAS__.
+- Difference from manufacturers' apps (such as Ubiquiti's UISP Mobile): those only work with their own brand; Alinea works with many brands and is made for beginners.
+- Difference from Ubiquiti's airLink: airLink plans the link on a map; Alinea aims the antennas in the field.
+- Not for 4G/5G, satellite (Starlink) or TV antennas.
+
+### Compatible antennas
+
+__MARCAS_EN__
+
+If an antenna isn't on the list, the app has "Help us add your antenna", which records how its web panel works (without passwords) so it can be added.
+
+### Links
+
+- [Website and downloads](https://alinea.palabrea.com/en/#descargas): Windows installer, Mac app and Windows portable version.
+- [First-time setup](https://alinea.palabrea.com/en/#primera)
+- [FAQ](https://alinea.palabrea.com/en/#preguntas)
+- [Privacy](https://alinea.palabrea.com/en/#privacidad): sends technical reports (no passwords or IP addresses) and one anonymous usage ping a day; both can be turned off.
+- [Contact and support](https://alinea.palabrea.com/en/#ayuda)
+- [Source code on GitHub](https://github.com/curringas/alinea)

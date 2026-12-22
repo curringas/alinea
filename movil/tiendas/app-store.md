@@ -93,16 +93,16 @@ orden: `imagenes/iphone-1-medidor.png`, `iphone-2-enlace.png`, `iphone-3-mejor.p
 | Inicio de sesión necesario | No |
 | Contacto | Nombre y teléfono del colaborador; correo `alinea@palabrea.com` |
 
-**Notas para la revisión** (en inglés, que es lo que leen):
+**Notas para la revisión** (en inglés, que es lo que leen; las mismas que en [`app-store.en.md`](app-store.en.md)):
 
 ```
 Alinea helps people align point-to-point wireless antenna links (e.g. Ubiquiti, MikroTik, TP-Link CPEs) by sound: it reads the antenna's signal level over the local network and beeps faster as the signal improves, so the user can align the antenna on a mast without looking at the screen.
 
 No account is needed. The app scans the iPhone's local network for the user's own antennas (that is why it asks for Local Network access) and only reads the signal level with the antenna's factory password or the one the user types in. It never changes the antenna's configuration.
 
-Without antennas on your network, the app shows "No he encontrado ninguna antena" (no antenna found). To try it, tap "Probar con una antena de demostración" at the bottom of that screen: it opens the meter with a simulated signal (beeps, best value, graph). Tap "Empezar a medir" to start.
+Without antennas on your network, the app shows "I couldn't find any antennas". To try it, tap "Try it with a demo antenna" at the bottom of that screen: it opens the meter with a simulated signal (beeps, best value, graph). Tap "Start measuring" to start.
 
-The interface is in Spanish. The app is free, open source (GPL-3.0 with an additional permission for app stores: https://github.com/curringas/alinea/blob/main/PERMISO-TIENDAS.md) and has no ads or tracking.
+The interface is in English or Spanish, following the device language (it can be switched at the bottom of the main screen). The app is free, open source (GPL-3.0 with an additional permission for app stores: https://github.com/curringas/alinea/blob/main/PERMISO-TIENDAS.md) and has no ads or tracking.
 ```
 
 ## Privacidad de la app (App Store Connect › Privacidad de la app)

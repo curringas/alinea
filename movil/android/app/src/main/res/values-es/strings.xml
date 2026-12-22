@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la app en español. Los de reserva (inglés) están en values/strings.xml. -->
+<resources>
+    <string name="cerrar">Cerrar</string>
+    <string name="panel">Panel de la antena</string>
+    <string name="arrancando">Abriendo Alinea…</string>
+    <string name="error_arranque">Alinea no ha podido arrancar. Ciérrala y vuelve a abrirla.</string>
+    <string name="https_navegador">Este panel usa una conexión segura que solo se puede abrir en el navegador del móvil.</string>
+</resources>

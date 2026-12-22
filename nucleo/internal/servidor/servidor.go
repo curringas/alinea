@@ -21,6 +21,7 @@ import (
 	"alinea/internal/actualizacion"
 	"alinea/internal/catalogo"
 	"alinea/internal/descubrimiento"
+	"alinea/internal/idioma"
 	"alinea/internal/informe"
 	"alinea/internal/lectura"
 	"alinea/internal/recetas"
@@ -64,7 +65,7 @@ type Instalador interface {
 type Servidor struct {
 	cfg      Config
 	medidor  *lectura.Medidor
-	medir    *template.Template
+	medir    map[string]*template.Template // por idioma
 	registro *informe.Registro
 	movilMu  sync.Mutex
 	movilVis time.Time // última vez que el móvil pidió la señal
@@ -95,16 +96,24 @@ func Nuevo(cfg Config) (*Servidor, error) {
 			return descubrimiento.RolConCredenciales(ctx, r, ip, guardada)
 		}
 	}
-	t, err := template.ParseFS(web.Archivos, "medir.html")
+	fuente, err := web.Archivos.ReadFile("medir.html")
 	if err != nil {
 		return nil, err
+	}
+	medir := map[string]*template.Template{}
+	for _, l := range []string{idioma.ES, idioma.EN} {
+		t, err := template.New("medir.html").Parse(string(idioma.Pagina(l, "medir.html", fuente)))
+		if err != nil {
+			return nil, err
+		}
+		medir[l] = t
 	}
 	if cfg.URLInformes == "" {
 		cfg.URLInformes = informe.URLPorDefecto
 	}
 	reg := informe.NuevoRegistro(60)
 	recetas.Observador = reg.Añadir
-	return &Servidor{cfg: cfg, medidor: lectura.Nuevo(), medir: t, registro: reg,
+	return &Servidor{cfg: cfg, medidor: lectura.Nuevo(), medir: medir, registro: reg,
 		captura: informe.NuevaCaptura(), enviador: informe.NuevoEnviador(cfg.URLInformes)}, nil
 }
 
@@ -178,8 +187,54 @@ func cabeceras(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Add("Vary", "Accept-Language, Cookie")
+		if idioma.Detectar(r) == idioma.EN { // los mensajes del núcleo en las respuestas JSON, en inglés
+			t := &traductor{ResponseWriter: w, code: http.StatusOK}
+			h.ServeHTTP(t, r)
+			t.terminar()
+			return
+		}
 		h.ServeHTTP(w, r)
 	})
+}
+
+// traductor guarda las respuestas JSON para traducir sus mensajes antes de enviarlas; el resto
+// (páginas, que ya se sirven traducidas, imágenes, fuentes) pasa sin tocar.
+type traductor struct {
+	http.ResponseWriter
+	code     int
+	decidido bool
+	json     bool
+	buf      bytes.Buffer
+}
+
+func (t *traductor) decidir() {
+	if !t.decidido {
+		t.decidido = true
+		t.json = strings.HasPrefix(t.Header().Get("Content-Type"), "application/json")
+		if !t.json {
+			t.ResponseWriter.WriteHeader(t.code)
+		}
+	}
+}
+
+func (t *traductor) WriteHeader(code int) { t.code = code; t.decidir() }
+
+func (t *traductor) Write(b []byte) (int, error) {
+	t.decidir()
+	if t.json {
+		return t.buf.Write(b)
+	}
+	return t.ResponseWriter.Write(b)
+}
+
+func (t *traductor) terminar() {
+	t.decidir()
+	if t.json {
+		t.Header().Del("Content-Length")
+		t.ResponseWriter.WriteHeader(t.code)
+		_, _ = t.ResponseWriter.Write(idioma.Mensajes(idioma.EN, t.buf.Bytes()))
+	}
 }
 
 func (s *Servidor) json(w http.ResponseWriter, v any, code int) {
@@ -198,6 +253,9 @@ func (s *Servidor) archivo(nombre, tipo string) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", tipo)
+		if strings.HasSuffix(nombre, ".html") || strings.HasSuffix(nombre, ".js") {
+			b = idioma.Pagina(idioma.Detectar(r), nombre, b)
+		}
 		if nombre == "icono.svg" || nombre == "qrcode.min.js" || strings.HasPrefix(nombre, "fuentes/") { // no cambian entre versiones
 			w.Header().Set("Cache-Control", "max-age=3600")
 		} // el resto (páginas y scripts de la app) se revalida siempre: no-store del middleware
@@ -544,14 +602,18 @@ type datosMedir struct {
 
 // plataforma dice a las páginas dónde se están viendo: en la app del móvil (un solo aparato) o
 // con un ordenador. Va antes que el resto de scripts para que las páginas ajusten sus textos.
-func (s *Servidor) plataforma(w http.ResponseWriter, _ *http.Request) {
-	b, _ := json.Marshal(map[string]any{"movil": s.cfg.SoloMovil, "sistema": s.cfg.Sistema.Nombre()})
+func (s *Servidor) plataforma(w http.ResponseWriter, r *http.Request) {
+	lang := idioma.Detectar(r)
+	voz := map[string]string{idioma.ES: "es-ES", idioma.EN: "en-US"}[lang]
+	b, _ := json.Marshal(map[string]any{"movil": s.cfg.SoloMovil, "sistema": s.cfg.Sistema.Nombre(), "idioma": lang, "voz": voz})
 	w.Header().Set("Content-Type", "application/javascript")
 	_, _ = w.Write([]byte("window.ALINEA=" + string(b) + ";\n" +
 		// App de Android: sus mensajes (abrir enlaces, reiniciar) van por el objeto AlineaAndroid.
 		"if(window.AlineaAndroid&&!window.alineaApp)window.alineaApp=function(m){window.AlineaAndroid.mensaje(String(m));};\n" +
 		// Su WebView no trae síntesis de voz: se imita la parte que usa el medidor con la voz del sistema.
-		"if(window.AlineaAndroid&&!window.speechSynthesis){window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang='es-ES';this.rate=1;};" +
+		// La app de Android habla en el idioma de la interfaz (idioma() puede faltar en versiones antiguas).
+		"if(window.AlineaAndroid&&window.AlineaAndroid.idioma)window.AlineaAndroid.idioma(window.ALINEA.idioma);\n" +
+		"if(window.AlineaAndroid&&!window.speechSynthesis){window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang=window.ALINEA.voz;this.rate=1;};" +
 		"window.speechSynthesis={speak:function(u){window.AlineaAndroid.hablar(String(u.text),+u.rate||1);},cancel:function(){window.AlineaAndroid.callar();}};}\n"))
 }
 
@@ -561,35 +623,37 @@ func (s *Servidor) paginaMedir(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	e := s.estadoRed()
+	lang := idioma.Detectar(r)
+	T := func(s string) string { return idioma.T(lang, s) }
 	ssid := ""
 	if e.SSID != nil {
 		ssid = *e.SSID
 	}
-	conn := map[string]string{"cable": "por cable", "wifi": "por Wi-Fi"}[e.Kind]
-	redtxt := "tu red"
+	conn := map[string]string{"cable": T("por cable"), "wifi": T("por Wi-Fi")}[e.Kind]
+	redtxt := T("tu red")
 	if ssid != "" {
-		redtxt = "la red <b>“" + html.EscapeString(ssid) + "”</b>"
+		redtxt = fmt.Sprintf(T("la red %s"), "<b>“"+html.EscapeString(ssid)+"”</b>")
 	}
-	sit := fmt.Sprintf("Tu ordenador está conectado %s a %s (<b>%s</b>).", conn, redtxt, html.EscapeString(e.Lan))
+	sit := fmt.Sprintf(T("Tu ordenador está conectado %s a %s (%s)."), conn, redtxt, "<b>"+html.EscapeString(e.Lan)+"</b>")
 	if conn == "" {
-		sit = fmt.Sprintf("Tu ordenador está conectado a %s (<b>%s</b>).", redtxt, html.EscapeString(e.Lan))
+		sit = fmt.Sprintf(T("Tu ordenador está conectado a %s (%s)."), redtxt, "<b>"+html.EscapeString(e.Lan)+"</b>")
 	}
 	if e.Sharing {
-		sit += " &nbsp;·&nbsp; Además está <b>compartiendo su propia Wi-Fi</b>."
+		sit += " &nbsp;·&nbsp; " + T("Además está <b>compartiendo su propia Wi-Fi</b>.")
 	} else if s.cfg.Sistema.Nombre() == "mac" {
-		sit += " &nbsp;·&nbsp; No está compartiendo ninguna Wi-Fi propia."
+		sit += " &nbsp;·&nbsp; " + T("No está compartiendo ninguna Wi-Fi propia.")
 	}
-	reda := "la Wi-Fi de tu router (la misma red del ordenador)"
+	reda := T("la Wi-Fi de tu router (la misma red del ordenador)")
 	if ssid != "" {
-		reda = "la Wi-Fi “" + ssid + "”"
+		reda = fmt.Sprintf(T("la Wi-Fi %s"), "“"+ssid+"”")
 	}
-	optb := "Para sitios sin Wi-Fi. Te digo cómo activarla."
+	optb := T("Para sitios sin Wi-Fi. Te digo cómo activarla.")
 	if e.Sharing {
-		optb = "Tu ordenador ya la comparte: entra en esa red."
+		optb = T("Tu ordenador ya la comparte: entra en esa red.")
 	}
 	d := datosMedir{
 		Sit:     template.HTML(sit), //nolint:gosec // construido arriba con valores escapados
-		OptaSub: template.HTML(html.EscapeString("El móvil debe entrar en " + reda + ". Suele llegar más lejos.")),
+		OptaSub: template.HTML(html.EscapeString(fmt.Sprintf(T("El móvil debe entrar en %s. Suele llegar más lejos."), reda))),
 		OptbSub: template.HTML(html.EscapeString(optb)),
 		LanURL:  fmt.Sprintf("http://%s:%d/movil", e.Lan, s.cfg.Puerto),
 		HotURL:  fmt.Sprintf("http://%s:%d/movil", e.Hot, s.cfg.Puerto),
@@ -598,7 +662,7 @@ func (s *Servidor) paginaMedir(w http.ResponseWriter, r *http.Request) {
 		ST0: map[string]any{"lan": e.Lan, "kind": e.Kind, "sharing": e.Sharing},
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := s.medir.Execute(w, d); err != nil {
+	if err := s.medir[lang].Execute(w, d); err != nil {
 		log.Printf("plantilla medir: %v", err)
 	}
 }

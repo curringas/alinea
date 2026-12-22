@@ -25,6 +25,14 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$DIR/Info.plist" "$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $VERSION" "$APP/Contents/Info.plist"
 cp "$DIR/icono.svg" "$DIR/app.icns" "$DIR/icon_1024.png" "$APP/Contents/Resources/"
+# Textos de los permisos en inglés y en español (Info.plist trae los españoles por si acaso). Las
+# carpetas ca, gl y eu llevan los españoles: así esos sistemas ven la ventana en español y la
+# interfaz recibe su idioma (regla de docs/TRADUCCION.md).
+for L in en es ca gl eu; do
+  mkdir -p "$APP/Contents/Resources/$L.lproj"
+  ORIGEN=es; [ "$L" = en ] && ORIGEN=en
+  cp "$DIR/$ORIGEN.lproj/InfoPlist.strings" "$APP/Contents/Resources/$L.lproj/"
+done
 cp "$OUT/nucleo/alinea-nucleo" "$APP/Contents/MacOS/alinea-nucleo"
 # Ventana universal (Apple Silicon e Intel) desde macOS 13, el mínimo del núcleo Go. Sin -target,
 # swiftc compila solo para este Mac y su versión de macOS, y la app no abre en Macs más antiguos.

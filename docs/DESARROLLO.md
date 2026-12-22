@@ -12,7 +12,7 @@ cómo se publica, versiones y certificados: **`docs/OPERACION.md`**.
   `cmd/alinea-catalogo` (validar/firmar catálogo), `internal/` (`recetas` intérprete y transporte
   HTTP tolerante, `catalogo` embebido + actualización firmada, `descubrimiento`, `lectura`,
   `sistema` por plataforma, `servidor`, `informe` = informes limpios + proxy de captura en el
-  puerto 8102, `actualizacion` aviso de versión nueva y actualizar con un clic), `web/` (páginas
+  puerto 8102, `idioma` = traducción al inglés ([`TRADUCCION.md`](TRADUCCION.md)), `actualizacion` aviso de versión nueva y actualizar con un clic), `web/` (páginas
   embebidas; aspecto común en `estilo.css`, iconos propios en `iconos.svg`, fuentes Barlow en
   `fuentes/` con su licencia OFL: todo va dentro del núcleo y funciona sin internet), `windows/` (icono, manifiesto, información de versión e instalador NSIS).
   Pruebas: `./nucleo/probar.sh`.

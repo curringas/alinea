@@ -204,7 +204,8 @@ Qué hace `scripts/publicar-web.sh`:
 
 1. Pruebas del núcleo y del catálogo (`nucleo/probar.sh`).
 2. Copia `web-publica/` a `build/web-publica`, firma el catálogo y rellena la web
-   (`scripts/preparar-web.py`: tabla de marcas y versión en el HTML, `llms.txt`, `sitemap.xml`).
+   (`scripts/preparar-web.py`: tabla de marcas y versión en el HTML —`index.html` y la versión inglesa
+   `en/index.html`—, `llms.txt`, `sitemap.xml`).
 3. Con `--descargas`: construye la app del Mac y Windows (`mac/construir.sh`), o toma Windows de
    GitHub con `--windows-github`; empaqueta, genera y firma `actualizacion.json`, y `version.json`.
    Sin `--descargas` deja en el servidor las descargas que ya había.
@@ -289,7 +290,14 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 - Datos estructurados JSON-LD: `SoftwareApplication`, `WebSite` y `FAQPage`. **Las preguntas del
   JSON-LD tienen que coincidir con la sección visible «Preguntas frecuentes».**
 - La tabla de marcas y la versión se escriben en el HTML al publicar (sin depender de JavaScript).
-- `llms.txt`: resumen para agentes de IA (con la lista de marcas, generada). `robots.txt` deja pasar a
+- **Inglés:** `web-publica/en/index.html` (https://alinea.palabrea.com/en/), traducción de la española con
+  los mismos `id` (la app enlaza `/en/#descargas` y `/en/#ayuda`) y rutas absolutas (`/descargas/`, `/api/`).
+  `hreflang` es/en/x-default (→ español) en las dos y en `sitemap.xml`; enlace «English» / «Español» en
+  la cabecera y el pie. **Al cambiar un texto de la española, cambiar también la inglesa** (mismas
+  preguntas en su JSON-LD). Su formulario manda `idioma=en` y `api/` responde los errores en inglés
+  (`ERRORES_EN` en `comun.php`); los correos al autor siguen en español. Insignia `app-store-en.svg`.
+- `llms.txt`: resumen para agentes de IA (con la lista de marcas, generada), en español y, debajo, en
+  inglés (un solo archivo en la raíz, como pide la convención). `robots.txt` deja pasar a
   todos, incluidos los rastreadores de IA, y apunta a `sitemap.xml`.
 - Alta en **Google Search Console** y **Bing Webmaster Tools** (2026-12-19), con el mapa del sitio
   enviado. IndexNow avisa a Bing en cada publicación.
@@ -319,7 +327,7 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 12. Pendiente
 
-Estado al 2026-12-20 (versión publicada: 0.2.18). Lo del producto (requisitos y fases) está en
+Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y fases) está en
 `ESPECIFICACIONES.md`; aquí, lo operativo.
 
 **Probar (lo tiene que hacer alguien con el equipo):**
@@ -348,13 +356,19 @@ Estado al 2026-12-20 (versión publicada: 0.2.18). Lo del producto (requisitos y
   el tono nuevo, el aviso «se ha cortado el enlace» al mover la antena, el interruptor de silencio del
   iPhone, el adaptador USB a cable de red, una WiFi sin internet (Android), el panel de la antena y
   «Ayúdanos a añadir tu antena» dentro de la app.
+- **Inglés (0.2.19):** comprobado en el navegador (pantallas del ordenador y del móvil, demostración,
+  `/medir`) y con las pruebas (`TestSinRestosDeEspañol`, JavaScript traducido). Falta verlo en equipos
+  reales en inglés: la voz en inglés en Android y iPhone, que el iPhone en inglés reciba la interfaz en
+  inglés, el instalador de Windows en inglés y la ventana del Mac con el sistema en inglés.
 - **Receta Todaair con `iw` (catálogo v4):** confirmada con el Mac; falta verla en firmwares Gargoyle
   sin `iw` (usa `update_strength.sh` de respaldo).
 
 **Esperando a terceros:**
 - **App Store:** 0.2.18 **aprobada y publicada** (2026-12-21, «Ready for Distribution»):
   https://apps.apple.com/es/app/alinea-alinear-antenas/id6849973914. Sin China continental (pide
-  evaluación de seguridad y declaración AIGC: si aparece marcada en Disponibilidad, quitarla). En la web
+  evaluación de seguridad y declaración AIGC: si aparece marcada en Disponibilidad, quitarla). Con la
+  0.2.19, añadir el idioma inglés (en-US) de la ficha con `movil/tiendas/app-store.en.md` (las capturas en
+  español valen hasta tener las inglesas). En la web
   (2026-12-22): insignia «Consíguelo en el App Store» (`web-publica/app-store.svg`, la oficial con la
   primera línea en español) junto a las descargas y en la pregunta del móvil. GitHub ya sube las compilaciones de iPhone
   (secretos `ASC_*` puestos; primera subida, la ejecución 11 del flujo «Móvil»). Antes de abril de
@@ -375,7 +389,6 @@ Estado al 2026-12-20 (versión publicada: 0.2.18). Lo del producto (requisitos y
 - **Modelo comercial** (Q3 de las especificaciones): con la GPL, lo que se cobre tendría que ser un
   servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del programa; y
   la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.
-- **Página en inglés:** cuando la app esté traducida (R11).
 - **Google Play:** confirmar si la cuenta del colaborador es personal anterior al 13‑11‑2023 u
   organización (si no, hacen falta 12 testers durante 14 días) y que nos dé acceso en Play Console.
 

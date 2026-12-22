@@ -157,7 +157,7 @@ Lecciones del prototipo (no repetir errores): ver `docs/LECCIONES.md`.
 **R8. Activar la Wi‑Fi del ordenador con un botón** (historia 6): en Windows (`netsh`/API de Mobile Hotspot) y, si macOS lo permite, en Mac; si no, guía paso a paso con comprobación automática (ya existe la comprobación).
 **R9. Mensajes de error accionables** (historia 7): catálogo de errores conocidos (cable sin enlace, Compartir Internet al revés, permiso de Red local denegado, contraseña incorrecta, AP en vez de estación) con detección y solución en pantalla.
 **R10. Página del móvil segura**: token aleatorio en la URL del QR; opcionalmente https local para permitir Wake Lock.
-**R11. Idiomas**: español e inglés.
+**R11. Idiomas**: español e inglés. *Hecho en 0.2.19 (2026-12-22):* toda la app (pantallas, voz, Mac, instalador de Windows, apps del móvil), la web (`/en/`) y las fichas de las tiendas; cómo funciona y glosario en [`TRADUCCION.md`](TRADUCCION.md).
 
 ### P2 — Futuro (diseñar sin cerrarles la puerta)
 

@@ -1,5 +1,7 @@
 # Alinea
 
+[English version](README.en.md)
+
 [![Pruebas](https://github.com/curringas/alinea/actions/workflows/pruebas.yml/badge.svg)](https://github.com/curringas/alinea/actions/workflows/pruebas.yml)
 [![Última versión](https://img.shields.io/github/v/release/curringas/alinea?include_prereleases&label=versi%C3%B3n)](https://github.com/curringas/alinea/releases/latest)
 [![Licencia GPL-3.0](https://img.shields.io/github/license/curringas/alinea?label=licencia)](LICENSE)
@@ -44,7 +46,8 @@ Cuando hay una versión nueva, la app avisa y se actualiza con el botón **«Act
    mejor apuntas**. El móvil tiene que seguir en la WiFi mientras alineas: si no llega hasta el
    mástil, déjalo abajo y sube con auriculares Bluetooth.
 
-O **solo con el móvil**: la app de Android (beta, en la web) busca, mide y pita sin ordenador.
+O **solo con el móvil**: la app de iPhone ([en la App Store](https://apps.apple.com/app/id6849973914))
+o la de Android (beta, en la web) busca, mide y pita sin ordenador.
 
 ## Antenas compatibles
 

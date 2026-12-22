@@ -10,7 +10,29 @@ const MAX_POR_HUELLA_DIA = 5;   // informes escritos por una persona (app o web)
 const MAX_AUTO_HUELLA_DIA = 10; // informes automáticos de la app: cupo aparte, no gastan el anterior
 const MAX_TOTAL_HORA = 60;
 
+// Idioma de las respuestas: 'en' si el formulario (o la app) manda idioma=en; si no, español.
+// Solo cambia los mensajes que ve quien envía; los correos y registros para el autor siguen en español.
+function idioma(?string $nuevo = null): string {
+    static $i = 'es';
+    if ($nuevo !== null) { $i = $nuevo === 'en' ? 'en' : 'es'; }
+    return $i;
+}
+
+const ERRORES_EN = [
+    'Método no permitido' => 'Method not allowed',
+    'Servidor sin configurar' => 'The server isn’t set up yet',
+    'Datos no válidos' => 'Invalid data',
+    'Espera unos segundos y vuelve a enviarlo.' => 'Wait a few seconds and send it again.',
+    'El formulario ha caducado. Recarga la página y vuelve a enviarlo.' => 'The form has expired. Reload the page and send it again.',
+    'Revisa la respuesta a la pregunta: ¿cuántas antenas tiene un enlace punto a punto?' => 'Check your answer to the question: how many antennas does a point-to-point link have?',
+    'Cuéntanos un poco más (al menos 10 caracteres).' => 'Tell us a bit more (at least 10 characters).',
+    'El mensaje parece publicidad y no se ha enviado.' => 'Your message looks like advertising, so it wasn’t sent.',
+    'Has enviado varios informes hoy. Inténtalo mañana, por favor.' => 'You’ve sent several reports today. Please try again tomorrow.',
+    'Ahora mismo hay muchos envíos. Inténtalo en un rato.' => 'We’re getting a lot of messages right now. Please try again in a little while.',
+];
+
 function responder(array $d, int $codigo = 200): void {
+    if (idioma() === 'en' && isset($d['error'])) { $d['error'] = ERRORES_EN[$d['error']] ?? $d['error']; }
     http_response_code($codigo);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');

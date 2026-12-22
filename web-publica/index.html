@@ -6,6 +6,9 @@
 <title>Alinea: alinear antenas WiFi punto a punto (Ubiquiti, TP-Link)</title>
 <meta name="description" content="App gratis para alinear antenas WiFi punto a punto y llevar internet a otra casa (Ubiquiti, TP-Link, MikroTik…): el móvil pita más rápido cuanto mejor es la señal.">
 <link rel="canonical" href="https://alinea.palabrea.com/">
+<link rel="alternate" hreflang="es" href="https://alinea.palabrea.com/">
+<link rel="alternate" hreflang="en" href="https://alinea.palabrea.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://alinea.palabrea.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#d7f500">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,6 +19,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Alinea">
 <meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://alinea.palabrea.com/">
 <meta property="og:title" content="Alinea: alinea tus antenas punto a punto por el sonido">
 <meta property="og:description" content="App gratuita y de código abierto para alinear enlaces inalámbricos punto a punto de cualquier marca: el móvil pita más rápido cuanto mejor es la señal.">
@@ -133,6 +137,8 @@ header{position:sticky;top:0;z-index:5;background:var(--fluor);border-bottom:var
 header nav{margin-left:auto;display:flex;gap:4px 22px;flex-wrap:wrap;justify-content:flex-end}
 header nav a{font-weight:700;font-size:16px;text-decoration:none;padding:2px 0;border-bottom:2px solid transparent}
 header nav a:hover{background:none;border-bottom-color:var(--tinta)}
+.idioma{margin-left:22px;padding:1px 8px;border:2px solid var(--tinta);border-radius:var(--radio);font-weight:700;font-size:15px;text-decoration:none}
+.idioma:hover{background:var(--papel)}
 
 /* Portada: la valla */
 .valla{background:var(--fluor);border-bottom:var(--costura) solid var(--tinta)}
@@ -263,6 +269,7 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
 }
 @media (max-width:760px){
   header nav{display:none}
+  .idioma{margin-left:auto}
   .barra{padding:0 16px}
   .valla .dentro,main section>.dentro,.franja .dentro,footer .dentro{padding-left:16px;padding-right:16px}
   .btn{min-width:0;width:100%}
@@ -289,6 +296,7 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
   <div class="barra">
     <a class="marca" href="#"><img src="icono.svg" alt="">Alinea</a> <span class="beta">BETA</span>
     <nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#marcas">Antenas compatibles</a><a href="#primera">Instalar</a><a href="#preguntas">Preguntas</a><a href="#ayuda">Contacta</a></nav>
+    <a class="idioma" href="/en/" hreflang="en" lang="en">English</a>
   </div>
 </header>
 
@@ -603,7 +611,7 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
     Alinea · proyecto personal, gratuito y sin ánimo de lucro. No configura tus antenas: solo lee la señal.
     Las contraseñas que escribes se quedan en tu ordenador o tu móvil.<br>
     <a href="#privacidad">Privacidad</a> · <a href="#firma">Política de firma de código</a> ·
-    <a href="https://github.com/curringas/alinea">Código fuente</a>
+    <a href="https://github.com/curringas/alinea">Código fuente</a> · <a href="/en/" hreflang="en" lang="en">English</a>
   </div>
 </footer>
 <script>

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la app en inglés (los de reserva). En español: values-es/strings.xml (mismas claves). -->
 <resources>
-    <string name="app_name">Alinea</string>
-    <string name="cerrar">Cerrar</string>
-    <string name="panel">Panel de la antena</string>
-    <string name="arrancando">Abriendo Alinea…</string>
-    <string name="error_arranque">Alinea no ha podido arrancar. Ciérrala y vuelve a abrirla.</string>
-    <string name="https_navegador">Este panel usa una conexión segura que solo se puede abrir en el navegador del móvil.</string>
+    <string name="app_name" translatable="false">Alinea</string>
+    <string name="cerrar">Close</string>
+    <string name="panel">Antenna settings page</string>
+    <string name="arrancando">Opening Alinea…</string>
+    <string name="error_arranque">Alinea couldn’t start. Close it and open it again.</string>
+    <string name="https_navegador">This page uses a secure connection that can only be opened in your phone’s browser.</string>
 </resources>

@@ -109,6 +109,9 @@
   var WEB='https://alinea.palabrea.com/';
   function abrirWeb(ruta){ var u=WEB+(ruta||''); if(typeof openExt==='function') openExt(u); else window.open(u,'_blank'); }
   window.alineaWeb=abrirWeb;
+  // Idioma: el del aparato; este enlace lo cambia a mano y se recuerda (cookie que lee el núcleo).
+  window.alineaIdioma=function(){ var en=(window.ALINEA&&window.ALINEA.idioma)==='en';
+    document.cookie='alinea_idioma='+(en?'es':'en')+'; path=/; max-age=31536000; SameSite=Lax'; location.reload(); };
   function fechaBonita(f){ try{ var p=f.split('-'); return new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return f||''; } }
   window.alineaAcerca=function(){
     fetch('/version',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){ return {}; }).then(function(v){

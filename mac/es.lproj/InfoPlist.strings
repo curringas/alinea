@@ -1,0 +1,4 @@
+/* Textos de los permisos en español (construir.sh los copia también a ca, gl y eu). */
+"NSLocalNetworkUsageDescription" = "Para buscar tus antenas en la red y leer su señal.";
+"NSLocationUsageDescription" = "Para mostrar el nombre de la red Wi-Fi a la que debes conectar el móvil.";
+"NSLocationWhenInUseUsageDescription" = "Para mostrar el nombre de la red Wi-Fi a la que debes conectar el móvil.";

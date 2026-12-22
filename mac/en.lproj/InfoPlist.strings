@@ -1,0 +1,4 @@
+/* Permission texts in English (for any system language other than es, ca, gl and eu). */
+"NSLocalNetworkUsageDescription" = "To find your antennas on the network and read their signal.";
+"NSLocationUsageDescription" = "To show the name of the Wi-Fi network your phone needs to join.";
+"NSLocationWhenInUseUsageDescription" = "To show the name of the Wi-Fi network your phone needs to join.";

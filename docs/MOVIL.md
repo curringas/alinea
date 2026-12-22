@@ -34,6 +34,28 @@ decisiones: [`disenos/2026-12-19-app-movil-viabilidad.md`](disenos/2026-12-19-ap
 - **Probar la interfaz del móvil en el navegador:** `go run ./cmd/alinea --movil --navegador
   --puerto 8131` (desde `nucleo/`).
 
+## Idiomas (inglés y español)
+
+La interfaz es la del núcleo, que elige el idioma con la regla de [`TRADUCCION.md`](TRADUCCION.md)
+(cabecera `Accept-Language` de la WebView o la cookie `alinea_idioma` del enlace «English» /
+«Español»). Lo nativo de las apps:
+
+- **Android:** textos en `res/values/strings.xml` (inglés, el de reserva) y
+  `res/values-es/strings.xml` (español), con las mismas claves; `values-ca`, `values-gl` y `values-eu` son
+  copias de `values-es` (en esas lenguas la app va en español). La WebView manda los idiomas del
+  móvil en `Accept-Language` (no se cambia). La voz (`TextToSpeech`) empieza en el idioma del móvil
+  con la misma regla y cambia al de la interfaz cuando `/plataforma.js` llama a
+  `AlineaAndroid.idioma("es"|"en")`.
+- **iPhone:** región de desarrollo inglés y localizaciones `en` y `es` (`project.yml`:
+  `developmentLanguage`, `CFBundleLocalizations`). Textos en `Alinea/Localizable.xcstrings` (clave
+  en inglés) y el permiso de Red local en `Alinea/InfoPlist.xcstrings`. La WKWebView manda en
+  `Accept-Language` el idioma con el que se abre la app (inglés o español). Con el iPhone en catalán,
+  gallego o euskera la app se abriría en inglés: entonces `VistaWeb` pone la cookie del idioma en
+  español solo para esa sesión (si no hay ya una elegida a mano).
+- **Fichas de las tiendas en inglés:** [`movil/tiendas/app-store.en.md`](../movil/tiendas/app-store.en.md)
+  y [`google-play.en.md`](../movil/tiendas/google-play.en.md) (traducciones de la ficha principal en
+  español; capturas, las mismas mientras no haya en inglés).
+
 ## Compilar
 
 ```bash
@@ -98,5 +120,5 @@ Ya probado: Android en el emulador (arranca, busca, entra en una Todaair real co
 y la lee) y iPhone en el simulador (busca en la red real y encuentra la Todaair). Falta en móviles de
 verdad: medir y pitar con un enlace activo, la voz, el interruptor de silencio del iPhone, el permiso
 de Red local la primera vez (el primer escaneo puede salir vacío mientras se acepta: «Reintentar»),
-el adaptador USB a cable de red, una WiFi sin internet (Android debe atarse a ella) y el panel de la
+el adaptador USB a cable de red, una WiFi sin internet (Android debe atarse a ella), el inglés (interfaz, voz y permiso) con el móvil en inglés y en catalán, y el panel de la
 antena y «Ayúdanos a añadir tu antena» dentro de la app.

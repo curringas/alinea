@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alinea: align point-to-point WiFi antennas by sound (Ubiquiti, TP-Link)</title>
+<meta name="description" content="Free app to align point-to-point WiFi antennas and bring internet to another building (Ubiquiti, TP-Link, MikroTik…): your phone beeps faster as the signal gets better.">
+<link rel="canonical" href="https://alinea.palabrea.com/en/">
+<link rel="alternate" hreflang="es" href="https://alinea.palabrea.com/">
+<link rel="alternate" hreflang="en" href="https://alinea.palabrea.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://alinea.palabrea.com/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#d7f500">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/icono-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="https://alinea.palabrea.com/llms.txt" title="Summary for AI agents">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alinea">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:url" content="https://alinea.palabrea.com/en/">
+<meta property="og:title" content="Alinea: align your point-to-point antennas by sound">
+<meta property="og:description" content="Free, open-source app to align point-to-point wireless links of any brand: your phone beeps faster as the signal gets better.">
+<meta property="og:image" content="https://alinea.palabrea.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alinea: the meter shows -58 dBm, excellent signal">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://alinea.palabrea.com/en/#app",
+      "name": "Alinea",
+      "alternateName": "Alinea, antenna alignment by sound",
+      "description": "Free, open-source app to align point-to-point wireless links of any brand by sound: it finds the antennas on the local network, reads the signal (dBm) and your phone beeps faster as the signal gets better.",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "Wireless antenna alignment",
+      "operatingSystem": "Windows 10, Windows 11, macOS 13 or later, iOS 16 or later, Android 8 or later",
+      "softwareVersion": "__VERSION__",
+      "dateModified": "__FECHA__",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "url": "https://alinea.palabrea.com/en/",
+      "downloadUrl": "https://alinea.palabrea.com/en/#descargas",
+      "installUrl": "https://alinea.palabrea.com/en/#primera",
+      "codeRepository": "https://github.com/curringas/alinea",
+      "image": "https://alinea.palabrea.com/og.png",
+      "featureList": [
+        "Finds the antennas on the local network and recognizes the brand",
+        "Reads the signal in dBm from the measuring antenna",
+        "Your phone beeps faster and higher as the signal gets better",
+        "Remembers the best value and warns you if the link drops",
+        "Many brands: Ubiquiti airOS, MikroTik RouterOS, TP-Link Pharos, Cambium ePMP, EnGenius, LigoWave, Mimosa, Todaair",
+        "Works without internet, right next to the antenna"
+      ],
+      "keywords": "antenna alignment, align antennas, point-to-point link, outdoor WiFi antenna, aim antenna, dBm signal, Ubiquiti, NanoStation, LiteBeam, MikroTik, TP-Link CPE, WISP"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://alinea.palabrea.com/en/#web",
+      "name": "Alinea",
+      "url": "https://alinea.palabrea.com/en/",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://alinea.palabrea.com/en/#preguntas",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I align a point-to-point antenna with Alinea?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Open Alinea on a computer connected to the antennas’ network: it finds them and tells you which one measures the signal. Scan the QR code with your phone and put on headphones. Loosen the antenna mount and turn the antenna slowly from side to side, then up and down: your phone beeps faster and higher as the signal gets better, and the app remembers the best value. Leave the antenna where it beeps the most and tighten the mount. Your phone has to stay connected to the Wi-Fi while you align: if the Wi-Fi doesn’t reach the mast, leave the phone down below, where it does, and climb up with Bluetooth headphones, which reach a bit farther." } },
+        { "@type": "Question", "name": "What is a good signal for a point-to-point link?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Signal is measured in dBm and it’s a negative number: the closer to 0, the better. Alinea uses this scale: -63 dBm or higher, excellent; -64 to -68, good; -69 to -72, fair; below -72, weak." } },
+        { "@type": "Question", "name": "Which antennas does Alinea work with?",
+          "acceptedAnswer": { "@type": "Answer", "text": "With Ubiquiti airOS (NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet) and Todaair, tested with real antennas, and with MikroTik RouterOS, TP-Link Pharos (CPE210, CPE510…), Cambium ePMP, EnGenius, LigoWave and Mimosa, built in following the manufacturer’s documentation. The full list updates itself in the app." } },
+        { "@type": "Question", "name": "How do I align Ubiquiti point-to-point antennas (LiteBeam, NanoStation…)?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Connect your computer to the antennas’ network and open Alinea: it finds Ubiquiti antennas on its own and reads the airOS signal for you, without opening their web panel or watching the antenna’s lights. Scan the QR code with your phone, loosen the mount and turn the antenna while you listen: the faster it beeps, the better. Ubiquiti is one of the brands tested with real antennas." } },
+        { "@type": "Question", "name": "What about TP-Link (CPE210, CPE510) or MikroTik?",
+          "acceptedAnswer": { "@type": "Answer", "text": "They’re aligned the same way: Alinea logs in to the antenna’s web panel with your username and password and reads the signal. They’re built in following the manufacturer’s documentation, but haven’t been tested with real antennas yet; if something doesn’t work, the app lets you send a report so we can fix it." } },
+        { "@type": "Question", "name": "How do I bring internet to another house or a barn with antennas?",
+          "acceptedAnswer": { "@type": "Answer", "text": "With a point-to-point link: two outdoor Wi-Fi antennas, one at each place, that can see each other with nothing in the way (trees, buildings, hills). One is set up as the access point and the other as the station, and then you have to align them so the signal is good. Alinea helps you with that last step." } },
+        { "@type": "Question", "name": "How do I aim the antenna before aligning it (with Google Maps)?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Find where the other antenna is on Google Maps or Google Earth and pick something you can see in that direction (a building, a tree, a cell tower). Aim the antenna that way by eye and tighten it just enough to hold it in place. That already gets you some signal, and then you fine-tune it with Alinea by listening." } },
+        { "@type": "Question", "name": "How is it different from Ubiquiti’s airLink?",
+          "acceptedAnswer": { "@type": "Answer", "text": "airLink is for planning: it works out on a map whether two points can see each other and what signal to expect. Alinea is for the field: it helps you aim the antennas and actually get that signal. They work well together: if Alinea shows much less signal than airLink calculated, the antenna isn’t aligned well yet or something is in the way." } },
+        { "@type": "Question", "name": "Can I use it to aim the internet antenna my provider installed?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In principle, yes, if it’s an outdoor Wi-Fi antenna (Ubiquiti, TP-Link, MikroTik…) and you have its username and password, although we haven’t tested this case yet. Ask your provider first: some don’t let you move it. If Alinea doesn’t find your antenna or doesn’t read the signal, tap “Send report” in the app so we can look into it and improve it, and write to us through the contact form. It doesn’t work with 4G or 5G antennas, satellite (Starlink) or TV antennas." } },
+        { "@type": "Question", "name": "Do I need internet to use Alinea?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The computer and the phone just need to be on the same network as the antennas. If there’s no Wi-Fi near the antenna, the computer can create one. Internet is only used to download it, update it and, unless you turn it off, send technical reports and the usage ping." } },
+        { "@type": "Question", "name": "Is Alinea free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. It’s free, with no ads, and open source (GPL-3.0 license). It’s a nonprofit project." } },
+        { "@type": "Question", "name": "Does Alinea change my antenna’s settings?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. It only logs in to the antenna’s web panel with your username and password to read the signal. Your passwords stay on your computer or your phone." } },
+        { "@type": "Question", "name": "Can I align with just my phone, without a computer?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes, with the iPhone app (on the App Store) or the Android app (in testing; coming soon to Google Play). The phone finds the antennas, measures and beeps all on its own. It has to be connected to the antennas’ network: your home Wi-Fi or, if it doesn’t reach, a USB to Ethernet adapter plugged into the power adapter (PoE injector). If you don’t have the antenna handy, the app includes a demo antenna so you can try it out." } },
+        { "@type": "Question", "name": "How is it different from the manufacturers’ apps?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Manufacturers’ apps only work with their own brand. Alinea is one app for many brands, made for people aligning a link for the first time: it guides you step by step and lets you align by listening, without looking at the screen." } }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="preload" href="/fuentes/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the Spanish page (index.html): keep both in sync. Mismo mundo que la app («Chaleco de obra»): fondo claro, tinta negra, bordes cosidos y el
+   amarillo flúor solo en el panel de la portada y en lo activo. Fuentes servidas desde esta web. */
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(/fuentes/barlow-500-latin.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(/fuentes/barlow-700-latin.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(/fuentes/barlow-condensed-800-latin.woff2) format("woff2")}
+:root{--tinta:#0d0d0d;--tinta2:#3a3c37;--fondo:#f4f6f2;--papel:#fff;--papel2:#e9ece4;--fluor:#d7f500;--fluor2:#c3df00;
+  --plata:#c8ccd0;--rojo:#d0003c;--rojo-fondo:#ffe3e6;--costura:3px;--radio:4px;
+  --letra:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--rotulo:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--fondo);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:500 18px/1.55 var(--letra);font-variant-numeric:tabular-nums}
+::selection{background:var(--fluor);color:var(--tinta)}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+a{color:var(--tinta);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{background:var(--fluor)}
+b{font-weight:700}
+.ico{width:1.2em;height:1.2em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.salto{position:absolute;left:-9999px}.salto:focus{left:16px;top:16px;z-index:9;background:var(--papel);padding:8px 12px;border:3px solid var(--tinta)}
+
+/* Cabecera */
+header{position:sticky;top:0;z-index:5;background:var(--fluor);border-bottom:var(--costura) solid var(--tinta)}
+.barra{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;min-height:64px;padding:0 24px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 28px/1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase}
+.marca:hover{background:none}
+.marca img{width:40px;height:40px}
+.beta{padding:1px 7px;border:2px solid var(--tinta);border-radius:var(--radio);font:800 14px/1.3 var(--rotulo);letter-spacing:.08em}
+header nav{margin-left:auto;display:flex;gap:4px 22px;flex-wrap:wrap;justify-content:flex-end}
+header nav a{font-weight:700;font-size:16px;text-decoration:none;padding:2px 0;border-bottom:2px solid transparent}
+header nav a:hover{background:none;border-bottom-color:var(--tinta)}
+.idioma{margin-left:22px;padding:1px 8px;border:2px solid var(--tinta);border-radius:var(--radio);font-weight:700;font-size:15px;text-decoration:none}
+.idioma:hover{background:var(--papel)}
+
+/* Portada: la valla */
+.valla{background:var(--fluor);border-bottom:var(--costura) solid var(--tinta)}
+.reflectante{height:18px;border-block:2px solid var(--tinta);background:repeating-linear-gradient(90deg,var(--plata) 0 3px,#eef0f1 3px 8px)}
+.valla .dentro{max-width:1240px;margin:0 auto;padding:40px 24px 44px;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"titulo medidor" "notas medidor";gap:0 48px;align-items:start}
+.valla .titulo{grid-area:titulo}.valla .medidor{grid-area:medidor;margin-top:8px}.valla .notas{grid-area:notas}
+h1{margin:0;font:800 clamp(50px,6.2vw,88px)/.9 var(--rotulo);letter-spacing:.005em;text-transform:uppercase;text-wrap:balance}
+.lead{margin:20px 0 24px;max-width:700px;font-size:21px;line-height:1.5}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:14px;min-width:270px;min-height:78px;padding:12px 22px;border:var(--costura) solid var(--tinta);border-radius:var(--radio);
+  background:var(--tinta);color:var(--fluor);text-decoration:none;font:700 22px/1.15 var(--letra);transition:background-color .15s,color .15s}
+.btn .ico{width:30px;height:30px}
+.btn small{display:block;font-weight:500;font-size:15px;color:inherit;opacity:.9}
+.btn:hover{background:var(--tinta2)}
+.btn.sec{background:var(--papel);color:var(--tinta)}
+.btn.sec:hover{background:var(--papel2)}
+.btn.off{opacity:.55;cursor:default;pointer-events:none}
+.tiendas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px;font-size:16px;font-weight:500}
+.tienda{display:inline-block;line-height:0;border-radius:9px}
+.tienda img{display:block;height:56px;width:auto}
+.notas{margin-top:20px;font-size:16px;line-height:1.55;max-width:680px}
+.notas p{margin:6px 0}
+
+/* El medidor (simulación) */
+.medidor{background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow:hidden}
+.medidor .cab{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:var(--costura) solid var(--tinta);font-weight:700;font-size:15px}
+.medidor .cab .punto{width:13px;height:13px;border-radius:50%;border:2px solid var(--tinta);background:var(--fluor)}
+.medidor .cab span:last-child{margin-left:auto;color:var(--tinta2);font-weight:500}
+.cifra{background:var(--fondo);text-align:center;transition:background-color .25s cubic-bezier(.2,.8,.2,1)}
+.cifra .reflectante{visibility:hidden}
+.cifra.enmejor{background:var(--fluor)}.cifra.enmejor .reflectante{visibility:visible}
+.cifra .in{padding:16px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:250px;justify-content:center}
+.enmejortxt{visibility:hidden;font:800 21px/1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase}
+.enmejor .enmejortxt{visibility:visible}
+.chip{display:inline-block;padding:3px 12px;border:2px solid var(--tinta);border-radius:var(--radio);font:800 18px/1.2 var(--rotulo);letter-spacing:.05em}
+.enmejor .chip{background:var(--tinta)!important;color:var(--fluor)}
+.num{font:800 132px/.86 var(--rotulo)}.num small{font-size:32px;margin-left:6px}
+.mejor{font-weight:700;font-size:18px}
+.escala{padding:16px 16px 12px;border-top:var(--costura) solid var(--tinta)}
+.zonas{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--costura);height:26px;background:var(--tinta);border:var(--costura) solid var(--tinta)}
+.zonas i{background:var(--papel)}
+.zonas .m{position:absolute;top:-9px;bottom:-9px;width:10px;margin-left:-5px;background:var(--tinta);border:2px solid var(--papel);transition:left .35s cubic-bezier(.2,.8,.2,1)}
+.zonas .b{position:absolute;top:-12px;bottom:-12px;width:6px;margin-left:-3px;background:var(--rojo);transition:left .35s}
+.nombres{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;text-align:center;font:800 14px/1 var(--rotulo);letter-spacing:.04em;text-transform:uppercase}
+.medidor .pie{padding:10px 16px;border-top:2px solid var(--tinta);font-size:14px;color:var(--tinta2)}
+
+/* Franja bajo la portada: el texto largo del inicio, tal cual */
+.cierre .dentro2{max-width:1240px;margin:0 auto;padding:44px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:20px 40px}
+.cierre h2{margin:0}.cierre p{margin:0;font-weight:700;flex-basis:100%}
+.franja{background:var(--papel);border-bottom:var(--costura) solid var(--tinta)}
+.franja .dentro{max-width:1240px;margin:0 auto;padding:26px 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px}
+.franja h2{font-size:26px;margin:0}
+.franja p{margin:0;font-size:17px;max-width:880px}
+
+/* Secciones */
+main section{border-bottom:var(--costura) solid var(--tinta)}
+main section>.dentro{max-width:1240px;margin:0 auto;padding:60px 24px}
+h2{margin:0 0 10px;font:800 clamp(34px,4vw,48px)/1 var(--rotulo);text-transform:uppercase;letter-spacing:.02em}
+h2 small{font:500 18px var(--letra);text-transform:none;letter-spacing:0;color:var(--tinta2)}
+h3{margin:0 0 8px;font:800 26px/1.05 var(--rotulo);text-transform:uppercase;letter-spacing:.03em}
+.sub{margin:0 0 28px;max-width:820px;font-size:19px}
+.note{font-size:16px;color:var(--tinta2)}
+
+/* Cómo funciona: una tira cosida, no tarjetas sueltas */
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--costura);background:var(--tinta);border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow:hidden}
+.paso{background:var(--papel);padding:26px 26px 28px}
+.paso .n{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;margin-bottom:16px;border-radius:50%;background:var(--tinta);color:var(--fluor);font:800 32px/1 var(--rotulo)}
+.paso p{margin:0}
+
+/* Marcas */
+.tbl{border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow-x:auto;background:var(--papel)}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{text-align:left;padding:14px 18px;vertical-align:top;border-bottom:2px solid var(--tinta)}
+tbody tr:last-child td{border-bottom:0}
+th{background:var(--tinta);color:var(--papel);font:800 17px var(--rotulo);letter-spacing:.06em;text-transform:uppercase}
+td small{font-size:15px;color:var(--tinta2)}
+.tag{display:inline-block;padding:2px 10px;border:2px solid var(--tinta);border-radius:var(--radio);font:800 15px/1.3 var(--rotulo);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.t-ok{background:var(--fluor)}.t-lee{background:var(--papel)}.t-det{background:var(--papel2)}
+.leyenda{margin-top:14px;font-size:16px;line-height:1.9}
+
+/* Primera vez */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--costura);background:var(--tinta);border:var(--costura) solid var(--tinta);border-radius:var(--radio);overflow:hidden}
+.so{background:var(--papel);padding:26px}
+.so ol{margin:0;padding:0;list-style:none;counter-reset:p}
+.so li{counter-increment:p;position:relative;padding:0 0 14px 44px;font-size:17px}
+.so li:before{content:counter(p);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;background:var(--tinta);color:var(--papel);
+  display:flex;align-items:center;justify-content:center;font:800 17px/1 var(--rotulo)}
+
+/* Preguntas */
+.faq{border:var(--costura) solid var(--tinta);border-radius:var(--radio);background:var(--papel)}
+.faq details+details{border-top:2px solid var(--tinta)}
+.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 22px;cursor:pointer;list-style:none;font-weight:700;font-size:19px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"";flex:none;width:14px;height:14px;border-right:3px solid var(--tinta);border-bottom:3px solid var(--tinta);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+.faq details[open] summary{background:var(--fluor)}
+.faq details[open] summary:after{transform:rotate(-135deg) translate(-3px,-3px)}
+.faq summary:hover{background:var(--papel2)}.faq details[open] summary:hover{background:var(--fluor2)}
+.faq details p{margin:0;padding:4px 22px 20px;max-width:860px;font-size:17px}
+
+/* Formulario */
+form.card{background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio);padding:26px;max-width:880px}
+form .fila{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;margin:16px 0 6px;font-weight:700;font-size:16px}
+input,textarea,select{width:100%;min-height:50px;padding:10px 14px;border:2px solid var(--tinta);border-radius:var(--radio);background:var(--papel);color:var(--tinta);font:500 17px var(--letra)}
+input[type=file]{padding:10px}
+textarea{min-height:140px;resize:vertical}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button.btn{margin-top:22px;cursor:pointer;justify-content:center;min-height:60px;background:var(--fluor);color:var(--tinta)}
+button.btn:hover{background:var(--fluor2)}
+button.btn:disabled{opacity:.55;cursor:default}
+#fmsg{display:none;margin-top:16px;padding:12px 14px;border:2px solid var(--tinta);border-radius:var(--radio);font-weight:700}
+#fmsg.ok{background:var(--fluor)}#fmsg.mal{background:var(--rojo-fondo);border-color:var(--rojo)}
+
+/* Privacidad y firma */
+.texto{background:var(--papel);border:var(--costura) solid var(--tinta);border-radius:var(--radio);padding:26px;max-width:980px;font-size:17px}
+.texto p{margin:0}.texto p+p,.texto ul+p{margin-top:12px}
+.texto ul{margin:12px 0;padding-left:22px}.texto li{margin:8px 0}
+
+footer{background:var(--tinta);color:var(--papel)}
+footer .dentro{max-width:1240px;margin:0 auto;padding:30px 24px 44px;font-size:16px;line-height:1.8}
+footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--tinta)}
+
+@media (max-width:980px){
+  .valla .dentro{grid-template-columns:1fr;grid-template-areas:"titulo" "medidor" "notas";gap:28px;padding-top:40px}
+  .valla .medidor{margin-top:0}
+  .medidor{max-width:480px}
+  .franja .dentro{grid-template-columns:1fr;gap:10px}
+}
+@media (max-width:760px){
+  header nav{display:none}
+  .idioma{margin-left:auto}
+  .barra{padding:0 16px}
+  .valla .dentro,main section>.dentro,.franja .dentro,footer .dentro{padding-left:16px;padding-right:16px}
+  .btn{min-width:0;width:100%}
+  .num{font-size:108px}
+  .pasos,.two{grid-template-columns:1fr}
+  .tbl{overflow:visible}
+  .tbl thead{display:none}
+  .tbl tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start;padding:14px 16px;border-bottom:2px solid var(--tinta)}
+  .tbl tbody tr:last-child{border-bottom:0}
+  .tbl td{display:block;padding:0;border:0}
+  .tbl td:nth-child(2){grid-column:1/-1;order:3}
+  form .fila{grid-template-columns:1fr}
+  main section>.dentro{padding-top:44px;padding-bottom:44px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 3v13M6.5 10.5 12 16l5.5-5.5M4 20.5h16"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Skip to content</a>
+<header>
+  <div class="barra">
+    <a class="marca" href="#"><img src="/icono.svg" alt="">Alinea</a> <span class="beta">BETA</span>
+    <nav aria-label="Sections"><a href="#como">How it works</a><a href="#marcas">Compatible antennas</a><a href="#primera">Install</a><a href="#preguntas">FAQ</a><a href="#ayuda">Contact</a></nav>
+    <a class="idioma" href="/" hreflang="es" lang="es">Español</a>
+  </div>
+</header>
+
+<main id="contenido">
+  <div class="valla">
+    <div class="reflectante"></div>
+    <div class="dentro">
+      <div class="titulo">
+        <h1>Align your point-to-point Wi-Fi antennas by sound</h1>
+        <p class="lead">To bring internet to another house, a workshop or a cabin with two antennas.
+          The app finds your antennas on its own, and your phone beeps faster as the signal gets better:
+          you align from the top of the mast, with headphones, without looking at any screen.</p>
+        <div class="btns" id="descargas">
+          <a class="btn" href="/descargas/Alinea-Instalador.exe" data-archivo="Alinea-Instalador.exe"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Windows<small>Installer · Windows 10 and 11</small></span></a>
+          <a class="btn sec" href="/descargas/Alinea-Mac.zip" data-archivo="Alinea-Mac.zip"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Mac<small>macOS 13 or later</small></span></a>
+        </div>
+        <div class="tiendas">
+          <a class="tienda" href="https://apps.apple.com/app/id6849973914"><img src="/app-store-en.svg" alt="Download on the App Store" width="168" height="56"></a>
+          <span>For iPhone: align with just your phone, no computer needed.</span>
+        </div>
+      </div>
+      <div class="notas">
+          <p>Rather not install anything on Windows? <a href="/descargas/Alinea-Windows.zip">Portable version (.zip)</a>.</p>
+          <p id="android"><b>New, just your phone, no computer:</b>
+            <a href="https://apps.apple.com/app/id6849973914">iPhone, on the App Store</a> ·
+            <a href="/descargas/Alinea-Android.apk" data-archivo="Alinea-Android.apk">Android (.apk, beta)</a> ·
+            <a href="#movil">How to install it</a>. Coming soon to Google Play.</p>
+          <p><b>Beta version:</b> thoroughly tested with Todaair and Ubiquiti antennas; the other brands follow their documentation and haven’t been tested with real hardware yet.
+            <b>Help us improve it:</b> when you connect your antenna, or if something goes wrong, tap “Send report” in the app.
+            It’s confidential: it doesn’t include your passwords or your network addresses, and only we see it ·
+            <a href="#privacidad">What gets sent</a></p>
+          <p>The Windows programs aren’t signed yet: they’re built on GitHub from the public source code ·
+            <a href="#firma">Code signing policy</a> · <a href="#privacidad">Privacy</a></p>
+          <p>Free, no ads. Works without internet: you use it right next to the antenna.
+            <span id="version">Version __VERSION__.</span></p>
+      </div>
+      <figure class="medidor" aria-label="Simulation of the Alinea meter: the signal rises to −61 dBm, excellent">
+        <div class="cab" aria-hidden="true"><span class="punto"></span><span>Measuring live</span><span>Simulation</span></div>
+        <div class="cifra" id="demo" aria-hidden="true">
+          <div class="reflectante"></div>
+          <div class="in">
+            <div class="enmejortxt">You’re at your best signal</div>
+            <span class="chip" id="dq" style="background:#00a650">EXCELLENT</span>
+            <div class="num"><span id="dv">−61</span><small>dBm</small></div>
+            <div class="mejor" id="db">Best: −61</div>
+          </div>
+          <div class="reflectante"></div>
+        </div>
+        <div class="escala" aria-hidden="true">
+          <div class="zonas"><i></i><i></i><i></i><i></i><span class="b" id="dmb" style="left:89%"></span><span class="m" id="dm" style="left:89%"></span></div>
+          <div class="nombres"><span>Weak</span><span>Fair</span><span>Good</span><span>Excellent</span></div>
+        </div>
+        <figcaption class="pie">This is how it looks on your phone: the higher the number, the faster it beeps.</figcaption>
+      </figure>
+    </div>
+    <div class="reflectante"></div>
+  </div>
+
+  <div class="franja">
+    <div class="dentro">
+      <h2>Nonprofit</h2>
+      <p><b>Beta version.</b> Thoroughly tested with Todaair and Ubiquiti antennas
+        on Windows; the other brands are built in following their documentation and haven’t been tested
+        with real hardware yet. If something goes wrong,
+        your help lets us fix it.<br><br>
+        Alinea is a <b>nonprofit</b> project: it isn’t made to earn money, but to help anyone who has
+        to align a link and can’t find tools for their antennas. It’s free,
+        with no ads. To improve it, the app sends technical reports (no passwords or IP addresses) when something fails
+        or connects, and a usage ping once a day (no passwords or IP addresses); you can
+        turn them off with one click. If you’d like to contribute or help out, write to us through the
+        <a href="#ayuda">contact form</a>. I hope you find it useful.</p>
+    </div>
+  </div>
+
+  <div class="reflectante"></div>
+  <section id="como"><div class="dentro">
+    <h2>How it works</h2>
+    <p class="sub">You need a computer connected to the antennas’ network and a phone (or just the phone,
+      with the <a href="#movil">phone app</a>). The phone needs Wi-Fi where you’ll be aligning.</p>
+    <div class="pasos">
+      <div class="paso"><div class="n">1</div><h3>Open the app on your computer</h3>
+        <p>It looks for the antennas on your network, recognizes the brand and shows you the link: which antenna is which, and which one measures.</p></div>
+      <div class="paso"><div class="n">2</div><h3>Scan the QR code with your phone</h3>
+        <p>The meter opens in your phone’s browser. If there’s no Wi-Fi near the antenna, the computer can create one and shows you how.
+          If the Wi-Fi doesn’t reach the mast, leave the phone down below and climb up with Bluetooth headphones.</p></div>
+      <div class="paso"><div class="n">3</div><h3>Move the antenna while you listen</h3>
+        <p>Faster, higher beeps = better signal. The app remembers the best value and warns you if the connection drops.</p></div>
+    </div>
+  </div></section>
+
+  <section id="marcas"><div class="dentro">
+    <h2>Compatible antennas</h2>
+    <p class="sub">Check whether yours is on the list. One app for many brands, and the list updates
+      itself in the app whenever it has internet. Not on the list? With “Help us add your antenna”,
+      inside the app, we can add it.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Brand</th><th>Models</th><th>Status</th></tr></thead>
+      <tbody id="tabla"><!--MARCAS--></tbody>
+    </table></div>
+    <p class="leyenda"><span class="tag t-ok">tested</span> verified with real antennas ·
+      <span class="tag t-lee">reads the signal</span> built in following the manufacturer’s documentation, not yet tested with real hardware ·
+      <span class="tag t-det">detects only</span> recognizes it and opens its web panel.</p>
+  </div></section>
+
+  <div class="reflectante"></div>
+  <section id="primera"><div class="dentro">
+    <h2>The first time you open it</h2>
+    <p class="sub">Alinea is a free personal project, without Microsoft’s or Apple’s paid signature.
+      That’s why your browser and your computer show a warning when you download it and the first time
+      you open it: they haven’t found anything wrong, it’s just that not many people have downloaded it yet.
+      You only have to do this once.</p>
+    <div class="two">
+      <div class="so"><h3>Windows</h3>
+        <ol>
+          <li>Download <b>Alinea-Instalador.exe</b>. If your browser says the download is suspicious or not commonly downloaded: in Edge, click <b>…</b> › <b>Keep</b> › <b>Show more</b> › <b>Keep anyway</b>; in Chrome, <b>Keep</b>.</li>
+          <li>Open it. If you see “Windows protected your PC”, click <b>More info</b> and then <b>Run anyway</b>.</li>
+          <li>Windows will ask whether you want to allow <b>Alinea-Instalador.exe</b> to make changes: click <b>Yes</b>. It’s the normal permission any installer asks for, and it also lets your phone connect.</li>
+          <li>Follow the installer. Alinea is added to the <b>Start menu</b> and, if you like, to your desktop. You can uninstall it from <b>Settings › Apps</b>.</li>
+          <li>If the firewall asks, click <b>Allow</b> (private networks): that way your phone can connect.</li>
+          <li>It opens in its own window. To quit, just close the window.</li>
+          <li>When there’s a new version, the app lets you know: click <b>Update now</b> and, when Windows asks, <b>Yes</b>. It closes and reopens on its own, already updated.</li>
+        </ol></div>
+      <div class="so"><h3>Mac</h3>
+        <ol>
+          <li>Open <b>Alinea-Mac.zip</b> and drag the app into the Applications folder.</li>
+          <li>Open it. If macOS says it can’t verify the developer, click <b>Done</b>.</li>
+          <li>Go to <b>System Settings › Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
+          <li>When it asks about the <b>local network</b>, click <b>Allow</b>: without it, the app can’t see your antennas.</li>
+          <li>When there’s a new version, the app lets you know: click <b>Update now</b>. It closes and reopens on its own, already updated.</li>
+        </ol></div>
+    </div>
+  </div></section>
+
+  <section id="preguntas"><div class="dentro">
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details open><summary>How do I align a point-to-point antenna with Alinea?</summary>
+        <p>Open Alinea on a computer connected to the antennas’ network: it finds them and tells you which
+          one measures the signal. Scan the QR code with your phone and put on headphones. Loosen the
+          antenna mount and turn the antenna slowly from side to side, then up and down: your phone beeps
+          faster and higher as the signal gets better, and the app remembers the best value. Leave the
+          antenna where it beeps the most and tighten the mount. Your phone has to stay connected to the
+          Wi-Fi while you align: if the Wi-Fi doesn’t reach the mast, leave the phone down below, where it
+          does, and climb up with Bluetooth headphones, which reach a bit farther.</p></details>
+      <details><summary>What is a good signal for a point-to-point link?</summary>
+        <p>Signal is measured in <b>dBm</b> and it’s a negative number: the closer to 0, the better. Alinea
+          uses this scale: <b>−63 dBm or higher, excellent</b>; −64 to −68, good; −69 to −72, fair; below
+          −72, weak.</p></details>
+      <details><summary>Which antennas does Alinea work with?</summary>
+        <p>With <b>Ubiquiti airOS</b> (NanoStation, LiteBeam, NanoBeam, PowerBeam, Rocket, Bullet) and
+          <b>Todaair</b>, tested with real antennas, and with MikroTik RouterOS, TP-Link Pharos (CPE210,
+          CPE510…), Cambium ePMP, EnGenius, LigoWave and Mimosa, built in following the manufacturer’s
+          documentation. The <a href="#marcas">full list</a> updates itself in the app.</p></details>
+      <details><summary>How do I align Ubiquiti point-to-point antennas (LiteBeam, NanoStation…)?</summary>
+        <p>Connect your computer to the antennas’ network and open Alinea: it finds Ubiquiti antennas on its
+          own and reads the airOS signal for you, without opening their web panel or watching the antenna’s
+          lights. Scan the QR code with your phone, loosen the mount and turn the antenna while you listen:
+          the faster it beeps, the better. Ubiquiti is one of the brands tested with real antennas.</p></details>
+      <details><summary>What about TP-Link (CPE210, CPE510) or MikroTik?</summary>
+        <p>They’re aligned the same way: Alinea logs in to the antenna’s web panel with your username and
+          password and reads the signal. They’re built in following the manufacturer’s documentation, but
+          haven’t been tested with real antennas yet; if something doesn’t work, the app lets you send a
+          report so we can fix it.</p></details>
+      <details><summary>How do I bring internet to another house or a barn with antennas?</summary>
+        <p>With a <b>point-to-point link</b>: two outdoor Wi-Fi antennas, one at each place, that can see
+          each other with nothing in the way (trees, buildings, hills). One is set up as the access point
+          and the other as the station, and then you have to align them so the signal is good. Alinea helps
+          you with that last step.</p></details>
+      <details><summary>How do I aim the antenna before aligning it (with Google Maps)?</summary>
+        <p>Find where the other antenna is on Google Maps or Google Earth and pick something you can see in
+          that direction (a building, a tree, a cell tower). Aim the antenna that way by eye and tighten it
+          just enough to hold it in place. That already gets you some signal, and then you fine-tune it with
+          Alinea by listening.</p></details>
+      <details><summary>How is it different from Ubiquiti’s airLink?</summary>
+        <p>airLink is for <b>planning</b>: it works out on a map whether two points can see each other and
+          what signal to expect. Alinea is for <b>the field</b>: it helps you aim the antennas and actually
+          get that signal. They work well together: if Alinea shows much less signal than airLink
+          calculated, the antenna isn’t aligned well yet or something is in the way.</p></details>
+      <details><summary>Can I use it to aim the internet antenna my provider installed?</summary>
+        <p>In principle, yes, if it’s an outdoor Wi-Fi antenna (Ubiquiti, TP-Link, MikroTik…) and you have
+          its username and password, although we haven’t tested this case yet. Ask your provider first:
+          some don’t let you move it. If Alinea doesn’t find your antenna or doesn’t read the signal, tap
+          <b>“Send report”</b> in the app so we can look into it and improve it, and
+          <a href="#ayuda">write to us</a>. It <b>doesn’t work</b> with 4G or 5G antennas, satellite
+          (Starlink) or TV antennas.</p></details>
+      <details><summary>Do I need internet to use Alinea?</summary>
+        <p>No. The computer and the phone just need to be on the same network as the antennas. If there’s no
+          Wi-Fi near the antenna, the computer can create one. Internet is only used to download it, update
+          it and, unless you turn it off, send technical reports and the usage ping
+          (see <a href="#privacidad">Privacy</a>).</p></details>
+      <details><summary>Is Alinea free?</summary>
+        <p>Yes. It’s free, with no ads, and <a href="https://github.com/curringas/alinea">open
+          source</a> (GPL‑3.0 license). It’s a nonprofit project.</p></details>
+      <details><summary>Does Alinea change my antenna’s settings?</summary>
+        <p>No. It only logs in to the antenna’s web panel with your username and password to read the
+          signal. Your passwords stay on your computer or your phone.</p></details>
+      <details id="movil"><summary>Can I align with just my phone, without a computer?</summary>
+        <p>Yes, with the iPhone app (<a href="https://apps.apple.com/app/id6849973914">on the App Store</a>) or the Android app (in testing; coming
+          soon to Google Play).
+          The phone finds the antennas, measures and beeps all on its own. It has to be connected to the
+          antennas’ network: your home Wi-Fi or, if it doesn’t reach, a USB to Ethernet adapter plugged into
+          the power adapter (PoE injector).
+          If the Wi-Fi reaches nearby but not up to the mast, leave the phone down below and climb up with Bluetooth headphones.</p>
+        <p class="tiendas"><a class="tienda" href="https://apps.apple.com/app/id6849973914"><img src="/app-store-en.svg" alt="Download on the App Store" width="168" height="56"></a></p>
+        <p><b>On iPhone:</b> install it from the App Store. The first time it looks for antennas, your iPhone
+          will ask for access to the local network: tap “Allow”.</p>
+        <p><b>Installing the .apk:</b> download it on your phone, open it and, if Android asks, let your
+          browser install apps (“Install unknown apps”). If you don’t have the antenna handy, the app includes
+          a <b>demo antenna</b> so you can try it out.</p></details>
+      <details><summary>How is it different from the manufacturers’ apps?</summary>
+        <p>Manufacturers’ apps only work with their own brand. Alinea is one app for many brands, made for
+          people aligning a link for the first time: it guides you step by step and lets you align by
+          listening, without looking at the screen.</p></details>
+    </div>
+  </div></section>
+
+  <div class="valla cierre">
+    <div class="reflectante"></div>
+    <div class="dentro2">
+      <h2>Download Alinea</h2>
+      <div class="btns">
+        <a class="btn" href="/descargas/Alinea-Instalador.exe" data-archivo="Alinea-Instalador.exe"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Windows<small>Installer · Windows 10 and 11</small></span></a>
+        <a class="btn sec" href="/descargas/Alinea-Mac.zip" data-archivo="Alinea-Mac.zip"><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg><span>Mac<small>macOS 13 or later</small></span></a>
+      </div>
+      <p>Free, no ads. Works without internet: you use it right next to the antenna.</p>
+    </div>
+    <div class="reflectante"></div>
+  </div>
+
+  <section id="ayuda"><div class="dentro">
+    <h2>Contact: support and collaboration</h2>
+    <p class="sub">Something not working, want to help out, or have an idea? Write to us.
+      If the app doesn’t find your antenna, doesn’t connect or doesn’t read the signal, the most useful
+      thing is to tap <b>“Send report”</b> inside the app itself and tell us what happened: it sends the
+      technical information we need (without your passwords).</p>
+    <form id="fayuda" class="card" novalidate>
+      <label for="fmotivo">Reason</label>
+      <select id="fmotivo" name="motivo">
+        <option value="soporte">Something isn’t working (support)</option>
+        <option value="colaborar">I want to help or contribute</option>
+        <option value="otro">Something else</option>
+      </select>
+      <div class="fila">
+        <div><label for="fmarca">Your antenna’s brand and model (optional)</label><input id="fmarca" name="marca" maxlength="120" placeholder="e.g. Tenda O3"></div>
+        <div><label for="femail">Your email (optional, so we can reply)</label><input id="femail" name="email" type="email" maxlength="200"></div>
+      </div>
+      <label for="fmensaje">Your message</label>
+      <textarea id="fmensaje" name="mensaje" maxlength="5000" required placeholder="Tell us what happened, how you’d like to help, or your idea"></textarea>
+      <label for="fimg">Screenshots (optional, up to 3, JPG or PNG)</label>
+      <input id="fimg" name="imagenes[]" type="file" accept="image/jpeg,image/png" multiple>
+      <div class="fila">
+        <div><label for="fpreg">To check you’re not a robot: how many antennas does a point-to-point link have?</label>
+          <input id="fpreg" name="pregunta" inputmode="numeric" maxlength="5" required></div>
+      </div>
+      <div class="trampa" aria-hidden="true"><label>Leave this empty <input name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="token" id="ftoken">
+      <input type="hidden" name="idioma" value="en">
+      <button class="btn" type="submit" id="fenviar">Send</button>
+      <div id="fmsg" role="status"></div>
+    </form>
+  </div></section>
+
+  <section id="privacidad"><div class="dentro">
+    <h2>Privacy</h2>
+    <p class="sub">Alinea doesn’t configure your antennas: it only reads the signal. The passwords you type
+      stay on your computer or your phone (in the Mac or iPhone Keychain, in Windows Credential Manager, or
+      encrypted in the Android Keystore). It doesn’t use ads or tracking.</p>
+    <div class="texto">
+      <p>To improve the app, Alinea sends the following to this server (alinea.palabrea.com):</p>
+      <ul>
+        <li><b>Technical reports</b> when it doesn’t find any antennas, when it doesn’t recognize an
+          antenna’s brand, and when it connects to one: the app and system versions, the connection type
+          and the antenna’s responses. Before they’re sent, <b>passwords, cookies, IP and MAC
+          addresses</b> and your Wi-Fi name are removed; the name the antenna has in its web panel may remain. One is sent per reason, at most three each time you open the app (on Mac, also when you click Restart).</li>
+        <li><b>A usage ping</b>, at most once a day: a random number for your installation, the
+          Alinea version, the system (Windows, Mac, Android or iPhone) and the version of the brand list. It’s
+          used to know how many people use Alinea.</li>
+        <li>The reports you send yourself with the <b>Send report</b> button or the form on this site,
+          with any comment and email you choose to add.</li>
+      </ul>
+      <p>Reports and the usage ping <b>don’t store your IP address</b>. The web server, like any
+        other, records the IP of every request in its access log (including the app’s requests), and
+        that log is deleted after two weeks. To know how many different devices download the app, an
+        encrypted, irreversible fingerprint of the IP of each download is kept during the month, and it’s
+        deleted when that month’s summary is closed. Reports are emailed to the author and kept on the
+        server only to fix bugs; they aren’t shared with anyone or used for advertising. To have one of your
+        reports deleted, write to us through the
+        <a href="#ayuda">contact form</a>.</p>
+      <p><b>How to turn it off:</b> when installing on Windows, uncheck the box on the
+        “Privacy” page; and at any time, at the bottom of Alinea’s home screen (on your
+        computer or your phone), click <b>Turn off</b>. The phone app doesn’t ask for your location or access
+        your contacts, photos or files: it only uses the network to talk to your antennas. The app also
+        checks this website to let you know about new versions and to update the brand list.</p>
+    </div>
+  </div></section>
+
+  <section id="firma"><div class="dentro">
+    <h2>Code signing policy</h2>
+    <div class="texto">
+      <p>The Windows programs (<b>Alinea.exe</b> and <b>Alinea-Instalador.exe</b>) are built on
+        GitHub Actions directly from the <a href="https://github.com/curringas/alinea">public source
+        code</a>, with no manual changes. For now they <b>aren’t signed</b>: that’s why, the first time,
+        Windows shows “Windows protected your PC” (click <b>More info</b> and then <b>Run
+        anyway</b>). We’ll apply again for the free code signing for open-source projects
+        once Alinea is better known.</p>
+      <p><b>Roles:</b> author, reviewer and approver of each release:
+        <a href="https://github.com/curringas">curringas</a>. Changes from other people are reviewed
+        before they’re merged, and each signature is approved by hand.</p>
+      <p><b>Privacy:</b> see <a href="#privacidad">Privacy</a>. The full signing policy is in
+        <a href="https://github.com/curringas/alinea/blob/main/docs/FIRMA.md">docs/FIRMA.md</a> (in Spanish).</p>
+    </div>
+  </div></section>
+</main>
+
+<footer>
+  <div class="dentro">
+    Alinea · a free, nonprofit personal project. It doesn’t configure your antennas: it only reads the signal.
+    The passwords you type stay on your computer or your phone.<br>
+    <a href="#privacidad">Privacy</a> · <a href="#firma">Code signing policy</a> ·
+    <a href="https://github.com/curringas/alinea">Source code</a> · <a href="/" hreflang="es" lang="es">Español</a>
+  </div>
+</footer>
+<script>
+(function(){
+  // Meter simulation: the signal rises as the antenna turns, up to the best value, and turns fluorescent.
+  var demo=document.getElementById('demo'), dv=document.getElementById('dv'), dq=document.getElementById('dq'),
+      db=document.getElementById('db'), dm=document.getElementById('dm'), dmb=document.getElementById('dmb');
+  var Z=[[-90,-72,'WEAK','#ff4b3e'],[-72,-68,'FAIR','#ffb400'],[-68,-63,'GOOD','#8fd14f'],[-63,-50,'EXCELLENT','#00a650']];
+  function pct(v){ for(var i=0;i<4;i++){ var z=Z[i]; if(v<z[1]||i===3){ var f=Math.max(0,Math.min(1,(v-z[0])/(z[1]-z[0]))); return (i+f)*25; } } return 100; }
+  function zona(v){ for(var i=0;i<4;i++){ if(v<Z[i][1]||i===3) return Z[i]; } }
+  var SEC=[-79,-76,-73,-70,-71,-67,-65,-66,-63,-62,-61,-61,-61,-61,-61,-64,-62,-61,-61,-61], k=0, mejor=null;
+  function pintar(v){
+    if(mejor===null||v>mejor) mejor=v;
+    var z=zona(v), zs=demo.parentNode.querySelectorAll('.zonas i'); for(var i=0;i<4;i++) zs[i].style.background=(Z[i]===z)?z[3]:'';
+    dv.textContent=String(v).replace('-','−'); dq.textContent=z[2]; dq.style.background=z[3];
+    db.textContent='Best: '+String(mejor).replace('-','−'); dm.style.left=pct(v)+'%'; dmb.style.left=pct(mejor)+'%';
+    demo.classList.toggle('enmejor', v>=mejor-1 && v>=-63);
+  }
+  var quieto=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(quieto){ mejor=-61; pintar(-61); }
+  else { pintar(SEC[0]); setInterval(function(){ k=(k+1)%SEC.length; if(k===0) mejor=null; pintar(SEC[k]); },900); }
+
+  fetch('/descargas/version.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
+    if(v.version) document.getElementById('version').textContent='Version '+v.version+(v.fecha?' · '+v.fecha:'')+'.';
+    (v.faltan||[]).forEach(function(f){ document.querySelectorAll('[data-archivo="'+f+'"]').forEach(function(a){ a.removeAttribute('href'); a.classList.add('off'); var sm=a.querySelector('small'); if(sm) sm.textContent='Coming soon'; }); });
+  }).catch(function(){});
+  // Contact form (the server answers in English because of the «idioma» field)
+  var f=document.getElementById('fayuda'), msg=document.getElementById('fmsg'), btn=document.getElementById('fenviar');
+  function token(){ return fetch('/api/token.php',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ document.getElementById('ftoken').value=d.token||''; }).catch(function(){}); }
+  function aviso(t,ok){ msg.style.display='block'; msg.className=ok?'ok':'mal'; msg.textContent=t; }
+  token();
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var fi=document.getElementById('fimg').files;
+    if(fi.length>3){ aviso('Up to 3 images, please.',false); return; }
+    for(var i=0;i<fi.length;i++){ if(fi[i].size>3*1024*1024){ aviso('Each image can be up to 3 MB.',false); return; } }
+    btn.disabled=true; btn.textContent='Sending…';
+    function enviar(intento){ return fetch('/api/informe.php',{method:'POST',body:new FormData(f)}).then(function(r){return r.json();}).then(function(d){
+      if(d.reintentar && intento<2){ return new Promise(function(ok){ setTimeout(ok,3500); }).then(function(){ return enviar(intento+1); }); }
+      return d; }); }
+    enviar(0).then(function(d){
+      if(d.ok){ aviso('Thank you! We got your message.'+(document.getElementById('femail').value?' We’ll reply to your email.':''),true); f.reset(); }
+      else { aviso(d.error||'Couldn’t send it.',false); }
+    }).catch(function(){ aviso('Couldn’t send it. Check your connection.',false); })
+    .then(function(){ btn.disabled=false; btn.textContent='Send'; token(); });
+  });
+})();
+</script>
+</body>
+</html>

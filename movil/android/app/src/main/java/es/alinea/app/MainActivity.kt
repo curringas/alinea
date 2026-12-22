@@ -32,6 +32,8 @@ class MainActivity : Activity() {
     private lateinit var red: Red
     private var voz: TextToSpeech? = null
     private var vozLista = false
+    // Idioma de la voz: el del móvil hasta que la página diga el de la interfaz (idioma()).
+    @Volatile private var vozIdioma = idiomaDelMovil()
     private val principal = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,7 +56,7 @@ class MainActivity : Activity() {
         red = Red(this).also { it.empezar() }
         voz = TextToSpeech(this) { estado ->
             if (estado == TextToSpeech.SUCCESS) {
-                voz?.language = Locale("es", "ES")
+                voz?.language = vozIdioma
                 vozLista = true
             }
         }
@@ -141,6 +143,16 @@ class MainActivity : Activity() {
         fun callar() {
             voz?.stop()
         }
+
+        // Idioma de la interfaz («es» o «en»), para que la voz hable en el mismo (/plataforma.js).
+        @JavascriptInterface
+        fun idioma(tag: String) {
+            val l = localeDeVoz(tag)
+            principal.post {
+                vozIdioma = l
+                if (vozLista) voz?.language = l
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -159,6 +171,26 @@ class MainActivity : Activity() {
         if (w != null && w.canGoBack()) w.goBack() else super.onBackPressed()
     }
 
+}
+
+/** Voz en español o en inglés de Estados Unidos según la etiqueta del idioma («es», «en-GB»…). */
+fun localeDeVoz(tag: String): Locale =
+    if (tag.lowercase().startsWith("es")) Locale("es", "ES") else Locale.US
+
+/**
+ * Idioma del móvil con la regla de la app (docs/TRADUCCION.md): se recorre la lista de idiomas
+ * preferidos en orden; español si sale antes español, catalán, gallego o euskera; inglés si sale
+ * antes inglés o si no sale ninguno de ellos.
+ */
+fun idiomaDelMovil(): Locale {
+    val lista = android.os.LocaleList.getDefault()
+    for (i in 0 until lista.size()) {
+        when (lista[i].language) {
+            "es", "ca", "gl", "eu" -> return localeDeVoz("es")
+            "en" -> return localeDeVoz("en")
+        }
+    }
+    return localeDeVoz("en")
 }
 
 /** Versión de la app (la de VERSION, puesta en build.gradle.kts). */
