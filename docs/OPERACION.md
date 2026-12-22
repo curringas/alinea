@@ -374,8 +374,19 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
   (secretos `ASC_*` puestos; primera subida, la ejecución 11 del flujo «Móvil»). Antes de abril de
   2027 hay que compilar con el SDK de iOS 27 (Xcode 27): cambiar la versión de Xcode en `movil.yml`
   cuando GitHub la ofrezca.
-- **Google Play** (cuenta del colaborador): acceso en Play Console; luego crear la ficha con
-  `movil/tiendas/google-play.md` y subir el AAB (pasos en `MOVIL.md`).
+- **Google Play** (cuenta del colaborador; estado al 2026-12-22): app creada y la **0.2.18 publicada en
+  la prueba interna** (lista de testers «Alinea interna», un solo tester: el autor). Hasta la revisión
+  de Google sale como «es.alinea.app (unreviewed)»; desde el enlace de la prueba tarda ~1 h en
+  aparecer. La cuenta exige **prueba cerrada con al menos 12 testers durante 14 días** antes de
+  producción (la interna no cuenta). Pasos que faltan, en orden:
+  1. Probarla en un Android desde Google Play (antena real y de demostración).
+  2. Completar en la web (`#ayuda` o `#privacidad`) cómo pedir que se borren los datos, qué se borra y
+     en qué plazo (lo pide Google).
+  3. Reunir 12 testers con Android y su correo de Google (mejor 15 o más, por si alguno se da de baja).
+  4. Lanzar la prueba cerrada y mandarla a revisión; mantenerla 14 días con 12 o más apuntados.
+  5. Pedir el acceso a producción y responder el cuestionario de Google sobre la prueba. Aunque la
+     prueba cerrada empezara el 2026-12-23, no se podría pedir antes del 2027-01-06.
+  La 0.2.19 (con inglés) aún no está subida a Google Play: subir su AAB a la prueba interna.
 - **SignPath:** rechazada el 2026-12-20 por poca visibilidad pública. Volver a pedirlo cuando haya
   señales externas (estrellas, forks, menciones en foros, artículos o vídeos); va unido a la
   difusión de «Mejoras conocidas». Si aprueban, configurarlo (secciones 7 y 9).
@@ -389,8 +400,7 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
 - **Modelo comercial** (Q3 de las especificaciones): con la GPL, lo que se cobre tendría que ser un
   servicio del servidor (informe PDF, historial en la nube, soporte), no una parte del programa; y
   la web dice hoy «sin ánimo de lucro». Decidir con datos de uso.
-- **Google Play:** confirmar si la cuenta del colaborador es personal anterior al 13‑11‑2023 u
-  organización (si no, hacen falta 12 testers durante 14 días) y que nos dé acceso en Play Console.
+- **Google Play:** a quién pedir que sea tester (12 o más, con Android) para la prueba cerrada.
 
 **Mejoras conocidas, sin hacer:**
 - La app no dice si la marca de una antena está verificada con equipo real (la web sí).
