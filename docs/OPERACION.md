@@ -240,8 +240,10 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 - Hosting con PHP; la web pública es `web-publica/` y lo privado está en `private/`, un nivel por
   encima, fuera de la web:
-  - `private/informes/`: un `.json` por informe (y las imágenes del formulario), 0600.
-  - `private/uso/AAAA-MM.jsonl`: avisos de uso.
+  - `private/informes/`: un `.json` por informe (y las imágenes del formulario), 0600. Se borran a
+    los 12 meses (`caducar.php`).
+  - `private/uso/AAAA-MM.jsonl`: avisos de uso. Cada mes se borra cuando han pasado 12 meses desde
+    que terminó (`caducar.php`); quedan solo los totales del correo mensual.
   - `private/descargas/AAAA-MM.json`: descargas por día y tipo (sin IPs), de `contar-descargas.php`.
   - `private/descargas/equipos-AAAA-MM.json` y `clave-AAAA-MM`: huellas de IP del mes (HMAC-SHA256
     con una clave al azar de ese mes, 20 caracteres) para contar **equipos distintos** que
@@ -267,7 +269,15 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
     total desde el principio) y que la descargan (por IP, aproximado), sistemas, versiones, descargas,
     actualizaciones, análisis descartados, total de GitHub e informes recibidos por tipo, motivo y
     marca, comparado con el mes anterior. A mano: `php informe-mensual.php AAAA-MM` (envía) o con
-    `--ver` (solo en pantalla).
+    `--ver` (solo en pantalla). Las instalaciones «en los últimos 12 meses» (antes «desde el
+    principio»): los avisos más antiguos ya no están.
+  - **01:15 cada día**, `caducar.php`: borra lo que ha pasado su plazo (informes de más de 12 meses y
+    meses de avisos de uso terminados hace más de 12). Son los plazos que promete la web en «Eliminar
+    tus datos» (`#eliminar-datos`, dentro de `#ayuda`). A mano, `php caducar.php --ver` dice qué borraría.
+- **Peticiones de borrado** (formulario con el motivo «Eliminar datos» o correo a
+  `alinea@palabrea.com`): contestar y borrar en un máximo de 30 días el informe en `private/informes/`
+  (su `.json` y sus imágenes) y el correo con el que llegó. La web nombra como responsable de los
+  datos al autor.
 - `.htaccess`: sin listado de carpetas (`Options -Indexes`), sin caché para HTML/JSON/firma y para
   las descargas (`.zip`, `.exe`), caché de un día para imágenes, texto en UTF-8.
 
@@ -382,8 +392,10 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
   aparecer. La cuenta exige **prueba cerrada con al menos 12 testers durante 14 días** antes de
   producción (la interna no cuenta). Pasos que faltan, en orden:
   1. Probarla en un Android desde Google Play (antena real y de demostración).
-  2. Completar en la web (`#ayuda` o `#privacidad`) cómo pedir que se borren los datos, qué se borra y
-     en qué plazo (lo pide Google).
+  2. ~~Cómo pedir que se borren los datos~~: hecho el 2026-12-23, apartado «Eliminar tus datos»
+     (`#eliminar-datos`, dentro de `#ayuda`, en español e inglés), con plazos, responsable y
+     `alinea@palabrea.com`; el formulario tiene el motivo «Eliminar mis datos». La app de Google Play no
+     avisa de versiones nuevas (el núcleo del móvil va sin aviso de versión), así que no lleva al .apk.
   3. Reunir 12 testers con Android y su correo de Google (mejor 15 o más, por si alguno se da de baja).
   4. Lanzar la prueba cerrada y mandarla a revisión; mantenerla 14 días con 12 o más apuntados.
   5. Pedir el acceso a producción y responder el cuestionario de Google sobre la prueba. Aunque la

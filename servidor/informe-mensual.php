@@ -122,7 +122,7 @@ $t  = "Alinea · uso de $titulo\n" . str_repeat('=', 40) . "\n\n";
 $t .= "EQUIPOS QUE USAN LA APP (cada instalación tiene su número al azar; desde la versión 0.2.12)\n";
 $t .= "  Equipos distintos que la usaron en el mes: {$u['activas']}" . dif($u['activas'], $uAnt['activas']) . "\n";
 $t .= "  De ellos, nuevos este mes: {$u['nuevas']}" . dif($u['nuevas'], $uAnt['nuevas']) . "\n";
-$t .= "  Equipos distintos desde el principio: " . count($primero) . "\n";
+$t .= "  Equipos distintos en los últimos 12 meses (los avisos se borran a los 12 meses): " . count($primero) . "\n";
 $t .= "  Máximo en un día: {$u['max_dia']}\n";
 $t .= "  Por sistema:\n" . lista($u['sistemas']);
 $t .= "  Por versión (la última de cada instalación; publicada: $publicada):\n" . lista($u['versiones']);

@@ -195,6 +195,7 @@ h1{margin:0;font:800 clamp(50px,6.2vw,88px)/.9 var(--rotulo);letter-spacing:.005
 
 /* Secciones */
 main section{border-bottom:var(--costura) solid var(--tinta)}
+[id]{scroll-margin-top:96px}
 main section>.dentro{max-width:1240px;margin:0 auto;padding:60px 24px}
 h2{margin:0 0 10px;font:800 clamp(34px,4vw,48px)/1 var(--rotulo);text-transform:uppercase;letter-spacing:.02em}
 h2 small{font:500 18px var(--letra);text-transform:none;letter-spacing:0;color:var(--tinta2)}
@@ -532,12 +533,33 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
       If the app doesn’t find your antenna, doesn’t connect or doesn’t read the signal, the most useful
       thing is to tap <b>“Send report”</b> inside the app itself and tell us what happened: it sends the
       technical information we need (without your passwords).</p>
+    <div class="texto" id="eliminar-datos">
+      <h3>Delete your data</h3>
+      <p>You can ask us at any time to delete the data Alinea has about you, no reason needed.</p>
+      <ul>
+        <li><b>How to ask:</b> choose “Delete my data” in the form below or write to
+          <a href="mailto:alinea@palabrea.com">alinea@palabrea.com</a>. Since we don’t keep your name or your IP, tell us something that helps us find
+          it: the email address you gave, the approximate date or your antenna’s brand.</li>
+        <li><b>What gets deleted:</b> the reports you sent (from the server and from the author’s inbox), with
+          your comment, your email address and your screenshots. The usage ping only carries a random number
+          that doesn’t identify you; to stop it, tap <b>Turn off</b> at the bottom of the app’s home screen.</li>
+        <li><b>How long it takes:</b> we reply and delete it within 30 days at most.</li>
+        <li><b>What’s on your device:</b> your antennas’ passwords never leave your computer or phone, so we
+          don’t have them: you delete them from the device (on Windows, when uninstalling, by answering Yes to
+          deleting the data).</li>
+      </ul>
+      <p><b>How long data is kept:</b> reports are deleted automatically after 12 months; daily usage
+        pings, also after 12 months (only each month’s totals remain, with no installation numbers); the
+        server’s access log, after two weeks.</p>
+      <p><b>Data controller:</b> Curro Martínez Hidalgo, author of Alinea (a non-profit project) · <a href="mailto:alinea@palabrea.com">alinea@palabrea.com</a>.</p>
+    </div>
     <form id="fayuda" class="card" novalidate>
       <label for="fmotivo">Reason</label>
       <select id="fmotivo" name="motivo">
         <option value="soporte">Something isn’t working (support)</option>
         <option value="colaborar">I want to help or contribute</option>
         <option value="otro">Something else</option>
+        <option value="borrar">Delete my data</option>
       </select>
       <div class="fila">
         <div><label for="fmarca">Your antenna’s brand and model (optional)</label><input id="fmarca" name="marca" maxlength="120" placeholder="e.g. Tenda O3"></div>
@@ -582,14 +604,14 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
         that log is deleted after two weeks. To know how many different devices download the app, an
         encrypted, irreversible fingerprint of the IP of each download is kept during the month, and it’s
         deleted when that month’s summary is closed. Reports are emailed to the author and kept on the
-        server only to fix bugs; they aren’t shared with anyone or used for advertising. To have one of your
-        reports deleted, write to us through the
-        <a href="#ayuda">contact form</a>.</p>
+        server only to fix bugs, for 12 months at most; they aren’t shared with anyone or used for
+        advertising. To have one of your reports deleted sooner: <a href="#eliminar-datos">Delete your data</a>.</p>
       <p><b>How to turn it off:</b> when installing on Windows, uncheck the box on the
         “Privacy” page; and at any time, at the bottom of Alinea’s home screen (on your
         computer or your phone), click <b>Turn off</b>. The phone app doesn’t ask for your location or access
         your contacts, photos or files: it only uses the network to talk to your antennas. The app also
-        checks this website to let you know about new versions and to update the brand list.</p>
+        checks this website to update the brand list and, on computers, to let you know about new versions
+        (on phones, the app store installs them).</p>
     </div>
   </div></section>
 

@@ -195,6 +195,7 @@ h1{margin:0;font:800 clamp(50px,6.2vw,88px)/.9 var(--rotulo);letter-spacing:.005
 
 /* Secciones */
 main section{border-bottom:var(--costura) solid var(--tinta)}
+[id]{scroll-margin-top:96px}
 main section>.dentro{max-width:1240px;margin:0 auto;padding:60px 24px}
 h2{margin:0 0 10px;font:800 clamp(34px,4vw,48px)/1 var(--rotulo);text-transform:uppercase;letter-spacing:.02em}
 h2 small{font:500 18px var(--letra);text-transform:none;letter-spacing:0;color:var(--tinta2)}
@@ -528,12 +529,34 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
       Si la app no encuentra tu antena, no conecta o no lee la señal, lo más útil es pulsar
       <b>«Enviar informe»</b> dentro de la propia app y contarnos qué ha pasado: manda la información
       técnica que necesitamos (sin tus contraseñas).</p>
+    <div class="texto" id="eliminar-datos">
+      <h3>Eliminar tus datos</h3>
+      <p>Puedes pedir en cualquier momento que borremos los datos que Alinea tenga de ti, sin dar explicaciones.</p>
+      <ul>
+        <li><b>Cómo pedirlo:</b> elige «Eliminar mis datos» en el formulario de abajo o escribe a
+          <a href="mailto:alinea@palabrea.com">alinea@palabrea.com</a>. Como no guardamos tu nombre ni tu IP, dinos algo para encontrarlos: el correo
+          que pusiste, la fecha aproximada o la marca de tu antena.</li>
+        <li><b>Qué se borra:</b> los informes que hayas enviado (del servidor y del correo del autor), con tu
+          comentario, tu correo y tus capturas. El aviso de uso solo lleva un número al azar que no te
+          identifica; para que deje de enviarse, pulsa <b>Desactivar</b> en el pie de la pantalla de inicio de la app.</li>
+        <li><b>En qué plazo:</b> te contestamos y lo borramos en un máximo de 30 días.</li>
+        <li><b>Lo que está en tu aparato:</b> las contraseñas de tus antenas no salen de tu ordenador o tu
+          móvil, así que no las tenemos: las borras tú desde el aparato (en Windows, al desinstalar, diciendo
+          Sí a borrar los datos).</li>
+      </ul>
+      <p><b>Cuánto tiempo se guarda:</b> los informes se borran solos a los 12 meses; los avisos de uso
+        diarios, también a los 12 meses (solo quedan los totales de cada mes, sin números de instalación); el
+        registro de visitas del servidor, a las dos semanas.</p>
+      <p><b>Responsable de los datos:</b> Curro Martínez Hidalgo, autor de Alinea (proyecto sin ánimo de
+        lucro) · <a href="mailto:alinea@palabrea.com">alinea@palabrea.com</a>.</p>
+    </div>
     <form id="fayuda" class="card" novalidate>
       <label for="fmotivo">Motivo</label>
       <select id="fmotivo" name="motivo">
         <option value="soporte">Algo no funciona (soporte)</option>
         <option value="colaborar">Quiero colaborar o aportar</option>
         <option value="otro">Otra cosa</option>
+        <option value="borrar">Eliminar mis datos</option>
       </select>
       <div class="fila">
         <div><label for="fmarca">Marca y modelo de tu antena (opcional)</label><input id="fmarca" name="marca" maxlength="120" placeholder="p. ej. Tenda O3"></div>
@@ -577,14 +600,14 @@ footer a{color:var(--papel)}footer a:hover{background:var(--fluor);color:var(--t
         app), y ese registro se borra a las dos semanas. Para saber cuántos equipos distintos
         descargan la app, durante el mes se guarda una huella cifrada e irreversible de la IP de cada
         descarga, que se borra al cerrar el resumen del mes. Los
-        informes llegan por correo al autor y se guardan en el servidor solo para arreglar fallos; no se comparten con nadie ni se usan para
-        publicidad. Para que se borre un informe tuyo, escríbenos desde el
-        <a href="#ayuda">formulario de contacto</a>.</p>
+        informes llegan por correo al autor y se guardan en el servidor solo para arreglar fallos, como
+        mucho 12 meses; no se comparten con nadie ni se usan para publicidad. Para que se borre un informe
+        tuyo antes: <a href="#eliminar-datos">Eliminar tus datos</a>.</p>
       <p><b>Cómo desactivarlo:</b> al instalar en Windows, desmarca la casilla de la página
         «Privacidad»; y en cualquier momento, en el pie de la pantalla de inicio de Alinea (en el
         ordenador o en el móvil), pulsa <b>Desactivar</b>. La app del móvil no pide tu ubicación ni accede
-        a tus contactos, fotos o archivos: solo usa la red para hablar con tus antenas. Además, la app consulta esta web para avisarte de versiones nuevas y
-        actualizar la lista de marcas.</p>
+        a tus contactos, fotos o archivos: solo usa la red para hablar con tus antenas. Además, la app consulta esta web para actualizar la lista de marcas
+        y, en el ordenador, para avisarte de versiones nuevas (en el móvil las instala la tienda).</p>
     </div>
   </div></section>
 

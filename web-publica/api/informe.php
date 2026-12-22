@@ -26,7 +26,7 @@ $comentario = mb_substr(trim((string)($d['comentario'] ?? $d['mensaje'] ?? '')),
 $email = limpiar_linea((string)($d['email'] ?? ''), 200);
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) { $email = ''; }
 $marca = limpiar_linea((string)($d['marca'] ?? ''), 120);
-$motivos = ['soporte' => 'Soporte', 'colaborar' => 'Colaborar', 'otro' => 'Otra cosa'];
+$motivos = ['soporte' => 'Soporte', 'colaborar' => 'Colaborar', 'otro' => 'Otra cosa', 'borrar' => 'Eliminar datos'];
 $motivo = $motivos[(string)($d['motivo'] ?? '')] ?? 'Soporte';
 
 if (!$esApp) {
