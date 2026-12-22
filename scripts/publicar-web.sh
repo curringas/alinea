@@ -122,7 +122,7 @@ ssh "$HOST" "chmod 700 $SITIO/private/scripts && chmod 600 $SITIO/private/script
   echo '30 0 * * * php $SITIO/private/scripts/contar-descargas.php >/dev/null 2>&1 # alinea'; \
   echo '0 8 1 * * php $SITIO/private/scripts/informe-mensual.php >/dev/null 2>&1 # alinea'; \
   echo '15 1 * * * php $SITIO/private/scripts/caducar.php >/dev/null 2>&1 # alinea'; } | crontab -"
-echo "  Tareas del servidor al día (descargas diarias, informe mensual)"
+echo "  Tareas del servidor al día (descargas diarias, informe mensual, borrado de lo caducado)"
 # Avisar a los buscadores con IndexNow (Bing, Yandex…). La clave es pública: es el archivo web-publica/05510a9b9c4869a4404ef6cafa26e5b8.txt.
 curl -s -o /dev/null -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
   -d '{"host":"alinea.palabrea.com","key":"05510a9b9c4869a4404ef6cafa26e5b8","urlList":["https://alinea.palabrea.com/","https://alinea.palabrea.com/en/","https://alinea.palabrea.com/llms.txt"]}' \
