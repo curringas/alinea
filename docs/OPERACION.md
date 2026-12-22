@@ -366,9 +366,11 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
 **Esperando a terceros:**
 - **App Store:** 0.2.18 **aprobada y publicada** (2026-12-21, «Ready for Distribution»):
   https://apps.apple.com/es/app/alinea-alinear-antenas/id6849973914. Sin China continental (pide
-  evaluación de seguridad y declaración AIGC: si aparece marcada en Disponibilidad, quitarla). Con la
-  0.2.19, añadir el idioma inglés (en-US) de la ficha con `movil/tiendas/app-store.en.md` (las capturas en
-  español valen hasta tener las inglesas). En la web
+  evaluación de seguridad y declaración AIGC: si aparece marcada en Disponibilidad, quitarla). La **0.2.19**
+  (compilación 14) se **envió a revisión el 2026-12-23** con el inglés (en-US) añadido a la ficha
+  (`movil/tiendas/app-store.en.md`; capturas, las españolas hasta tener inglesas), publicación
+  automática al aprobarse. Si la tarea «ios» de GitHub sale cancelada sin error, es que no había Macs
+  libres en GitHub (le pasó a la etiqueta v0.2.19): relanzarla con `gh run rerun <id> --failed`. En la web
   (2026-12-22): insignia «Consíguelo en el App Store» (`web-publica/app-store.svg`, la oficial con la
   primera línea en español) junto a las descargas y en la pregunta del móvil. GitHub ya sube las compilaciones de iPhone
   (secretos `ASC_*` puestos; primera subida, la ejecución 11 del flujo «Móvil»). Antes de abril de
