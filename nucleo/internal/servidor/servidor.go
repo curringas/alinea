@@ -430,14 +430,20 @@ func (s *Servidor) analyze(w http.ResponseWriter, r *http.Request) {
 	s.analizando.Lock()
 	defer s.analizando.Unlock()
 	found, vivos, probadas := s.escanear(r.Context())
+	interceptada := false
 	if len(found) == 0 {
-		s.informeAuto("No encuentra antenas al buscar", peticionPreparar{
-			Error: fmt.Sprintf("%d equipos con panel web de %d direcciones probadas", vivos, probadas),
-		})
+		interceptada = descubrimiento.Interceptada(r.Context())
+		resumen := fmt.Sprintf("%d equipos con panel web de %d direcciones probadas", vivos, probadas)
+		if interceptada {
+			resumen += "; red interceptada (contestan direcciones que no existen: datos móviles, VPN o proxy)"
+		}
+		s.informeAuto("No encuentra antenas al buscar", peticionPreparar{Error: resumen})
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
-	s.ok(w, descubrimiento.Analizar(ctx, found, s.cfg.Catalogo.Receta, s.cfg.InfoRol))
+	res := descubrimiento.Analizar(ctx, found, s.cfg.Catalogo.Receta, s.cfg.InfoRol)
+	res.Interceptada = interceptada
+	s.ok(w, res)
 }
 
 func ipValida(ip string) bool {

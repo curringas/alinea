@@ -138,12 +138,18 @@ async function rescan(){
   try{
     var m=await (await fetch('/analyze',{cache:'no-store'})).json();
     if((m.links&&m.links.length)||(m.singles&&m.singles.length)) showLinks(m);
-    else notFound();
+    else notFound(m.intercepted);
   }catch(e){ notFound(); }
 }
 
-function notFound(){
+// interceptada: el núcleo ha visto que contestan direcciones que no existen (datos móviles,
+// VPN o proxy): el aparato no está en la red de la antena, y se dice eso primero.
+function notFound(interceptada){
   card.innerHTML='<b>No he encontrado ninguna antena</b>'+
+    (interceptada?'<div class=texto>'+ico('wifi')+' <b>'+(SOLO?'Este móvil':'Este ordenador')+' no está en la red de la antena.</b> '+
+      'Su conexión sale a internet por otro camino (los datos móviles, una VPN o un proxy), así que no llega a ninguna antena. '+
+      (SOLO?'Conéctalo a la <b>Wi‑Fi de la red de la antena</b> o al cable, y desactiva la VPN si tienes una.'
+           :'Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y desactiva la VPN si tienes una.')+'</div>':'')+
     '<div class=sub3>Antes de reintentar, comprueba:</div>'+
     '<ul class=check><li>'+ico('luz')+'<span>Que la antena esté <b>encendida</b>: su alimentador (la cajita del cable) tiene una luz.</span></li>'+
     (SOLO?'<li>'+ico('wifi')+'<span>Que este móvil esté conectado a la <b>Wi‑Fi de la red de la antena</b> (normalmente, la de tu casa). Si allí no llega la Wi‑Fi, usa un <b>adaptador de USB a cable de red</b> enchufado al alimentador.</span></li>'

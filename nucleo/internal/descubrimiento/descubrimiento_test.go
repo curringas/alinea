@@ -2,6 +2,7 @@ package descubrimiento
 
 import (
 	"context"
+	"net"
 	"testing"
 
 	"alinea/internal/recetas"
@@ -89,5 +90,35 @@ func TestHosts(t *testing.T) {
 	h := Hosts("10.1.2.77")
 	if len(h) != 254 || h[0] != "10.1.2.1" || h[253] != "10.1.2.254" {
 		t.Fatalf("hosts: %d %s %s", len(h), h[0], h[253])
+	}
+}
+
+// Si algo acepta conexiones a direcciones que no existen (datos móviles, VPN, proxy), la red
+// está interceptada; si no contesta nadie, no.
+func TestInterceptada(t *testing.T) {
+	antes := sondasInterceptacion
+	t.Cleanup(func() { sondasInterceptacion = antes })
+
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() {
+		for {
+			c, err := l.Accept()
+			if err != nil {
+				return
+			}
+			c.Close()
+		}
+	}()
+	sondasInterceptacion = []string{l.Addr().String()}
+	if !Interceptada(context.Background()) {
+		t.Fatal("con una sonda que contesta debería estar interceptada")
+	}
+	l.Close()
+	sondasInterceptacion = []string{l.Addr().String()}
+	if Interceptada(context.Background()) {
+		t.Fatal("sin nadie que conteste no debería estar interceptada")
 	}
 }

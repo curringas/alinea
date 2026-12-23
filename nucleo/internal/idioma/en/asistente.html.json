@@ -108,5 +108,11 @@
   "' (incluido en la app)'": "' (built into the app)'",
   "' · versión '": "' · version '",
   "La contraseña de fábrica no ha funcionado. Escribe la que pusiste al instalar la antena ": "The factory password didn’t work. Type the one you set when you installed the antenna ",
-  "La reconozco, pero la <b>lectura de señal de esta marca ": "I recognize it, but <b>reading the signal for this brand "
+  "La reconozco, pero la <b>lectura de señal de esta marca ": "I recognize it, but <b>reading the signal for this brand ",
+  "Este móvil": "This phone",
+  "Este ordenador": "This computer",
+  " no está en la red de la antena.": " is not on the antenna’s network.",
+  "Su conexión sale a internet por otro camino (los datos móviles, una VPN o un proxy), así que no llega a ninguna antena. ": "Its connection goes out another way (mobile data, a VPN or a proxy), so it can’t reach any antenna. ",
+  "Conéctalo a la <b>Wi‑Fi de la red de la antena</b> o al cable, y desactiva la VPN si tienes una.": "Connect it to the <b>Wi‑Fi on the antenna’s network</b> or to the cable, and turn off your VPN if you have one.",
+  "Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y desactiva la VPN si tienes una.": "Connect it to the antenna’s network (your home Wi‑Fi or a cable to the power adapter) and turn off your VPN if you have one."
 }

@@ -46,6 +46,9 @@ type Enlace struct {
 type Analisis struct {
 	Links   []*Enlace `json:"links"`
 	Singles []*Antena `json:"singles"`
+	// Interceptada: no hay antenas y algo contesta en nombre de direcciones que no existen
+	// (datos móviles del operador, una VPN o un proxy): el aparato no está en la red de la antena.
+	Interceptada bool `json:"intercepted,omitempty"`
 }
 
 // Hosts devuelve las 254 direcciones de la /24 de una IP.
@@ -70,6 +73,20 @@ func tcpAbierto(ctx context.Context, host string, puerto string) bool {
 	}
 	c.Close()
 	return true
+}
+
+// sondasInterceptacion: direcciones reservadas para documentación (RFC 5737), que no existen en
+// ninguna red. Si una acepta la conexión, algo intercepta el tráfico.
+var sondasInterceptacion = []string{"192.0.2.1:80", "198.51.100.1:80", "203.0.113.1:80"}
+
+// Interceptada dice si algo acepta conexiones a direcciones que no existen. Pasa cuando el
+// tráfico no sale por la red local sino por los datos móviles del operador, una VPN o un proxy
+// transparente: entonces cualquier dirección «contesta» (p. ej. con 504) y no se llega a la antena.
+func Interceptada(ctx context.Context) bool {
+	return len(paralelo(sondasInterceptacion, len(sondasInterceptacion), func(d string) bool {
+		h, p, err := net.SplitHostPort(d)
+		return err == nil && (tcpAbierto(ctx, h, p) || tcpAbierto(ctx, h, p))
+	})) > 0
 }
 
 // Escanear busca, entre los hosts, los que tienen panel web y los reconoce.
