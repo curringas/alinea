@@ -418,6 +418,20 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
 
 **Mejoras conocidas, sin hacer:**
 - La app no dice si la marca de una antena está verificada con equipo real (la web sí).
+- **Actualización automática en el ordenador** (propuesta del 2026-12-23, aparcada por Curro): hoy
+  Mac y Windows avisan y se instalan con un clic en «Actualizar ahora». La idea: descargar en segundo
+  plano, comprobar la firma como ahora e instalar al cerrar la app o al abrirla la vez siguiente,
+  nunca mientras se mide. Por orden:
+  1. **Mac:** sin preguntar nada (la app está en Aplicaciones y se cambia ella misma). Probarlo aquí
+     con una actualización de prueba (secciones 3–6), sin publicar.
+  2. **Windows:** igual, pero el instalador va a «Archivos de programa» y Windows seguirá pidiendo
+     «¿Permitir cambios?» una vez. Para que sea silencioso habría que instalar solo para el usuario
+     (sin administrador) y pasar las instalaciones existentes a la carpeta nueva: solo con un Windows
+     real para probarlo.
+  3. **Android:** el .apk de la web no puede instalarse sin que la persona pulse «Instalar» (y Google
+     Play prohíbe esa función en su versión). Cuando Play sea público, que la web lleve allí y se
+     actualice sola. iPhone y Google Play ya se actualizan solos con la tienda. La versión portable
+     de Windows seguirá solo con el aviso.
 - Guardar una copia de la clave privada del catálogo y de la de firma de Android fuera del Mac (sección 7).
 - Difusión: foros de WISP e instaladores, comunidades de Ubiquiti y MikroTik (enlaces hacia la web).
 - **SEO:** a primeros de enero, mirar en Search Console qué consultas traen visitas y ajustar el título y
