@@ -133,6 +133,16 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   día gastan el cupo y el usuario no puede enviar el suyo. Cupos separados (`api/comun.php`).
 - **WebView de Android sin síntesis de voz:** se imita `speechSynthesis` con el `TextToSpeech` del
   sistema (`/plataforma.js` y `AlineaAndroid.hablar`).
+- **Los robots de Google Play mandan informes:** al subir un .aab a una pista de prueba, aunque no
+  se envíe a revisión, Google prueba la app sola en sus móviles (informe previo al lanzamiento; en
+  Play Console › Prueba y lanzamiento). Pulsan al azar, de madrugada y en inglés, y llegan tandas de
+  «No encuentra antenas», capturas e informes sin comentario desde Android (2026-12-22/23, 17
+  informes). No son usuarios: mirar la hora de la subida antes de buscar un fallo.
+- **Red interceptada (datos móviles, VPN o proxy):** en esos móviles cualquier dirección acepta la
+  conexión y contesta `504`, así que la búsqueda contaba «215 equipos con panel web» y el novato no
+  sabía qué pasaba. Desde la 0.2.20, si no aparece ninguna antena se prueban tres direcciones que no
+  existen (RFC 5737, `descubrimiento.Interceptada`): si alguna contesta, la pantalla dice que el
+  aparato no está en la red de la antena y el informe automático lo anota.
 
 ## Producto / textos
 

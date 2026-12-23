@@ -66,7 +66,9 @@ jobs:
           if-no-files-found: error
 
   ios:
-    runs-on: macos-latest
+    # Imagen con Xcode 27 (SDK de iOS 27, obligatorio en App Store Connect desde abril de 2027);
+    # runner estándar, gratis en repositorios públicos. macos-latest solo trae Xcode 26.
+    runs-on: xcode-27
     env:
       SUBIR: ${{ secrets.ASC_KEY_ID != '' && (startsWith(github.ref, 'refs/tags/v') || inputs.subir_ios) }}
     steps:

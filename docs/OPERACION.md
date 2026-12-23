@@ -383,9 +383,11 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
   libres en GitHub (le pasó a la etiqueta v0.2.19): relanzarla con `gh run rerun <id> --failed`. En la web
   (2026-12-22): insignia «Consíguelo en el App Store» (`web-publica/app-store.svg`, la oficial con la
   primera línea en español) junto a las descargas y en la pregunta del móvil. GitHub ya sube las compilaciones de iPhone
-  (secretos `ASC_*` puestos; primera subida, la ejecución 11 del flujo «Móvil»). Antes de abril de
-  2027 hay que compilar con el SDK de iOS 27 (Xcode 27): cambiar la versión de Xcode en `movil.yml`
-  cuando GitHub la ofrezca.
+  (secretos `ASC_*` puestos; primera subida, la ejecución 11 del flujo «Móvil»). Desde abril de
+  2027 App Store Connect exige el SDK de iOS 27 (Xcode 27); Apple lo avisó al subir la 0.2.19 (ITMS-90725,
+  hecha con el SDK de iOS 26.5). Desde el 2026-12-23 la tarea `ios` usa `runs-on: xcode-27` (runner
+  estándar, gratis en repositorios públicos; `macos-latest` solo trae Xcode 26.x). La primera subida
+  con Xcode 27 será la de la próxima versión: comprobar que no vuelve el aviso ITMS-90725.
 - **Google Play** (cuenta del colaborador; estado al 2026-12-22): app creada y la **0.2.18 publicada en
   la prueba interna** (lista de testers «Alinea interna», un solo tester: el autor). Hasta la revisión
   de Google sale como «es.alinea.app (unreviewed)»; desde el enlace de la prueba tarda ~1 h en
