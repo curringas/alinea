@@ -409,7 +409,8 @@ Estado al 2027-01-01 (versión publicada: 0.2.20). Lo del producto (requisitos y
   5. Pedir el acceso a producción y responder el cuestionario de Google sobre la prueba. Aunque la
      prueba cerrada empezara el 2026-12-23, no se podría pedir antes del 2027-01-06.
   La **0.2.20** (código 220) está en la prueba interna desde el 2027-01-01, subida por la API de Google
-  Play (cuenta de servicio con permisos de publicar en pruebas). La prueba cerrada (`alpha`) sigue con la 0.2.18.
+  Play (cuenta de servicio con permisos de publicar en pruebas). La prueba cerrada (`alpha`) tenía la 0.2.18
+  publicada y desde el 2027-01-01 tiene también la 0.2.20 (pendiente de la revisión de Google).
 - **SignPath:** rechazada el 2026-12-20 por poca visibilidad pública. Volver a pedirlo cuando haya
   señales externas (estrellas, forks, menciones en foros, artículos o vídeos); va unido a la
   difusión de «Mejoras conocidas». Si aprueban, configurarlo (secciones 7 y 9).
