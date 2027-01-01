@@ -367,6 +367,14 @@ func (m *Medidor) Aviso() string {
 	return m.aviso
 }
 
+// Situacion devuelve la última cifra y el aviso sin mantener vivo el bucle de lectura (para el
+// informe automático, que solo observa lo que ven las pantallas).
+func (m *Medidor) Situacion() (valor *int, aviso string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.valor, m.aviso
+}
+
 // Activa devuelve la antena activa y sus credenciales (para limpiarlas de los informes).
 func (m *Medidor) Activa() (marca, ip, usuario, clave string) {
 	m.mu.Lock()

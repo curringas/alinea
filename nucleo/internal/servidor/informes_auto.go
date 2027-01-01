@@ -2,6 +2,7 @@ package servidor
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -9,10 +10,12 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"alinea/internal/lectura"
 )
 
-// Informes automáticos: cuando la app no reconoce una antena, no consigue conectar o conecta
-// bien, manda sola un informe limpio (sin claves, cookies, IPs ni MACs), igual que el botón
+// Informes automáticos: cuando la app no reconoce una antena, no consigue conectar o entra en
+// ella (y entonces dice si lee la señal o no hay enlace), manda sola un informe limpio (sin claves, cookies, IPs ni MACs), igual que el botón
 // «Enviar informe». Están activados salvo que el usuario los desactive; la pantalla lo avisa.
 // El mismo interruptor controla el aviso de uso anónimo (uso.go).
 
@@ -22,9 +25,18 @@ const (
 )
 
 type informesAuto struct {
-	mu       sync.Mutex
-	enviados map[string]bool
+	mu        sync.Mutex
+	enviados  map[string]bool
+	esperando map[string]bool // marcas con un informe «tras entrar» esperando a la primera lectura
 }
+
+// Tras entrar en la antena no se sabe aún si hay enlace: el informe espera a las primeras
+// lecturas (como mucho esperaLectura) y dice lo que pasó. Antes se mandaba «Conecta bien» al
+// entrar, aunque la antena no oyera a la otra, y el correo parecía un éxito.
+var (
+	esperaLectura = 20 * time.Second
+	pasoLectura   = 250 * time.Millisecond
+)
 
 // autoDisponible: hace falta una carpeta de datos para recordar la elección del usuario. Sin
 // ella (pruebas) no se envía nada.
@@ -101,7 +113,7 @@ func (s *Servidor) informeTrasConectar(marca, ip, clave string, res map[string]a
 	p := peticionPreparar{Marca: marca, IP: ip, Clave: clave}
 	switch {
 	case res["ok"] == true:
-		s.informeAuto("Conecta bien", p)
+		s.informeTrasLeer(p)
 	case res["notready"] == true:
 		s.informeAuto("Marca sin lectura integrada", p)
 	case res["error"] != nil:
@@ -109,6 +121,65 @@ func (s *Servidor) informeTrasConectar(marca, ip, clave string, res map[string]a
 		s.informeAuto("No conecta", p)
 	}
 	// needcreds (falta la contraseña) y ap (es el punto de acceso) son pasos normales.
+}
+
+// informeTrasLeer espera a que la antena dé una cifra o un aviso y manda el informe con lo que
+// ha pasado de verdad. Una sola espera por marca a la vez (la app puede volver a entrar varias
+// veces seguidas).
+func (s *Servidor) informeTrasLeer(p peticionPreparar) {
+	if !s.autoActivo() {
+		return
+	}
+	s.auto.mu.Lock()
+	if s.auto.esperando == nil {
+		s.auto.esperando = map[string]bool{}
+	}
+	if s.auto.esperando[p.Marca] {
+		s.auto.mu.Unlock()
+		return
+	}
+	s.auto.esperando[p.Marca] = true
+	s.auto.mu.Unlock()
+
+	go func() {
+		defer func() {
+			s.auto.mu.Lock()
+			delete(s.auto.esperando, p.Marca)
+			s.auto.mu.Unlock()
+		}()
+		var valor *int
+		aviso := ""
+		for fin := time.Now().Add(esperaLectura); time.Now().Before(fin); time.Sleep(pasoLectura) {
+			marca, ip, _, _ := s.medidor.Activa()
+			if marca != p.Marca || ip != p.IP {
+				break // se paró o se cambió de antena: no hay lectura de esta
+			}
+			if valor, aviso = s.medidor.Situacion(); valor != nil || aviso != "" {
+				break
+			}
+		}
+		p.Pantalla, p.Error = motivoTrasLeer(valor, aviso)
+		s.informeAuto(p.Pantalla, p)
+	}()
+}
+
+// motivoTrasLeer traduce lo que vio el medidor tras entrar a un motivo de informe y su detalle.
+// Solo el primero es un éxito; los demás dicen en qué se quedó.
+func motivoTrasLeer(valor *int, aviso string) (motivo, detalle string) {
+	switch {
+	case valor != nil:
+		return "Conecta y lee la señal", fmt.Sprintf("%d dBm", *valor)
+	case aviso == lectura.AvisoSinEnlace:
+		return "Entra en la antena, pero no tiene enlace con la otra",
+			"la antena contesta, pero no está enlazada: no oye a la otra (apagada, sin apuntar o con otra configuración)"
+	case aviso == lectura.AvisoSinRespuesta:
+		return "Entra en la antena, pero luego no responde", "las lecturas no obtienen respuesta de la antena"
+	case aviso == lectura.AvisoLecturaNoValida:
+		return "Hay enlace, pero la lectura no es válida", "la antena no da una cifra de señal que sirva"
+	case aviso == lectura.AvisoEnlaceCortado:
+		return "Entra en la antena, pero se corta el enlace", "la antena que mide deja de responder y la otra punta sí"
+	}
+	return "Entra en la antena, sin lectura todavía", "se dejó de medir antes de la primera lectura"
 }
 
 func (s *Servidor) informeAutoEstado(w http.ResponseWriter, _ *http.Request) {

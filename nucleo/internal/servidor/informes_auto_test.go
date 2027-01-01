@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"alinea/internal/catalogo"
+	"alinea/internal/lectura"
 )
 
 // receptorFalso hace de alinea.palabrea.com/api y guarda los informes que le llegan.
@@ -151,5 +152,70 @@ func TestEleccionDelInstaladorEnLaCarpetaComun(t *testing.T) {
 	r.Body.Close()
 	if !strings.Contains(get(t, app.URL+"/informe/auto"), `"activo":true`) {
 		t.Fatal("la elección en la app debería mandar sobre la del instalador")
+	}
+}
+
+// Tras entrar, el informe dice si hubo lectura o por qué no: «entra pero no hay enlace» no puede
+// llegar como un éxito.
+func TestMotivoTrasLeer(t *testing.T) {
+	v := -67
+	casos := []struct {
+		valor  *int
+		aviso  string
+		quiere string
+	}{
+		{&v, "", "Conecta y lee la señal"},
+		{nil, lectura.AvisoSinEnlace, "Entra en la antena, pero no tiene enlace con la otra"},
+		{nil, lectura.AvisoSinRespuesta, "Entra en la antena, pero luego no responde"},
+		{nil, lectura.AvisoLecturaNoValida, "Hay enlace, pero la lectura no es válida"},
+		{nil, lectura.AvisoEnlaceCortado, "Entra en la antena, pero se corta el enlace"},
+		{nil, "", "Entra en la antena, sin lectura todavía"},
+	}
+	for _, c := range casos {
+		if m, d := motivoTrasLeer(c.valor, c.aviso); m != c.quiere || d == "" {
+			t.Errorf("(%v, %q) = %q, %q; quiero %q con detalle", c.valor, c.aviso, m, d, c.quiere)
+		}
+	}
+	if _, d := motivoTrasLeer(&v, ""); d != "-67 dBm" {
+		t.Errorf("detalle con cifra = %q", d)
+	}
+}
+
+func TestResumenInformeSinDosPuntosColgando(t *testing.T) {
+	if r := resumenInforme("Conecta y lee la señal", ""); r != "Conecta y lee la señal" {
+		t.Errorf("sin error: %q", r)
+	}
+	if r := resumenInforme("No conecta", "clave incorrecta"); r != "No conecta: clave incorrecta" {
+		t.Errorf("con error: %q", r)
+	}
+}
+
+// Si tras entrar ya no hay antena activa (se paró), el informe no espera ni dice que conecta bien.
+func TestInformeTrasEntrarSinLectura(t *testing.T) {
+	rf := &receptorFalso{}
+	cat, err := catalogo.Nuevo("", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := Nuevo(Config{Puerto: 8101, Version: "test", Catalogo: cat, Sistema: sisFalso{},
+		IPLocal: func() string { return "10.9.8.7" }, Hosts: func() []string { return nil },
+		URLInformes: rf.servir(t).URL, Carpeta: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.informeTrasConectar("gargoyle", "10.9.8.20", "", map[string]any{"ok": true})
+	s.informeTrasConectar("gargoyle", "10.9.8.20", "", map[string]any{"ok": true}) // vuelve a entrar
+	if !esperar(t, func() bool { return rf.cuantos() >= 1 }) {
+		t.Fatal("no ha llegado el informe")
+	}
+	time.Sleep(300 * time.Millisecond)
+	if n := rf.cuantos(); n != 1 {
+		t.Fatalf("han llegado %d informes, quiero 1", n)
+	}
+	rf.mu.Lock()
+	d := rf.recibidos[0]
+	rf.mu.Unlock()
+	if c := d["comentario"].(string); c != "Automático: Entra en la antena, sin lectura todavía" {
+		t.Errorf("comentario = %q", c)
 	}
 }

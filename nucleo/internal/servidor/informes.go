@@ -65,7 +65,7 @@ func (s *Servidor) montarInforme(p peticionPreparar) (*informe.Preparado, int) {
 		"version":  s.cfg.Version,
 		"sistema":  s.cfg.Sistema.Nombre(),
 		"catalogo": map[string]any{"version": cat.Version, "origen": cat.Origen},
-		"resumen":  l.Texto(p.Pantalla + ": " + p.Error),
+		"resumen":  l.Texto(resumenInforme(p.Pantalla, p.Error)),
 		"red":      map[string]any{"conexion": e.Kind, "comparte_wifi": e.Sharing},
 		"registro": informe.Limpiar(l, registro),
 	}
@@ -121,4 +121,15 @@ func (s *Servidor) capturaIniciar(w http.ResponseWriter, r *http.Request) {
 func (s *Servidor) capturaEstado(w http.ResponseWriter, _ *http.Request) {
 	activa, _, n, u := s.captura.Estado()
 	s.ok(w, map[string]any{"activa": activa, "peticiones": n, "url": u})
+}
+
+// resumenInforme junta la pantalla y el error sin dejar «: » colgando si no hay error.
+func resumenInforme(pantalla, err string) string {
+	switch {
+	case err == "":
+		return pantalla
+	case pantalla == "":
+		return err
+	}
+	return pantalla + ": " + err
 }

@@ -27,6 +27,11 @@ descarga del catálogo sin esperar un día (ninguna pantalla lo usa; sirve para 
 - Se envían solos: **al no encontrar antenas**, **al no reconocer la marca** de una IP puesta a
   mano, y **al conectar** con una antena (bien, mal o marca sin lectura). No se envían al pedir la
   contraseña ni al tocar el punto de acceso: son pasos normales.
+- Al entrar bien en la antena, el informe **espera a las primeras lecturas** (hasta 20 s) y el motivo
+  dice qué pasó: «Conecta y lee la señal» (con los dBm) es el único de éxito; si no, «Entra en la
+  antena, pero no tiene enlace con la otra», «…pero luego no responde», «Hay enlace, pero la lectura
+  no es válida», «…pero se corta el enlace» o «…sin lectura todavía». Hasta la 0.2.19 se mandaba
+  «Conecta bien» nada más entrar, aunque la antena no oyera a la otra.
 - Uno por motivo y marca, **como mucho 3 cada vez que arranca el núcleo** (al abrir la app y, en el
   Mac, también con ↻ Reiniciar; el receptor admite 10 automáticos al día por red, aparte de los 5
   escritos a mano —app o web—, que los automáticos no gastan desde el 2026-12-20; y 60 por hora en total).
@@ -353,7 +358,7 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
   con macOS 27.2). Y en este Mac, que la próxima actualización no vuelva a pedir el permiso de Red
   local (firma propia desde la 0.2.16).
 - **Ubiquiti:** que con la 0.2.11 o posterior salga sola al buscar (llegará un informe automático
-  «Conecta bien · airos» con la huella).
+  «Conecta y lee la señal · airos» o «Entra en la antena…» con la huella).
 - **Aviso de uso por POST:** que los avisos de la 0.2.15 o posterior lleguen (`./scripts/uso.sh` a
   partir del 2026-12-20).
 - **Tareas del servidor:** que `private/descargas/2026-12.json` tenga el día 19 el 20 de diciembre

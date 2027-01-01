@@ -154,6 +154,9 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   y no oír a la otra (apagada o sin apuntar): la lectura vuelve vacía. Antes la primera pantalla
   decía «Antena detectada» en verde y la de medir dejaba los dB en blanco. Ahora el núcleo
   distingue «sin enlace» (contesta sin cifra) de «no responde» (error) y las pantallas lo dicen.
+  Lo mismo en los informes automáticos: hasta la 0.2.19, entrar en la antena mandaba «Conecta bien»
+  aunque no oyera a la otra (correo del 2027-01-01 con Gargoyle y `Not connected.`), y parecía un
+  éxito. Ahora el informe espera a las primeras lecturas y el motivo dice si hay enlace.
 - Una pantalla de medición tiene que **verse viva** aunque la cifra no cambie (gráfica que
   avanza, contador, latido); si no, parece congelada.
 - El estado de la medición (pausa, mejor, gráfica, contador) lo lleva el **núcleo**, no cada
