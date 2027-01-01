@@ -1,6 +1,6 @@
 # Google Play: todo lo que hay que rellenar
 
-Cuenta: la de Google Play del colaborador. Paso a paso para publicar:
+Cuenta: la de Google Play del autor. Paso a paso para publicar:
 [`docs/MOVIL.md`](../../docs/MOVIL.md). Imágenes: carpeta [`imagenes/`](imagenes/) (pantallas reales de la app con datos de ejemplo).
 
 ## Crear la app (Play Console › Crear app)

@@ -94,10 +94,9 @@ etiqueta o lanzándolo a mano con «subir_ios»).
 actual, `./scripts/publicar-web.sh --android` sube `descargas/Alinea-Android.apk` (o el de
 `build/android/` si no hay compilación de GitHub). Se cuenta en las descargas del mes como «android».
 
-**Google Play** (cuenta del colaborador; ficha completa en
+**Google Play** (cuenta del autor; ficha completa en
 [`movil/tiendas/google-play.md`](../movil/tiendas/google-play.md)):
-1. Que el colaborador nos dé acceso en Play Console (Usuarios y permisos › Invitar: permisos de
-   administrador de la app o, al menos, publicar y editar la ficha).
+1. Cuenta de desarrollador de Google Play del autor (hecho).
 2. Crear la app, rellenar la ficha, el contenido de la app y la seguridad de los datos con los textos
    e imágenes de `movil/tiendas/`.
 3. Subir el AAB (artefacto `alinea-android`) a la prueba interna (hecho con la 0.2.18, 2026-12-22) y

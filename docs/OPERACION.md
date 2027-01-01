@@ -394,7 +394,7 @@ Estado al 2027-01-01 (versión publicada: 0.2.20). Lo del producto (requisitos y
   estándar, gratis en repositorios públicos; `macos-latest` solo trae Xcode 26.x). La **0.2.20** (compilación 21, la primera
   con Xcode 27) se subió desde GitHub y se **envió a revisión** el 2027-01-01 por la API (`asc.py`), con las
   novedades en español e inglés: comprobar que Apple no manda el aviso ITMS-90725 y que la aprueba.
-- **Google Play** (cuenta del colaborador; estado al 2026-12-22): app creada y la **0.2.18 publicada en
+- **Google Play** (cuenta del autor; estado al 2026-12-22): app creada y la **0.2.18 publicada en
   la prueba interna** (lista de testers «Alinea interna», un solo tester: el autor). Hasta la revisión
   de Google sale como «es.alinea.app (unreviewed)»; desde el enlace de la prueba tarda ~1 h en
   aparecer. La cuenta exige **prueba cerrada con al menos 12 testers durante 14 días** antes de
