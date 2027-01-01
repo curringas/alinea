@@ -342,7 +342,7 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 12. Pendiente
 
-Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y fases) está en
+Estado al 2027-01-01 (versión publicada: 0.2.20). Lo del producto (requisitos y fases) está en
 `ESPECIFICACIONES.md`; aquí, lo operativo.
 
 **Probar (lo tiene que hacer alguien con el equipo):**
@@ -391,8 +391,9 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
   (secretos `ASC_*` puestos; primera subida, la ejecución 11 del flujo «Móvil»). Desde abril de
   2027 App Store Connect exige el SDK de iOS 27 (Xcode 27); Apple lo avisó al subir la 0.2.19 (ITMS-90725,
   hecha con el SDK de iOS 26.5). Desde el 2026-12-23 la tarea `ios` usa `runs-on: xcode-27` (runner
-  estándar, gratis en repositorios públicos; `macos-latest` solo trae Xcode 26.x). La primera subida
-  con Xcode 27 será la de la próxima versión: comprobar que no vuelve el aviso ITMS-90725.
+  estándar, gratis en repositorios públicos; `macos-latest` solo trae Xcode 26.x). La **0.2.20** (compilación 21, la primera
+  con Xcode 27) se subió desde GitHub y se **envió a revisión** el 2027-01-01 por la API (`asc.py`), con las
+  novedades en español e inglés: comprobar que Apple no manda el aviso ITMS-90725 y que la aprueba.
 - **Google Play** (cuenta del colaborador; estado al 2026-12-22): app creada y la **0.2.18 publicada en
   la prueba interna** (lista de testers «Alinea interna», un solo tester: el autor). Hasta la revisión
   de Google sale como «es.alinea.app (unreviewed)»; desde el enlace de la prueba tarda ~1 h en
@@ -407,7 +408,8 @@ Estado al 2026-12-22 (versión publicada: 0.2.19). Lo del producto (requisitos y
   4. Lanzar la prueba cerrada y mandarla a revisión; mantenerla 14 días con 12 o más apuntados.
   5. Pedir el acceso a producción y responder el cuestionario de Google sobre la prueba. Aunque la
      prueba cerrada empezara el 2026-12-23, no se podría pedir antes del 2027-01-06.
-  La 0.2.19 (con inglés) aún no está subida a Google Play: subir su AAB a la prueba interna.
+  La 0.2.19 y la 0.2.20 aún no están subidas a Google Play: subir el AAB de la 0.2.20
+  (`build/android/Alinea-0.2.20.aab`, o el artefacto `alinea-android` de la etiqueta) a la prueba interna.
 - **SignPath:** rechazada el 2026-12-20 por poca visibilidad pública. Volver a pedirlo cuando haya
   señales externas (estrellas, forks, menciones en foros, artículos o vídeos); va unido a la
   difusión de «Mejoras conocidas». Si aprueban, configurarlo (secciones 7 y 9).
