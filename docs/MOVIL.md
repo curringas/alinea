@@ -102,7 +102,8 @@ actual, `./scripts/publicar-web.sh --android` sube `descargas/Alinea-Android.apk
 3. Subir el AAB (artefacto `alinea-android`) a la prueba interna (hecho con la 0.2.18, 2026-12-22) y
    después a la **prueba cerrada**: la cuenta pide 12 testers durante 14 días antes de producción (la
    prueba interna no cuenta). Estado y pasos que faltan: `OPERACION.md` §12.
-4. Versiones siguientes: subir `VERSION`, esperar a GitHub Actions y subir el nuevo AAB.
+4. Versiones siguientes: subir `VERSION`, esperar a GitHub Actions y subir el nuevo AAB (a mano en Play
+   Console o por la API de Google Play con una cuenta de servicio, como desde la 0.2.20).
 
 **App Store** (cuenta del colaborador; ficha completa en
 [`movil/tiendas/app-store.md`](../movil/tiendas/app-store.md)):

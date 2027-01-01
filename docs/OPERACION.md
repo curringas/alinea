@@ -408,8 +408,8 @@ Estado al 2027-01-01 (versión publicada: 0.2.20). Lo del producto (requisitos y
   4. Lanzar la prueba cerrada y mandarla a revisión; mantenerla 14 días con 12 o más apuntados.
   5. Pedir el acceso a producción y responder el cuestionario de Google sobre la prueba. Aunque la
      prueba cerrada empezara el 2026-12-23, no se podría pedir antes del 2027-01-06.
-  La 0.2.19 y la 0.2.20 aún no están subidas a Google Play: subir el AAB de la 0.2.20
-  (`build/android/Alinea-0.2.20.aab`, o el artefacto `alinea-android` de la etiqueta) a la prueba interna.
+  La **0.2.20** (código 220) está en la prueba interna desde el 2027-01-01, subida por la API de Google
+  Play (cuenta de servicio con permisos de publicar en pruebas). La prueba cerrada (`alpha`) sigue con la 0.2.18.
 - **SignPath:** rechazada el 2026-12-20 por poca visibilidad pública. Volver a pedirlo cuando haya
   señales externas (estrellas, forks, menciones en foros, artículos o vídeos); va unido a la
   difusión de «Mejoras conocidas». Si aprueban, configurarlo (secciones 7 y 9).
