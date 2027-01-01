@@ -405,6 +405,8 @@ Estado al 2027-01-01 (versión publicada: 0.2.20). Lo del producto (requisitos y
      `alinea@palabrea.com`; el formulario tiene el motivo «Eliminar mis datos». La app de Google Play no
      avisa de versiones nuevas (el núcleo del móvil va sin aviso de versión), así que no lleva al .apk.
   3. Reunir 12 testers con Android y su correo de Google (mejor 15 o más, por si alguno se da de baja).
+     Desde el 2027-01-01 la prueba cerrada usa un Grupo de Google abierto: cada tester se une solo desde
+     la invitación por correo (unirse al grupo, aceptar la prueba e instalar). Había 5 apuntados.
   4. Lanzar la prueba cerrada y mandarla a revisión; mantenerla 14 días con 12 o más apuntados.
   5. Pedir el acceso a producción y responder el cuestionario de Google sobre la prueba. Aunque la
      prueba cerrada empezara el 2026-12-23, no se podría pedir antes del 2027-01-06.
