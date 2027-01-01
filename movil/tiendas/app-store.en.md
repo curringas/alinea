@@ -82,7 +82,7 @@ align,wifi,point to point,ptp,link,signal,dbm,meter,ubiquiti,mikrotik,tp-link,ai
 **Novedades de la versión** (si se pide; para la primera versión no):
 
 ```
-Alinea now speaks English: the app follows your iPhone’s language (English or Spanish), and you can switch it at the bottom of the main screen. Also, if the first search finds nothing, the app searches again and reminds you about the Local Network permission.
+If your iPhone isn't on the antenna's network (mobile data, VPN or proxy), the search now tells you. And automatic reports say whether the antenna can hear the other one.
 ```
 
 ## Información para la revisión de la app (App Review)
