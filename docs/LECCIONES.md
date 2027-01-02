@@ -221,8 +221,8 @@ Cada uno costó tiempo; están aquí para que no vuelvan a pasar.
   baja las tres versiones el mismo día (`servidor/contar-descargas.php`).
 - **Los programas automáticos también se disfrazan de navegadores viejos:** «MSIE 7.0» con basura
   en la dirección, un «Chrome/131» dos años después o un «iPhone OS 13» bajando el instalador de
-  Windows. Se descartan los navegadores antiguos; y al recontar, un día que se queda sin descargas
-  hay que ponerlo a cero, o se conserva el recuento viejo.
+  Windows. Se descartan los navegadores antiguos; y al recontar, un día en que todas las descargas
+  eran de robots hay que ponerlo a cero, o se conserva el recuento viejo.
 - **En el móvil, sin Wi‑Fi ni cable, la ruta por defecto son los datos móviles:** el núcleo buscaba
   antenas en la red del operador, cuyo proxy contesta 504 por cualquier dirección (215 de 254 «con
   panel web»). Sin red local que dé la plataforma, no se busca y se dice (`no_network`).

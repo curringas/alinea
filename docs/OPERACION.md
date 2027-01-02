@@ -270,8 +270,8 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
     usa** (`MSIE`, Chrome con más de año y medio, iOS anterior al 15) y direcciones con bytes raros
     tras el nombre del archivo: programas automáticos que se hacen pasar por personas. Las
     actualizaciones con un clic de la app (agente `Alinea/…`, antes `Go-http-client`) se cuentan
-    aparte. Con `--todo` recuenta todo el registro disponible (unas dos semanas); un día que se
-    queda sin descargas se pone a cero.
+    aparte. Con `--todo` recuenta todo el registro disponible (unas dos semanas); un día en que todas
+    las descargas eran de robots queda a cero.
   - **08:00 el día 1 de cada mes**, `informe-mensual.php`: correo «[Alinea] Uso de <mes>» al mismo
     destino que los informes, con **equipos distintos** que usan la app (instalaciones; nuevos y
     total desde el principio) y que la descargan (por IP, aproximado), sistemas, versiones, descargas,
@@ -345,7 +345,7 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 12. Pendiente
 
-Estado al 2027-01-02 (versión publicada: 0.2.20). Lo del producto (requisitos y fases) está en
+Estado al 2027-01-02 (versión publicada: 0.2.21). Lo del producto (requisitos y fases) está en
 `ESPECIFICACIONES.md`; aquí, lo operativo.
 
 **Probar (lo tiene que hacer alguien con el equipo):**
@@ -382,11 +382,14 @@ Estado al 2027-01-02 (versión publicada: 0.2.20). Lo del producto (requisitos y
   sin `iw` (usa `update_strength.sh` de respaldo).
 
 **De los informes recibidos (repaso del 2027-01-02):**
-- **Sin publicar aún** (van en la próxima versión): el móvil sin Wi‑Fi ni cable ya no busca por
+- **Publicado en la 0.2.21** (2027-01-02): el móvil sin Wi‑Fi ni cable ya no busca por
   los datos móviles y lo dice de título («Conecta el móvil a la Wi‑Fi», sin la lista de
   comprobaciones); escribir la IP a mano avisa de lo mismo. Antes, informes de Android con 504 en
   215 de 254 direcciones por el proxy del operador, y «No conecta» con la IP escrita a mano.
-  **Probado el 2027-01-02 en el iPhone del autor** (Wi‑Fi apagada, datos móviles); falta en Android.
+  **Probado el 2027-01-02 en el iPhone del autor** (Wi‑Fi apagada, datos móviles); en Android no
+  se ha podido probar (mismo núcleo y misma página). Solo se activa en el móvil: el ordenador sin red
+  usa 127.0.0.1 (`sistema.IPLocal`) y siempre tiene direcciones que probar, así que el texto del
+  ordenador en `asistente.html` (`TIT_SIN_RED`) no llega a salir; quitarlo o usarlo en otra versión.
 - **iPhone «0 equipos de 254»** (7 informes, 0.2.19–0.2.20): ni una petición; lo más probable, el
   permiso de Red local denegado o no estar en la red de la antena. Descartado en el iPhone del
   autor que el «cable» de tres de ellos sea una interfaz interna: con Wi‑Fi solo hay `en0`; con el
@@ -410,6 +413,11 @@ Estado al 2027-01-02 (versión publicada: 0.2.20). Lo del producto (requisitos y
   estándar, gratis en repositorios públicos; `macos-latest` solo trae Xcode 26.x). La **0.2.20** (compilación 21, la primera
   con Xcode 27) se subió desde GitHub y se **envió a revisión** el 2027-01-01 por la API (`asc.py`), con las
   novedades en español e inglés: comprobar que Apple no manda el aviso ITMS-90725 y que la aprueba.
+  La **0.2.21** (compilación 29) se compiló y subió **desde este Mac** con Xcode 27 y la clave de API
+  (`xcodebuild archive` + `-exportArchive` con `exportar-appstore.plist`, los mismos pasos que
+  `movil.yml`), porque la tarea `ios` de GitHub se quedó dos veces 15 min sin Mac `xcode-27` libre y
+  salió cancelada. Enviada a revisión el 2027-01-02 por la API (`asc.py enviar`). Si vuelve a pasar,
+  hacer lo mismo con un número de compilación mayor que el último de App Store Connect.
 - **Google Play** (cuenta del autor; estado al 2026-12-22): app creada y la **0.2.18 publicada en
   la prueba interna** (lista de testers «Alinea interna», un solo tester: el autor). Hasta la revisión
   de Google sale como «es.alinea.app (unreviewed)»; desde el enlace de la prueba tarda ~1 h en
@@ -428,7 +436,8 @@ Estado al 2027-01-02 (versión publicada: 0.2.20). Lo del producto (requisitos y
      prueba cerrada empezara el 2026-12-23, no se podría pedir antes del 2027-01-06.
   La **0.2.20** (código 220) está en la prueba interna desde el 2027-01-01, subida por la API de Google
   Play (cuenta de servicio con permisos de publicar en pruebas). La prueba cerrada (`alpha`) tenía la 0.2.18
-  publicada y desde el 2027-01-01 tiene también la 0.2.20 (pendiente de la revisión de Google).
+  publicada y desde el 2027-01-01 tiene también la 0.2.20 (pendiente de la revisión de Google). La
+  **0.2.21** (código 221) está en las dos pruebas desde el 2027-01-02 (`play.py subir` + `promover … alpha`).
 - **SignPath:** rechazada el 2026-12-20 por poca visibilidad pública. Volver a pedirlo cuando haya
   señales externas (estrellas, forks, menciones en foros, artículos o vídeos); va unido a la
   difusión de «Mejoras conocidas». Si aprueban, configurarlo (secciones 7 y 9).
