@@ -18,11 +18,24 @@ $archivos = ['Alinea-Instalador.exe' => 'windows_instalador', 'Alinea-Windows.zi
 $robots = '/bot|spider|crawl|slurp|curl|wget|python|httpclient|java\/|libwww|scrapy|headless|preview|'
         . 'facebookexternalhit|whatsapp|telegram|discord|monitor|scan|check|fetch|feed/i';
 
+// Navegadores que ya nadie usa: los ponen los programas automáticos para pasar por personas
+// (vistos: «MSIE 7.0» con basura en la dirección, «Chrome/131» dos años después, «iPhone OS 13»
+// bajando el instalador de Windows). Chrome saca versión cada 4 semanas: 131 en noviembre de 2024.
+function navegadorAntiguo(string $agente, string $dia): bool {
+    if (stripos($agente, 'MSIE ') !== false) { return true; }
+    if (preg_match('/Chrome\/(\d+)\./', $agente, $m)) {
+        $actual = 131 + intdiv(max(0, (int)((strtotime($dia) - strtotime('2024-11-12')) / 86400)), 28);
+        if ((int)$m[1] < $actual - 20) { return true; }   // más de año y medio sin actualizar
+    }
+    return (bool)preg_match('/(iPhone|CPU) OS (\d+)_/', $agente, $m) && (int)$m[2] < 15;
+}
+
 $registros = in_array('--todo', $argv, true)
     ? array_merge(glob("$dirLog/*-access.log.gz") ?: [], ["$dirLog/yesterday-access.log"])
     : ["$dirLog/yesterday-access.log"];
 
 $porIp = [];    // día → ip → tipo → true (solo en memoria; no se guarda)
+$vistos = [];   // días con alguna descarga en el registro
 $cuentas = [];  // día → [clave → n]
 $meses = ['Jan'=>'01','Feb'=>'02','Mar'=>'03','Apr'=>'04','May'=>'05','Jun'=>'06','Jul'=>'07',
           'Aug'=>'08','Sep'=>'09','Oct'=>'10','Nov'=>'11','Dec'=>'12'];
@@ -37,9 +50,12 @@ foreach ($registros as $f) {
         [, $ip, $d, $mes, $anio, $archivo, $estado, $agente] = $m;
         if (!isset($archivos[$archivo]) || !in_array($estado, ['200', '206'], true) || !isset($meses[$mes])) { continue; }
         $dia = "$anio-{$meses[$mes]}-$d";
+        $vistos[$dia] = true;   // aunque todo sea de robots: el día queda a cero, no con lo de antes
+        // Dirección con bytes raros tras el nombre (…zip?\x82): un escáner, no una persona.
+        if (strpos($l, '/descargas/' . $archivo . '?\\x') !== false) { continue; }
         if (strpos($agente, 'Alinea/') === 0 || stripos($agente, 'Go-http-client') !== false) {
             $tipo = 'actualizacion_' . ($archivo === 'Alinea-Mac.zip' ? 'mac' : 'windows');
-        } elseif (preg_match($robots, $agente) || $agente === '' || $agente === '-') {
+        } elseif (preg_match($robots, $agente) || $agente === '' || $agente === '-' || navegadorAntiguo($agente, $dia)) {
             continue;
         } else {
             $tipo = $archivos[$archivo];
@@ -62,6 +78,8 @@ foreach ($porIp ?? [] as $dia => $ips) {
         foreach ($tipos as $tipo => $_) { $cuentas[$dia][$tipo] = ($cuentas[$dia][$tipo] ?? 0) + 1; }
     }
 }
+
+foreach ($vistos as $dia => $_) { $cuentas[$dia] = $cuentas[$dia] ?? []; }
 
 // En el uso diario, solo ayer: el registro de ayer puede traer unas líneas de anteayer (antes de
 // medianoche) y no deben sustituir el recuento completo de ese día.
