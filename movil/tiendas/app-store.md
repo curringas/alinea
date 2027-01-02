@@ -86,10 +86,10 @@ orden: `imagenes/iphone-1-medidor.png`, `iphone-2-enlace.png`, `iphone-3-mejor.p
 
 **Icono:** va dentro de la app (`movil/ios/Alinea/Assets.xcassets/AppIcon.appiconset/icono-1024.png`).
 
-**Novedades de la versión** (0.2.20; para la primera versión no se pide):
+**Novedades de la versión** (0.2.21; para la primera versión no se pide):
 
 ```
-Si tu iPhone no está en la red de la antena (datos móviles, VPN o proxy), la búsqueda ahora te lo dice. Y los informes automáticos indican si la antena oye a la otra.
+Si tu iPhone no está conectado a ninguna Wi‑Fi ni cable, la app ya no busca por los datos móviles: te pide directamente que te conectes a la Wi‑Fi de la red de la antena.
 ```
 
 ## Información para la revisión de la app (App Review)

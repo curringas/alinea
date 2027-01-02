@@ -82,7 +82,7 @@ align,wifi,point to point,ptp,link,signal,dbm,meter,ubiquiti,mikrotik,tp-link,ai
 **Novedades de la versión** (si se pide; para la primera versión no):
 
 ```
-If your iPhone isn't on the antenna's network (mobile data, VPN or proxy), the search now tells you. And automatic reports say whether the antenna can hear the other one.
+If your iPhone isn't connected to any Wi‑Fi or cable, the app no longer searches over mobile data: it asks you straight away to connect to the Wi‑Fi on the antenna's network.
 ```
 
 ## Información para la revisión de la app (App Review)
