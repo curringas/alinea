@@ -383,14 +383,15 @@ Estado al 2027-01-02 (versión publicada: 0.2.20). Lo del producto (requisitos y
 
 **De los informes recibidos (repaso del 2027-01-02):**
 - **Sin publicar aún** (van en la próxima versión): el móvil sin Wi‑Fi ni cable ya no busca por
-  los datos móviles y lo dice (antes, informes de Android con 504 en 215 de 254 direcciones por el
-  proxy del operador, y «No conecta» con la IP escrita a mano). Probado con pruebas y en el
-  navegador (`-movil`); falta verlo en un Android y un iPhone reales sin Wi‑Fi.
-- **iPhone «0 equipos de 254»** (7 informes, 0.2.19–0.2.20): ni una petición. Puede ser el permiso
-  de Red local denegado o no estar en la red de la antena; tres dicen «cable» en un iPhone, lo que
-  hace sospechar que `Red.actual()` (`movil/ios/Alinea/Plataforma.swift`) elige una interfaz
-  `en1`/`en2` que no es la de la antena antes que la Wi‑Fi (`en0`). Sin comprobar: mirar en un
-  iPhone qué interfaces `en*` con IPv4 privada hay con y sin adaptador de cable.
+  los datos móviles y lo dice de título («Conecta el móvil a la Wi‑Fi», sin la lista de
+  comprobaciones); escribir la IP a mano avisa de lo mismo. Antes, informes de Android con 504 en
+  215 de 254 direcciones por el proxy del operador, y «No conecta» con la IP escrita a mano.
+  **Probado el 2027-01-02 en el iPhone del autor** (Wi‑Fi apagada, datos móviles); falta en Android.
+- **iPhone «0 equipos de 254»** (7 informes, 0.2.19–0.2.20): ni una petición; lo más probable, el
+  permiso de Red local denegado o no estar en la red de la antena. Descartado en el iPhone del
+  autor que el «cable» de tres de ellos sea una interfaz interna: con Wi‑Fi solo hay `en0`; con el
+  cable USB al Mac, `en2` con 169.254 (ya se ignora); el Punto de acceso personal no es `en*`. Serían
+  adaptadores de cable de red de verdad.
 - **Descargas desde el 23-12:** casi todas eran programas automáticos; quitados, quedan 2 (Android).
 
 **Esperando a terceros:**

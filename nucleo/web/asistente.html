@@ -115,9 +115,10 @@ function openSharing(){ if(inApp()) appMsg('sharing');
 var SOLO=!!(window.ALINEA&&window.ALINEA.movil);
 var IOS=SOLO&&window.ALINEA.sistema==='ios';
 // Sin Wi-Fi ni cable solo quedan los datos móviles, por donde no se llega a ninguna antena.
-var AVISO_SIN_RED=(SOLO?'<b>Este móvil no está conectado a ninguna Wi‑Fi ni cable.</b> Con los datos móviles no se llega a la antena. '+
+var TIT_SIN_RED=SOLO?'Conecta el móvil a la Wi‑Fi':'Conecta el ordenador a la red';
+var AVISO_SIN_RED=SOLO?'Este móvil no está conectado a ninguna Wi‑Fi ni cable, y con los datos móviles no se llega a la antena. '+
   'Conéctalo a la <b>Wi‑Fi de la red de la antena</b> (normalmente, la de tu casa) o a un cable, y vuelve a intentarlo.'
-  :'<b>Este ordenador no está conectado a ninguna red.</b> Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y vuelve a intentarlo.');
+  :'Este ordenador no está conectado a ninguna red. Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y vuelve a intentarlo.';
 if(SOLO) document.getElementById('salir').style.display='none';
 var CAT=null, STATE={};
 var card=document.getElementById('card');
@@ -150,9 +151,17 @@ async function rescan(){
 // VPN o proxy): el aparato no está en la red de la antena, y se dice eso primero.
 // sinRed: el móvil no está en ninguna Wi-Fi ni cable (solo datos móviles): no se ha buscado.
 function notFound(interceptada, sinRed){
+  // Sin red, la causa es segura: va de título y sobra la lista de comprobaciones.
+  if(sinRed){
+    card.innerHTML='<b>'+TIT_SIN_RED+'</b>'+
+      '<div class=texto>'+ico('wifi')+' '+AVISO_SIN_RED+'</div>'+
+      '<button class=btn onclick="rescan()">Ya está conectado: buscar de nuevo</button>'+
+      '<div class=demo><b>¿No tienes la antena a mano?</b> Prueba cómo funciona con una antena simulada.'+
+      '<button class="btn sec" style="margin-top:10px" onclick="probarDemo()">Probar con una antena de demostración</button></div>';
+    return;
+  }
   card.innerHTML='<b>No he encontrado ninguna antena</b>'+
-    (sinRed?'<div class=texto>'+ico('wifi')+' '+AVISO_SIN_RED+'</div>':
-     interceptada?'<div class=texto>'+ico('wifi')+' <b>'+(SOLO?'Este móvil':'Este ordenador')+' no está en la red de la antena.</b> '+
+    (interceptada?'<div class=texto>'+ico('wifi')+' <b>'+(SOLO?'Este móvil':'Este ordenador')+' no está en la red de la antena.</b> '+
       'Su conexión sale a internet por otro camino (los datos móviles, una VPN o un proxy), así que no llega a ninguna antena. '+
       (SOLO?'Conéctalo a la <b>Wi‑Fi de la red de la antena</b> o al cable, y desactiva la VPN si tienes una.'
            :'Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y desactiva la VPN si tienes una.')+'</div>':'')+
@@ -324,7 +333,7 @@ async function validateManual(){
   err.style.display='none';
   // Sin Wi-Fi ni cable, la dirección se buscaría por los datos móviles y no llegaría nunca.
   try{ var n=await (await fetch('/netstatus',{cache:'no-store'})).json();
-    if(!n.lan){ err.innerHTML=AVISO_SIN_RED; err.style.display='block'; return; } }catch(e){}
+    if(!n.lan){ err.innerHTML='<b>'+TIT_SIN_RED+'.</b> '+AVISO_SIN_RED; err.style.display='block'; return; } }catch(e){}
   try{ var d=await (await fetch('/validate?ip='+ip,{cache:'no-store'})).json(); if(d.firmware) fw=d.firmware; }catch(e){}
   connectIp(ip, fw);
 }
