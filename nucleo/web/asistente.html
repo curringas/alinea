@@ -114,6 +114,10 @@ function openSharing(){ if(inApp()) appMsg('sharing');
 // En la app del móvil (un solo aparato): sin «cierra esta ventana» y textos del móvil.
 var SOLO=!!(window.ALINEA&&window.ALINEA.movil);
 var IOS=SOLO&&window.ALINEA.sistema==='ios';
+// Sin Wi-Fi ni cable solo quedan los datos móviles, por donde no se llega a ninguna antena.
+var AVISO_SIN_RED=(SOLO?'<b>Este móvil no está conectado a ninguna Wi‑Fi ni cable.</b> Con los datos móviles no se llega a la antena. '+
+  'Conéctalo a la <b>Wi‑Fi de la red de la antena</b> (normalmente, la de tu casa) o a un cable, y vuelve a intentarlo.'
+  :'<b>Este ordenador no está conectado a ninguna red.</b> Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y vuelve a intentarlo.');
 if(SOLO) document.getElementById('salir').style.display='none';
 var CAT=null, STATE={};
 var card=document.getElementById('card');
@@ -138,15 +142,17 @@ async function rescan(){
   try{
     var m=await (await fetch('/analyze',{cache:'no-store'})).json();
     if((m.links&&m.links.length)||(m.singles&&m.singles.length)) showLinks(m);
-    else notFound(m.intercepted);
+    else notFound(m.intercepted, m.no_network);
   }catch(e){ notFound(); }
 }
 
 // interceptada: el núcleo ha visto que contestan direcciones que no existen (datos móviles,
 // VPN o proxy): el aparato no está en la red de la antena, y se dice eso primero.
-function notFound(interceptada){
+// sinRed: el móvil no está en ninguna Wi-Fi ni cable (solo datos móviles): no se ha buscado.
+function notFound(interceptada, sinRed){
   card.innerHTML='<b>No he encontrado ninguna antena</b>'+
-    (interceptada?'<div class=texto>'+ico('wifi')+' <b>'+(SOLO?'Este móvil':'Este ordenador')+' no está en la red de la antena.</b> '+
+    (sinRed?'<div class=texto>'+ico('wifi')+' '+AVISO_SIN_RED+'</div>':
+     interceptada?'<div class=texto>'+ico('wifi')+' <b>'+(SOLO?'Este móvil':'Este ordenador')+' no está en la red de la antena.</b> '+
       'Su conexión sale a internet por otro camino (los datos móviles, una VPN o un proxy), así que no llega a ninguna antena. '+
       (SOLO?'Conéctalo a la <b>Wi‑Fi de la red de la antena</b> o al cable, y desactiva la VPN si tienes una.'
            :'Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y desactiva la VPN si tienes una.')+'</div>':'')+
@@ -316,6 +322,9 @@ async function validateManual(){
   var err=document.getElementById('merr');
   if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ err.textContent='Escribe la dirección completa: cuatro números separados por puntos (p. ej. 192.168.1.20).'; err.style.display='block'; return; }
   err.style.display='none';
+  // Sin Wi-Fi ni cable, la dirección se buscaría por los datos móviles y no llegaría nunca.
+  try{ var n=await (await fetch('/netstatus',{cache:'no-store'})).json();
+    if(!n.lan){ err.innerHTML=AVISO_SIN_RED; err.style.display='block'; return; } }catch(e){}
   try{ var d=await (await fetch('/validate?ip='+ip,{cache:'no-store'})).json(); if(d.firmware) fw=d.firmware; }catch(e){}
   connectIp(ip, fw);
 }

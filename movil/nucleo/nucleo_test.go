@@ -67,3 +67,19 @@ func TestIniciar(t *testing.T) {
 func sistemaCred(u, p, f string) sistema.Credencial {
 	return sistema.Credencial{User: u, Pw: p, Firmware: f}
 }
+
+// Sin Wi-Fi ni cable no se busca por los datos móviles (ruta por defecto): no hay red local.
+type plataformaSinRed struct{ plataformaFalsa }
+
+func (plataformaSinRed) IPLocal() string      { return "" }
+func (plataformaSinRed) TipoConexion() string { return "" }
+
+func TestSinWifiNiCableNoHayRedLocal(t *testing.T) {
+	m := &movil{p: plataformaSinRed{plataformaFalsa{guardado: map[string]string{}}}}
+	if ip := m.ipLocal(); ip != "" {
+		t.Fatalf("sin Wi-Fi ni cable debería no haber red local, y da %q", ip)
+	}
+	if ip := (&movil{p: plataformaFalsa{}}).ipLocal(); ip != "10.9.8.7" {
+		t.Fatalf("con Wi-Fi debería usar su IP, y da %q", ip)
+	}
+}

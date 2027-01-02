@@ -50,12 +50,17 @@ func (rf *receptorFalso) cuantos() int {
 
 func nuevoConInformes(t *testing.T, url, carpeta string) *httptest.Server {
 	t.Helper()
+	return nuevoConInformesHosts(t, url, carpeta, nil)
+}
+
+func nuevoConInformesHosts(t *testing.T, url, carpeta string, hosts []string) *httptest.Server {
+	t.Helper()
 	cat, err := catalogo.Nuevo("", "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	s, err := Nuevo(Config{Puerto: 8101, Version: "test", Catalogo: cat, Sistema: sisFalso{},
-		IPLocal: func() string { return "10.9.8.7" }, Hosts: func() []string { return nil },
+		IPLocal: func() string { return "10.9.8.7" }, Hosts: func() []string { return hosts },
 		URLInformes: url, Carpeta: carpeta})
 	if err != nil {
 		t.Fatal(err)
@@ -78,7 +83,10 @@ func esperar(t *testing.T, cond func() bool) bool {
 func TestInformeAutomaticoAlNoEncontrarAntenas(t *testing.T) {
 	rf := &receptorFalso{}
 	app := nuevoConInformes(t, rf.servir(t).URL, t.TempDir())
-	get(t, app.URL+"/analyze")
+	// sin direcciones que probar (móvil sin Wi-Fi ni cable): no se busca y se dice
+	if r := get(t, app.URL+"/analyze"); !strings.Contains(r, `"no_network":true`) {
+		t.Fatalf("sin red local, /analyze no lo dice: %s", r)
+	}
 	if !esperar(t, func() bool { return rf.cuantos() == 1 }) {
 		t.Fatal("no ha llegado el informe automático")
 	}
@@ -86,15 +94,30 @@ func TestInformeAutomaticoAlNoEncontrarAntenas(t *testing.T) {
 	if d["tipo"] != "automatico" || !strings.HasPrefix(d["comentario"].(string), "Automático: No encuentra antenas") {
 		t.Fatalf("informe inesperado: tipo=%v comentario=%v", d["tipo"], d["comentario"])
 	}
-	// dice cuántos equipos respondieron, para distinguir «nadie responde» de «marca desconocida»
-	if r := fmt.Sprint(d["datos"].(map[string]any)["resumen"]); !strings.Contains(r, "0 equipos con panel web de 0 direcciones probadas") {
-		t.Fatalf("resumen sin el recuento de equipos: %q", r)
+	if r := fmt.Sprint(d["datos"].(map[string]any)["resumen"]); !strings.Contains(r, "sin red local en la que buscar") {
+		t.Fatalf("resumen sin el motivo: %q", r)
 	}
 	// el mismo motivo no se repite en la misma sesión
 	get(t, app.URL+"/analyze")
 	time.Sleep(4500 * time.Millisecond)
 	if n := rf.cuantos(); n != 1 {
 		t.Fatalf("se ha repetido el informe: %d", n)
+	}
+}
+
+// Con red local, el resumen dice cuántos equipos respondieron, para distinguir «nadie responde»
+// de «marca desconocida».
+func TestInformeAutomaticoCuentaEquipos(t *testing.T) {
+	rf := &receptorFalso{}
+	app := nuevoConInformesHosts(t, rf.servir(t).URL, t.TempDir(), []string{"192.0.2.77"}) // no existe
+	if r := get(t, app.URL+"/analyze"); strings.Contains(r, "no_network") {
+		t.Fatalf("con red local no debe decir que no hay red: %s", r)
+	}
+	if !esperar(t, func() bool { return rf.cuantos() == 1 }) {
+		t.Fatal("no ha llegado el informe automático")
+	}
+	if r := fmt.Sprint(rf.recibidos[0]["datos"].(map[string]any)["resumen"]); !strings.Contains(r, "0 equipos con panel web de 1 direcciones probadas") {
+		t.Fatalf("resumen sin el recuento de equipos: %q", r)
 	}
 }
 

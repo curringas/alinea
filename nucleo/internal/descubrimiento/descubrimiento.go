@@ -49,6 +49,9 @@ type Analisis struct {
 	// Interceptada: no hay antenas y algo contesta en nombre de direcciones que no existen
 	// (datos móviles del operador, una VPN o un proxy): el aparato no está en la red de la antena.
 	Interceptada bool `json:"intercepted,omitempty"`
+	// SinRed: no hay ninguna red local en la que buscar (el móvil no está en ninguna Wi-Fi ni
+	// cable; solo tiene los datos móviles).
+	SinRed bool `json:"no_network,omitempty"`
 }
 
 // Hosts devuelve las 254 direcciones de la /24 de una IP.

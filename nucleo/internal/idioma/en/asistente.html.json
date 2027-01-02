@@ -114,5 +114,8 @@
   " no está en la red de la antena.": " is not on the antenna’s network.",
   "Su conexión sale a internet por otro camino (los datos móviles, una VPN o un proxy), así que no llega a ninguna antena. ": "Its connection goes out another way (mobile data, a VPN or a proxy), so it can’t reach any antenna. ",
   "Conéctalo a la <b>Wi‑Fi de la red de la antena</b> o al cable, y desactiva la VPN si tienes una.": "Connect it to the <b>Wi‑Fi on the antenna’s network</b> or to the cable, and turn off your VPN if you have one.",
-  "Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y desactiva la VPN si tienes una.": "Connect it to the antenna’s network (your home Wi‑Fi or a cable to the power adapter) and turn off your VPN if you have one."
+  "Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y desactiva la VPN si tienes una.": "Connect it to the antenna’s network (your home Wi‑Fi or a cable to the power adapter) and turn off your VPN if you have one.",
+  "<b>Este móvil no está conectado a ninguna Wi‑Fi ni cable.</b> Con los datos móviles no se llega a la antena. ": "<b>This phone isn’t connected to any Wi‑Fi or cable.</b> Mobile data can’t reach the antenna. ",
+  "Conéctalo a la <b>Wi‑Fi de la red de la antena</b> (normalmente, la de tu casa) o a un cable, y vuelve a intentarlo.": "Connect it to the <b>Wi‑Fi on the antenna’s network</b> (usually your home Wi‑Fi) or to a cable, and try again.",
+  "<b>Este ordenador no está conectado a ninguna red.</b> Conéctalo a la red de la antena (tu Wi‑Fi de casa o un cable al alimentador) y vuelve a intentarlo.": "<b>This computer isn’t connected to any network.</b> Connect it to the antenna’s network (your home Wi‑Fi or a cable to the power adapter) and try again."
 }

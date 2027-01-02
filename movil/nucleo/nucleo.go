@@ -142,11 +142,14 @@ type movil struct{ p Plataforma }
 
 func (m *movil) Nombre() string { return m.p.Nombre() }
 
+// ipLocal: solo la red que da el móvil (Wi-Fi o cable). Sin ninguna, "" y no se busca: la ruta
+// por defecto sería la de los datos móviles, donde no hay antenas y el proxy del operador
+// contesta por todas las direcciones (informes de Android con 504 en 215 de 254).
 func (m *movil) ipLocal() string {
 	if ip := strings.TrimSpace(m.p.IPLocal()); net.ParseIP(ip) != nil && net.ParseIP(ip).To4() != nil {
 		return ip
 	}
-	return sistema.IPLocal()
+	return ""
 }
 
 func (m *movil) TipoConexion(string) string { return m.p.TipoConexion() }

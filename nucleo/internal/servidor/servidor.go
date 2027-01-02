@@ -430,19 +430,22 @@ func (s *Servidor) analyze(w http.ResponseWriter, r *http.Request) {
 	s.analizando.Lock()
 	defer s.analizando.Unlock()
 	found, vivos, probadas := s.escanear(r.Context())
-	interceptada := false
+	interceptada, sinRed := false, probadas == 0
 	if len(found) == 0 {
-		interceptada = descubrimiento.Interceptada(r.Context())
-		resumen := fmt.Sprintf("%d equipos con panel web de %d direcciones probadas", vivos, probadas)
-		if interceptada {
-			resumen += "; red interceptada (contestan direcciones que no existen: datos móviles, VPN o proxy)"
+		resumen := "sin red local en la que buscar (ni Wi-Fi ni cable)"
+		if !sinRed {
+			interceptada = descubrimiento.Interceptada(r.Context())
+			resumen = fmt.Sprintf("%d equipos con panel web de %d direcciones probadas", vivos, probadas)
+			if interceptada {
+				resumen += "; red interceptada (contestan direcciones que no existen: datos móviles, VPN o proxy)"
+			}
 		}
 		s.informeAuto("No encuentra antenas al buscar", peticionPreparar{Error: resumen})
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
 	res := descubrimiento.Analizar(ctx, found, s.cfg.Catalogo.Receta, s.cfg.InfoRol)
-	res.Interceptada = interceptada
+	res.Interceptada, res.SinRed = interceptada, sinRed
 	s.ok(w, res)
 }
 
