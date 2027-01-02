@@ -266,9 +266,12 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
   - **00:30 cada día**, `contar-descargas.php`: cuenta las descargas de ayer en el registro de
     visitas. Un equipo cuenta una vez por archivo y día (la IP solo en memoria); fuera rastreadores,
     herramientas y **analizadores de enlaces** (un mismo equipo que baja las tres versiones el mismo
-    día, que se cuentan aparte como «analisis»); las actualizaciones con un clic de la app (agente
-    `Alinea/…`, antes `Go-http-client`) se cuentan aparte. Con `--todo` recuenta todo el registro
-    disponible (unas dos semanas).
+    día, que se cuentan aparte como «analisis») y, desde el 2027-01-02, **navegadores que ya nadie
+    usa** (`MSIE`, Chrome con más de año y medio, iOS anterior al 15) y direcciones con bytes raros
+    tras el nombre del archivo: programas automáticos que se hacen pasar por personas. Las
+    actualizaciones con un clic de la app (agente `Alinea/…`, antes `Go-http-client`) se cuentan
+    aparte. Con `--todo` recuenta todo el registro disponible (unas dos semanas); un día que se
+    queda sin descargas se pone a cero.
   - **08:00 el día 1 de cada mes**, `informe-mensual.php`: correo «[Alinea] Uso de <mes>» al mismo
     destino que los informes, con **equipos distintos** que usan la app (instalaciones; nuevos y
     total desde el principio) y que la descargan (por IP, aproximado), sistemas, versiones, descargas,
@@ -342,7 +345,7 @@ Solo la web (textos, privacidad, catálogo): `./scripts/publicar-web.sh` sin opc
 
 ## 12. Pendiente
 
-Estado al 2027-01-01 (versión publicada: 0.2.20). Lo del producto (requisitos y fases) está en
+Estado al 2027-01-02 (versión publicada: 0.2.20). Lo del producto (requisitos y fases) está en
 `ESPECIFICACIONES.md`; aquí, lo operativo.
 
 **Probar (lo tiene que hacer alguien con el equipo):**
@@ -377,6 +380,18 @@ Estado al 2027-01-01 (versión publicada: 0.2.20). Lo del producto (requisitos y
   inglés, el instalador de Windows en inglés y la ventana del Mac con el sistema en inglés.
 - **Receta Todaair con `iw` (catálogo v4):** confirmada con el Mac; falta verla en firmwares Gargoyle
   sin `iw` (usa `update_strength.sh` de respaldo).
+
+**De los informes recibidos (repaso del 2027-01-02):**
+- **Sin publicar aún** (van en la próxima versión): el móvil sin Wi‑Fi ni cable ya no busca por
+  los datos móviles y lo dice (antes, informes de Android con 504 en 215 de 254 direcciones por el
+  proxy del operador, y «No conecta» con la IP escrita a mano). Probado con pruebas y en el
+  navegador (`-movil`); falta verlo en un Android y un iPhone reales sin Wi‑Fi.
+- **iPhone «0 equipos de 254»** (7 informes, 0.2.19–0.2.20): ni una petición. Puede ser el permiso
+  de Red local denegado o no estar en la red de la antena; tres dicen «cable» en un iPhone, lo que
+  hace sospechar que `Red.actual()` (`movil/ios/Alinea/Plataforma.swift`) elige una interfaz
+  `en1`/`en2` que no es la de la antena antes que la Wi‑Fi (`en0`). Sin comprobar: mirar en un
+  iPhone qué interfaces `en*` con IPv4 privada hay con y sin adaptador de cable.
+- **Descargas desde el 23-12:** casi todas eran programas automáticos; quitados, quedan 2 (Android).
 
 **Esperando a terceros:**
 - **App Store:** 0.2.18 **aprobada y publicada** (2026-12-21, «Ready for Distribution»):
